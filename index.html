@@ -439,7 +439,7 @@ html, body {
     clearTime: 0.18,       // 지워지며 줄어드는 시간
     activeTime: 0.14,      // 특수 블록이 터지기 직전 _active 그림
     droneFly: 0.45,        // 드론이 날아가는 시간
-    hintDelay: 4,          // 힌트: 아무것도 안 하고 4초 (수정 지시서 4, 예전 6초)
+    hintDelay: 3,          // 힌트: 아무것도 안 하고 3초 (수정 지시서 6, 예전 4초 ← 6초)
     hintFirst: 2,          // 스테이지 첫 수는 2초
     // 빛나는 테두리 힌트 (수정 지시서 4)
     hint: {
@@ -467,13 +467,13 @@ html, body {
       id: 1,
       rows: 7, cols: 7,
       colors: ['water', 'energy', 'material', 'parts', 'medical'],
-      timeLimit: 90,                       // 초
+      timeLimit: 110,                      // 초 (수정 지시서 6, 예전 90)
       goal: 'locks',                       // 잠금 칸을 모두 풀기
       // 잠금 칸: 1·2행의 2~5열 (모두 1단계). 패널의 불 순서도 이 순서와 같다.
       locks: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 1], [1, 2], [1, 3], [1, 4]],
       lockLevel: 1,
       debris: {
-        interval: 15,        // 15초마다
+        interval: 25,        // 25초마다 (수정 지시서 6, 예전 15)
         warn: 3,             // 3초 전에 예고
         col: 6,              // 맨 오른쪽 열(7열)
         rows: [2, 3, 4, 5, 6], // 3~7행
@@ -482,11 +482,11 @@ html, body {
       // 특수 블록이 더 자주 나오게 (수정 지시서 4)
       bonus: {
         start: ['steam', 'drone'],  // 시작 선물: 판이 처음 깔릴 때 (잠금 칸·잔해 줄·서로 붙은 칸 제외). steam = 가로·세로 무작위
-        comboSteam: 3,              // 한 번 움직여 연쇄 3번 이상 → 보통 블록 1개를 증기 캡슐로
+        comboSteam: 2,              // 한 번 움직여 연쇄 2번 이상 → 보통 블록 1개를 증기 캡슐로 (수정 지시서 6, 예전 3)
         comboDrone: 5,              // 5번 이상 → 드론도 1개
-        drop: 0.04,                 // 떨어지는 새 블록이 증기 캡슐·드론일 확률
+        drop: 0.06,                 // 떨어지는 새 블록이 증기 캡슐·드론일 확률 (수정 지시서 6, 예전 0.04)
         dropMaxOnBoard: 3,          // 판에 특수 블록이 이만큼 있으면 떨어지는 선물 없음
-        helpAfter: 10,              // 특수 블록이 이 초 동안 하나도 없으면 1개 만들어 줌
+        helpAfter: 7,               // 특수 블록이 이 초 동안 하나도 없으면 1개 만들어 줌 (수정 지시서 6, 예전 10)
       },
       // 도구 3종 (수정 지시서 4 — 이름·개수는 임시). 다시 하기에서 처음 개수로, 저장하지 않음
       tools: {
@@ -505,16 +505,16 @@ html, body {
       // 벽 단계: 남은 시간이 above초 초과이면 그 배경, 팔은 벽 밖에서 knock초마다 두드림. 단계는 올라가기만 한다.
       danger: {
         phases: [
-          // 2026-12-05 사용자 요청: 벽 단계를 20초 → 6초로 줄임 (전체 90초는 그대로)
-          { above: 88, bg: 'bg_s1_side_0', knock: 1.0, crowd: 'passengers_calm_window_full' }, // 돌아봄 (장면 2와 같은 그림)
-          { above: 86, bg: 'bg_s1_side_1', knock: 0.8, crowd: 'crowd_huddle' },
-          { above: 84, bg: 'bg_s1_side_2', knock: 0.6, crowd: 'crowd_huddle' },
-          { above: -1, bg: 'bg_s1_side_3', knock: 0, crowd: 'crowd_huddle' },                  // 84초: 벽을 뚫고 들어옴
+          // 2026-12-05 사용자 요청: 벽 단계는 처음 6초. 수정 지시서 6: 전체 110초 (예전 above 88/86/84)
+          { above: 108, bg: 'bg_s1_side_0', knock: 1.0, crowd: 'passengers_calm_window_full' }, // 돌아봄 (장면 2와 같은 그림)
+          { above: 106, bg: 'bg_s1_side_1', knock: 0.8, crowd: 'crowd_huddle' },
+          { above: 104, bg: 'bg_s1_side_2', knock: 0.6, crowd: 'crowd_huddle' },
+          { above: -1, bg: 'bg_s1_side_3', knock: 0, crowd: 'crowd_huddle' },                  // 104초: 벽을 뚫고 들어옴
         ],
-        // 84초부터 기준선 baseX (reachX = 커진 승객 그림의 오른쪽 끝):
+        // 104초부터 기준선 baseX (수정 지시서 6, 예전 84초) (reachX = 커진 승객 그림의 오른쪽 끝):
         //  1) 뚫고 들어온 뒤 approach초 동안 enterX → reachX + hoverD 까지 빠르게 뻗음 (처음이 가장 빠름)
         //  2) 그 뒤 0초까지 reachX + hoverD → reachX 로 아주 천천히 (잡힐 듯 잡히지 않는 구간). 0초 전에는 닿지 않음
-        breakAt: 84, enterX: 330, reachX: 190, approach: 6, hoverD: 24,
+        breakAt: 104, enterX: 330, reachX: 190, approach: 6, hoverD: 24,
         rest: 40,                                  // 쉬는 자리 = baseX + 40
         thrust: { in: 0.3, hold: 0.2, out: 0.9 },  // 찌르기 한 번 (초)
         thrustEvery: [{ above: 20, t: 2.4 }, { above: 10, t: 1.8 }, { above: -1, t: 1.2 }],
@@ -542,16 +542,29 @@ html, body {
     bonus: Object.assign({}, S1.bonus), tools: JSON.parse(JSON.stringify(S1.tools)),
   }, extra);
 
+  // ---------- 실패하면 조금씩 쉬워지는 도움 (수정 지시서 6) ----------
+  // 같은 스테이지를 실패한 횟수(최대 3)만큼 다음 판이 쉬워진다. 깨면 0으로, 앱을 끄면 초기화.
+  // k = 쉬워지는 정도 (1번 10%, 2번 20%, 3번 이상 30%), tools = 그 판을 들고 시작하는 도구
+  // 스테이지마다 무엇이 쉬워지는지는 각 스테이지의 assist: time(시간 +) · hp(팔 체력 −) · slamPow(내리치기 힘 −) ·
+  // drain(줄어드는 속도 −) · goals(목표 개수 −) · attackEvery(공격 간격 +)
+  HG.stages.failHelp = {
+    max: 3,
+    k: [0, 0.10, 0.20, 0.30],
+    tools: [null, null, { wrench: 1, shuffle: 1 }, { wrench: 2, pump: 1 }],
+  };
+  HG.stages[1].assist = 'time';
+
   // 피해 계산 (스테이지 2·6 함께): 지운 보통 블록 1개당 1, 특수 블록 만들기 +5, 움켜쥔 칸·잔해 풀기 +3 — 여기에 무기 배율
   HG.stages.common = { damage: { block: 1, make: 5, free: 3 } };
 
   // 스테이지 2 — 대피 통로 (백가람): 보스 체력 + 무기 단계
   HG.stages[2] = base(2, {
-    mode: 's2', timeLimit: 100,
+    mode: 's2', timeLimit: 120,              // 수정 지시서 6, 예전 100
+    assist: 'hp',
     S: {
-      hp: 400,                          // 조정: 지시서 150 → 400 (150이면 자동 플레이가 20~38초에 깸)
+      hp: 260,                          // 수정 지시서 6 (예전 400 ← 조정 420 ← 지시서 150)
       weaponAt: [0.75, 0.5, 0.25],      // 체력 비율이 이 아래로 내려가면 렌치 → 소방 도끼 → 신호탄 발사기
-      attackEvery: 5,                   // 내가 5번 움직일 때마다 공격 (움켜쥐기 ↔ 내리치기 번갈아)
+      attackEvery: 7,                   // 내가 7번 움직일 때마다 공격 (수정 지시서 6, 예전 5) (움켜쥐기 ↔ 내리치기 번갈아)
       grabN: 2, slamN: 2,               // 움켜쥔 칸 2개 / 한 열의 아래 2칸 잔해
       pushMax: 20, pushPer: 1.5, pushBack: 0.6, // 맞으면 팔 끝이 피해 × 1.5px (최대 20) 물러났다 돌아옴
       thrust: { in: 0.3, hold: 0.2, out: 0.9, every: 2.4, depth: 30 }, // 찌르고 물러나기 (기준선보다 앞으로는 안 감)
@@ -560,14 +573,14 @@ html, body {
 
   // 스테이지 3 — 조종실 + 복도 (오태산): 균형(수평계). 제한 시간 없음
   HG.stages[3] = base(3, {
-    mode: 's3', timeLimit: 0,
+    mode: 's3', timeLimit: 0, assist: 'slamPow',
     S: {
-      drift: 1.5,                        // 기울어진 쪽으로 초당 더 기울어짐 (조정: 지시서 3 → 1.5)
-      slamEvery: 9, slamWarn: 2, slamPow: 30, firstSlam: 6, // 팔의 내리치기 (처음 6초는 없음)
-      colPow: 4,                         // 판 왼쪽 3열 블록 1개 = 기울기 +4, 오른쪽 3열 = −4 (조정: 지시서 2 → 4. 2·3이면 자동 플레이가 거의 모두 미끄러짐 3번)
-      walk: [{ below: 30, v: 1.6 }, { below: 60, v: 0.8 }], // 기울기 크기별 너울 걸음 (%/초)
+      drift: 1.0,                        // 기울어진 쪽으로 초당 더 기울어짐 (수정 지시서 6, 예전 1.5 ← 지시서 3)
+      slamEvery: 12, slamWarn: 2, slamPow: 22, firstSlam: 6, // 팔의 내리치기 (처음 6초는 없음). 수정 지시서 6, 예전 9초마다 ±30
+      colPow: 5,                         // 판 왼쪽 3열 블록 1개 = 기울기 +5, 오른쪽 3열 = −5 (수정 지시서 6, 예전 4 ← 지시서 2)
+      walk: [{ below: 30, v: 2.0 }, { below: 60, v: 1.2 }], // 기울기 크기별 너울 걸음 (%/초). 수정 지시서 6, 예전 1.6 / 0.8
       slide: 1,                          // 60 넘으면 초당 1%씩 뒤로
-      slipAt: 100, slipBack: 60, slips: 3,
+      slipAt: 100, slipBack: 60, slips: 4,    // 실패까지 미끄러짐 4번 (수정 지시서 6, 예전 3)
       maxDeg: 12,                        // 기울기 100 = 12도
       jokeEvery: 20, jokeT: 2.5,
     },
@@ -575,11 +588,11 @@ html, body {
 
   // 스테이지 4 — 첫 구명정 (서누리): 줄어드는 생명 + 응급 용품. 제한 시간 없음 (70~90초에 끝나도록)
   HG.stages[4] = base(4, {
-    mode: 's4', timeLimit: 0,
+    mode: 's4', timeLimit: 0, assist: 'drain',
     S: {
-      life0: 70, drain: 1.0, drainUp: 0.1, drainEvery: 10, drainMax: 2.0,
-      gain: { medical: 0.9, other: 0.12, make: 2 },  // 조정: 지시서 1.5 / 0.4 / 4 (그 값이면 생명이 100에서 내려오지 않음)
-      treat: { medical: 0.9, other: 0.45 },       // 치료 진행 (%/블록) — 조정: 지시서 1.2 / 0.6 (그 값이면 50~65초에 끝남)
+      life0: 85, drain: 0.7, drainUp: 0.1, drainEvery: 10, drainMax: 1.4, // 수정 지시서 6 (예전 70, 1.0, 최대 2.0)
+      gain: { medical: 1.2, other: 0.12, make: 2 },  // 의료 1.2 (수정 지시서 6, 예전 0.9 ← 지시서 1.5). 그 밖 0.12·만들기 2는 예전 조정 값
+      treat: { medical: 1.1, other: 0.55 },       // 치료 진행 (%/블록) — 수정 지시서 6 (예전 0.9 / 0.45 ← 지시서 1.2 / 0.6)
       // 응급 용품: at = 치료 진행 %. tourniquet: 줄어드는 속도 30% 느리게 / oxygen: 즉시 +15, 그 뒤 초당 +0.3 / defib: 즉시 +30, 5초 동안 줄지 않음
       supplies: [
         { at: 0, key: 'bandage', img: 'nuri_tool_bandage' },
@@ -592,17 +605,19 @@ html, body {
 
   // 스테이지 5 — 격납고 (문하람 + 한 정비사): 복합 목표 + 예고 카운트다운
   HG.stages[5] = base(5, {
-    mode: 's5', timeLimit: 80,
+    mode: 's5', timeLimit: 95,               // 수정 지시서 6, 예전 80
+    assist: 'goals',
     S: {
-      goals: [{ color: 'parts', need: 32 }, { color: 'energy', need: 26 }], // 조정: 지시서 24 / 20 (그 값이면 44~56초에 끝남)
+      goals: [{ color: 'parts', need: 22 }, { color: 'energy', need: 18 }], // 수정 지시서 6 (예전 32 / 26 ← 지시서 24 / 20)
       walls: [
-        { above: 66, bg: 'bg_s5_side_0' },  // 80–66 멀쩡
-        { above: 52, bg: 'bg_s5_side_1' },  // 66–52 찌그러짐
-        { above: 40, bg: 'bg_s5_side_2' },  // 52–40 금감
-        { above: -1, bg: 'bg_s5_side_3' },  // 40초에 뚫림
+        // 수정 지시서 6: 95초 (예전 above 66 / 52 / 40)
+        { above: 80, bg: 'bg_s5_side_0' },  // 95–80 멀쩡
+        { above: 64, bg: 'bg_s5_side_1' },  // 80–64 찌그러짐
+        { above: 50, bg: 'bg_s5_side_2' },  // 64–50 금감
+        { above: -1, bg: 'bg_s5_side_3' },  // 50초에 뚫림
       ],
       countdown: 5,                        // 다음 벽 단계 5초 전부터 5→1
-      drillAt: 40,                         // 40초부터 드릴 끝이 벽에서 발사대까지 일정하게
+      drillAt: 50,                         // (수정 지시서 6, 예전 40) 50초부터 드릴 끝이 벽에서 발사대까지 일정하게
       stall4: 0.5,                         // 4개 이상 맞춤: 드릴이 멈칫 (보여 주기만)
       doneHold: 0.3, doneHoldMax: 3,       // 다 채운 목표의 블록 1개 = 시간 0.3초 멈춤 (쌓여도 최대 3초)
     },
@@ -610,17 +625,42 @@ html, body {
 
   // 스테이지 6 — 두 번째 구명정: 버티기 + 수리 게이지 (앞의 것 모두)
   HG.stages[6] = base(6, {
-    mode: 's6', timeLimit: 0,
+    mode: 's6', timeLimit: 0, assist: 'attackEvery',
     locks: [[6, 1], [6, 2], [6, 3], [6, 4]],  // 맨 아래 줄 2–5열 (엔진 부품)
     S: {
-      repair: 1.2, slowPer: 0.15, slowMin: 0.3, // 수리 %/초 (조정: 지시서 1.4 → 1.2, 1.4면 약 58초), 판 위 장애물 1개당 15% 느려짐 (최소 30%)
+      repair: 1.5, slowPer: 0.15, slowMin: 0.3, // 수리 %/초 (수정 지시서 6: 1.5, 예전 1.2 ← 지시서 1.4), 판 위 장애물 1개당 15% 느려짐 (최소 30%)
       lockBonus: 5,                            // 엔진 부품 잠금 하나 = 수리 +5%
-      def0: 100, attackEvery: 7, warn: 3, block: 12, hitDef: 20, grabN: 2, slamN: 2,
+      def0: 100, attackEvery: 9, warn: 4, block: 8, hitDef: 15, grabN: 2, slamN: 2, // 수정 지시서 6 (예전 공격 7초·예고 3초·막기 12·방어선 −20)
       weaponAt: [40, 90, 150],                 // 쌓인 피해로 렌치 → 소방 도끼 → 신호탄 발사기
       alarm: [{ above: 60, lv: 1 }, { above: 30, lv: 3 }, { above: -1, lv: 4 }],
       broadcastAt: 50, broadcastT: 3,
     },
   });
+
+  // 도움 단계 lv(0~3)를 넣은 스테이지 설정 사본을 만든다 (원래 값은 건드리지 않음)
+  HG.stages.make = function (id, lv) {
+    const st = JSON.parse(JSON.stringify(HG.stages[id]));
+    const F = HG.stages.failHelp; lv = Math.max(0, Math.min(F.max, lv || 0));
+    st.helpLv = lv;
+    if (!lv) return st;
+    const k = F.k[lv], S = st.S;
+    switch (st.assist) {
+      case 'time': { // 늘어난 시간만큼 벽 단계·뚫는 때도 뒤로 (벽 단계는 그대로 처음 6초)
+        const extra = Math.round(st.timeLimit * k);
+        st.timeLimit += extra;
+        if (st.danger) { st.danger.phases.forEach((p) => { if (p.above >= 0) p.above += extra; }); st.danger.breakAt += extra; }
+        break;
+      }
+      case 'hp': S.hp = Math.round(S.hp * (1 - k)); break;
+      case 'slamPow': S.slamPow = S.slamPow * (1 - k); break;
+      case 'drain': S.drain *= 1 - k; S.drainMax *= 1 - k; break;
+      case 'goals': S.goals.forEach((g) => { g.need = Math.ceil(g.need * (1 - k)); }); break;
+      case 'attackEvery': S.attackEvery *= 1 + k; break;
+    }
+    const tl = F.tools[lv];
+    if (tl && st.tools) for (const t in tl) st.tools.start[t] = Math.max(st.tools.start[t] || 0, tl[t]);
+    return st;
+  };
 })();
 
 </script>
@@ -686,6 +726,54 @@ html, body {
     // 원작 『구름바다 요격전』 대사 — 글자 하나 바꾸지 않는다 (확정)
     radio: { who: '한 정비사(무전):', text: '…나래야, 듣고 있니. 엄마는 괜찮아. 엄마 때문에 네가 좋아하는 하늘을 미워하지 마라.' },
     yearsLater: '3년 후',                                   // 확정
+    // ---------- 수정 지시서 6 — 미션 안내: 아래 문구 모두 사용자 확정 2026-12-05 ----------
+    mission: {
+      ribbon: '임무', start: '시작!',
+      // 임무 카드: 목표 한 줄 + 작은 설명 / 실패 조건 한 줄 + 작은 설명 (실패 설명은 새로 써서 확정. {t} = 제한 시간)
+      card: {
+        1: { goal: '문 잠금 8개를 모두 풀어요', goalSub: '잠금 옆에서 블록을 맞추면 풀려요', fail: '로봇 팔이 승객에게 닿으면 실패', failSub: '시간이 갈수록 팔이 다가와요 · {t}초' },
+        2: { goal: '로봇 팔의 힘을 0으로', goalSub: '많이 맞출수록 세게 때려요. 무기도 강해져요', fail: '시간 안에 못 물리치면 실패', failSub: '남은 시간 {t}초' },
+        3: { goal: '배를 수평으로!', goalSub: '기운 반대쪽을 맞추면 배가 섬요. 너울이 구명정에 닿으면 성공', fail: '승객이 4번 미끄러지면 실패', failSub: '배가 많이 기울면 승객이 미끄러져요' },
+        4: { goal: '치료를 끝까지', goalSub: '초록 십자를 맞추면 더 많이 나아져요', fail: '생명이 0이 되면 실패', failSub: '생명은 시간이 갈수록 줄어요' },
+        5: { goal: '톱니 {a}개, 번개 {b}개', goalSub: '모으면 구명정이 떠요', fail: '드릴이 발사대에 닿으면 실패', failSub: '시간이 갈수록 드릴이 다가와요 · {t}초' },
+        6: { goal: '수리가 끝날 때까지 버텨요', goalSub: '빨간빛이 깜빡이면 빨리 맞춰 공격을 막아요', fail: '방어선이 무너지면 실패', failSub: '공격을 못 막으면 방어선이 줄어요' },
+      },
+      // 목표 이름표 (상단 정보 아래)
+      label: {
+        1: (n, max) => '문 잠금 ' + n + ' / ' + max,
+        2: (hp) => '팔의 힘 ' + hp,
+        3: (w) => '너울 ' + w + '%',
+        4: (v) => '치료 ' + v + '%',
+        5: (a, na, b, nb) => '톱니 ' + a + '/' + na + ' · 번개 ' + b + '/' + nb,
+        6: (v) => '수리 ' + v + '%',
+      },
+      // 시작 직후 강조 말풍선 (한 번)
+      bubble: {
+        1: '빛나는 잠금 옆에서 맞춰요!',
+        2: '블록을 많이 맞춰 팔을 때려요!',
+        3: '기운 반대쪽 블록을 맞춰요!',
+        4: '초록 십자를 맞춰요!',
+        5: '톱니와 번개를 모아요!',
+        6: '빨간빛이 깜빡이면 빨리 맞춰요!',
+      },
+      // 실패 창: 한 줄 팁 + 얼마나 가까웠는지
+      tip: {
+        1: '팁: 잠금 바로 옆에서 맞추면 더 빨라요',
+        2: '팁: 특수 블록을 만들면 세게 때려요',
+        3: '팁: 수평계가 기운 반대쪽 블록을 맞춰요',
+        4: '팁: 초록 십자 블록을 먼저 맞춰요',
+        5: '팁: 다 모은 색을 맞추면 드릴이 잠깐 멈춰요',
+        6: '팁: 판 위 장애물을 치우면 수리가 빨라져요',
+      },
+      near: {
+        1: (n, max) => '잠금 ' + n + ' / ' + max + ' 풀었어요!',
+        2: (p) => '팔의 힘을 ' + p + '% 줄였어요!',
+        3: (w) => '너울이 ' + w + '%까지 갔어요!',
+        4: (v) => '치료를 ' + v + '%까지 했어요!',
+        5: (a, na, b, nb) => '톱니 ' + a + '/' + na + ' · 번개 ' + b + '/' + nb + ' 모았어요!',
+        6: (v) => '수리를 ' + v + '%까지 했어요!',
+      },
+    },
     // 튜토리얼 (사용자 확정 2026-12-05)
     tutorial: [
       '블록을 옆으로 밀어 같은 블록 3개를 맞춰요.',
@@ -1177,6 +1265,30 @@ html, body {
     ctx.closePath();
   }
 
+  // ---------- 미리 그려 둔 부품 그림 (수정 지시서 6 성능) ----------
+  // 게임 캔버스에 매 프레임 그리는 부품(판·버튼·이름표·램프 등)은 같은 모양이면 한 번만 그려 두고 붙인다.
+  // 그래서 번짐(shadowBlur)·흑백(filter)도 처음 한 번만 계산된다. 화면 밀도가 바뀌면 다시 그린다.
+  const SPR = { map: new Map(), pr: 0, max: 300 };
+  const onGame = (ctx) => !!(ctx.canvas && ctx.canvas.id === 'game');
+  const q = (v, s) => Math.round((v || 0) / s) * s; // 움직이는 값은 조금씩 묶어서 그림 수를 줄인다
+  // key: 모양 이름, (x, y, w, h): 그릴 자리, m: 둘레 여유(번짐), fn(c): (0, 0)에서 w×h로 그리기
+  function sprite(ctx, key, x, y, w, h, m, fn) {
+    const pr = HG.ui.pxRatio || 1;
+    if (SPR.pr !== pr) { SPR.map.clear(); SPR.pr = pr; }
+    let cv = SPR.map.get(key);
+    if (cv) { SPR.map.delete(key); SPR.map.set(key, cv); }
+    else {
+      cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.ceil((w + m * 2) * pr)); cv.height = Math.max(1, Math.ceil((h + m * 2) * pr));
+      const c = cv.getContext('2d'); c.scale(pr, pr); c.translate(m, m);
+      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+      fn(c);
+      SPR.map.set(key, cv);
+      if (SPR.map.size > SPR.max) SPR.map.delete(SPR.map.keys().next().value);
+    }
+    ctx.drawImage(cv, x - m, y - m, w + m * 2, h + m * 2);
+  }
+
   // 놋쇠 틀: 바깥 테두리선 → 놋쇠 면 → 위쪽 밝은 줄 → (안쪽 판)
   function brassFrame(ctx, x, y, w, h, r, border, inner) {
     border = border == null ? 4 : border;
@@ -1310,6 +1422,7 @@ html, body {
   // panel 판(창): glass 바탕 + 테두리 + 네 귀퉁이 리벳 + 그림자. o.glow = {color, a, blur} (실패 빨간 번짐 등)
   function panel(ctx, x, y, w, h, o) {
     o = o || {};
+    if (onGame(ctx)) return sprite(ctx, 'panel|' + q(w, 1) + '|' + q(h, 1) + '|' + JSON.stringify(o), x, y, w, h, 30, (c) => panel(c, 0, 0, w, h, o));
     const t = TK(), c = t.color, r = o.r || t.radius.panel, S = t.shadow;
     ctx.save();
     if (o.glow && o.glow.a > 0) {
@@ -1332,6 +1445,10 @@ html, body {
   // o: { kind: 'primary'|'secondary', label, icon: '▶', press 0~1, glow 0~1, disabled }
   function button(ctx, x, y, w, h, o) {
     o = o || {};
+    if (onGame(ctx)) {
+      const k = Object.assign({}, o, { press: q(o.press, 0.1), glow: q(o.glow, 0.05) });
+      return sprite(ctx, 'button|' + q(w, 1) + '|' + q(h, 1) + '|' + JSON.stringify(k), x, y, w, h, 24, (c) => button(c, 0, 0, w, h, k));
+    }
     const t = TK(), c = t.color, B = t.button, prim = o.kind !== 'secondary';
     const fh = h - B.base, r = Math.max(4, h / 2 - 4), p = (o.press || 0) * B.press;
     ctx.save();
@@ -1464,6 +1581,10 @@ html, body {
   // o: { icon, off, press, disabled, badge, badgePop, sel(고름: 110% + 노란 빛), lamp: true|false (켜짐 불), label(아이콘 대신 글자), dim, lock, done }
   function roundButton(ctx, cx, cy, d, o) {
     o = o || {};
+    if (onGame(ctx)) {
+      const k = Object.assign({}, o, { press: q(o.press, 0.1), badgePop: q(o.badgePop, 0.1), dim: q(o.dim, 0.02) });
+      return sprite(ctx, 'round|' + d + '|' + JSON.stringify(k), cx - d / 2, cy - d / 2, d, d, d * 0.35 + 16, (c) => roundButton(c, d / 2, d / 2, d, k));
+    }
     const t = TK(), c = t.color, R = d / 2, p = (o.press || 0) * 2;
     ctx.save(); ctx.translate(cx, cy);
     if (o.sel) {
@@ -1514,6 +1635,7 @@ html, body {
     const nw = measure(ctx, name, 'label'), rw = role ? measure(ctx, '(' + role + ')', 'small') + gap : 0;
     const w = Math.min(o.maxW || 220, nw + rw + pad * 2);
     const lx = o.align === 'right' ? x - w : x;
+    if (onGame(ctx)) { sprite(ctx, 'tag|' + h + '|' + name + '|' + role + '|' + JSON.stringify(o), lx, y, w, h, 8, (c) => nameTag(c, 0, 0, h, name, role, Object.assign({}, o, { align: 'left' }))); return w; }
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 2;
     rr(ctx, lx, y, w, h, t.radius.tag); ctx.fillStyle = c.brass; ctx.fill();
@@ -1532,6 +1654,11 @@ html, body {
     const t = TK(), c = t.color, k = o.k == null ? 1 : o.k, font = o.font || 'label';
     const full = measure(ctx, str, font) + 28, w = Math.max(h, full * k);
     if (k <= 0) return full;
+    if (onGame(ctx)) {
+      const kk = q(k, 0.02), ww = Math.max(h, full * kk);
+      sprite(ctx, 'ribbon|' + h + '|' + str + '|' + JSON.stringify(Object.assign({}, o, { k: kk })), cx - ww / 2, y, ww, h, 8, (c) => ribbon(c, ww / 2, 0, h, str, Object.assign({}, o, { k: kk })));
+      return full;
+    }
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 2;
     rr(ctx, cx - w / 2, y, w, h, t.radius.tag); ctx.fillStyle = c.brass; ctx.fill();
@@ -1578,6 +1705,7 @@ html, body {
   // lamps 램프 줄: 어두운 판 위 작은 램프 n개. 왼쪽부터 on개가 초록(끝남), 나머지 빨강(남음).
   // flash[i] = 0~1 (하나 켜질 때 0.2초 하얀 번쩍)
   function lamps(ctx, x, y, w, h, n, on, flash) {
+    if (onGame(ctx)) { const f = flash ? Array.from(flash, (v) => q(v, 0.05)) : null; return sprite(ctx, 'lamps|' + [w, h, n, on, f && f.join(',')].join('|'), x, y, w, h, 10, (c) => lamps(c, 0, 0, w, h, n, on, f)); }
     const L = TK().lamp, c = K();
     ctx.save();
     rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = c.lampPlate; ctx.fill();
@@ -1715,7 +1843,12 @@ html, body {
   }
   // 판 가장자리 빨간 깜빡임. side: 'L' | 'R' | 'all'
   function edgeWarn(ctx, x, y, w, h, side, t) {
-    const c = K(), a = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 14));
+    const c = K(), a = q(0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 14)), 0.05);
+    if (onGame(ctx)) return sprite(ctx, 'edge|' + [w, h, side, a].join('|'), x, y, w, h, 20, (cc) => edgeWarnRaw(cc, 0, 0, w, h, side, a));
+    edgeWarnRaw(ctx, x, y, w, h, side, a);
+  }
+  function edgeWarnRaw(ctx, x, y, w, h, side, a) {
+    const c = K();
     ctx.save();
     ctx.lineWidth = 5; ctx.strokeStyle = rgba(c.red, a); ctx.shadowColor = c.red; ctx.shadowBlur = 10;
     ctx.beginPath();
@@ -1775,6 +1908,7 @@ html, body {
   }
 
   HG.ui.draw = {
+    sprite, onGame,
     rr, rgba, brassFrame, hourglass, outlinedText, text, measure, debrisWarn, finger, loadingBar,
     rivet, brassBorder, panel, button, icon, offSlash, badge, roundButton, nameTag, ribbon, gauge, lamps,
     hudBand, dialogBox, nextMark, bubble,
@@ -1850,6 +1984,27 @@ html, body {
     };
   }
 
+  // 버튼 뒤 빛 한 장 (가장 밝을 때 모양). 투명도는 CSS 애니메이션 hgGlow (glowLo ↔ glowHi, 주기 glowT)
+  let glowCss = false;
+  function glowLayer(parent, w, h, pad) {
+    const B = T().button, c = T().color;
+    if (!glowCss) {
+      glowCss = true;
+      el('style', null, null, document.head).textContent =
+        '@keyframes hgGlow{from{opacity:' + B.glowLo + '}to{opacity:' + B.glowHi + '}}' +
+        '.hgGlow{animation:hgGlow ' + (B.glowT / 2) + 's ease-in-out infinite alternate;will-change:opacity}';
+    }
+    const g = partCanvas(parent, 0, 0, w, h, pad);
+    g.classList.add('hgGlow');
+    g.style.animationDelay = (-Math.random() * B.glowT).toFixed(2) + 's';
+    g.paint((ctx) => {
+      const r = Math.max(4, h / 2 - 4);
+      ctx.shadowColor = D().rgba(c.glow, 1); ctx.shadowBlur = B.glowBlur;
+      D().rr(ctx, 0, 0, w, h, r); ctx.fillStyle = D().rgba(c.glow, 1); ctx.fill();
+    });
+    return g;
+  }
+
   // ---------- button 주/보조 버튼 ----------
   // (cx = 가운데 x, y = 위). o: { kind: 'primary'|'secondary', icon: true(▶), h, disabled, aria, glow(주 버튼 기본 true) }
   function button(parent, label, cx, y, onClick, w, o) {
@@ -1858,15 +2013,17 @@ html, body {
     w = w || BT.w; const h = o.h || BT.h, pad = 16;
     const b = el('button', 'pbtn abs', { left: cx - w / 2 + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }, parent);
     b.setAttribute('aria-label', o.aria || label);
-    const cv = partCanvas(b, 0, 0, w, h, pad);
-    const st = { press: 0, bounce: 0, down: false, disabled: !!o.disabled, t: Math.random() * 2, label };
+    // 숨쉬는 빛 (주 버튼): 빛만 따로 한 번 그려 두고 CSS 투명도로 숨쉬게 한다 (수정 지시서 6 — 버튼은 매 프레임 다시 그리지 않음)
     const glowOn = kind === 'primary' && o.glow !== false;
-    const paint = () => cv.paint((ctx) => {
-      const B = T().button, k = 0.5 - 0.5 * Math.cos(st.t * Math.PI * 2 / B.glowT);
-      D().button(ctx, 0, 0, w, h, { kind, label: st.label, font: o.font, icon: kind === 'primary' && o.icon !== false, press: st.press, glow: glowOn ? B.glowLo + (B.glowHi - B.glowLo) * k : 0, disabled: st.disabled });
-    });
+    const glowCv = glowOn ? glowLayer(b, w, h, pad) : null;
+    const cv = partCanvas(b, 0, 0, w, h, pad);
+    const st = { press: 0, bounce: 0, down: false, disabled: !!o.disabled, t: 0, label };
+    const paint = () => {
+      if (glowCv) glowCv.style.display = st.disabled ? 'none' : '';
+      cv.paint((ctx) => D().button(ctx, 0, 0, w, h, { kind, label: st.label, font: o.font, icon: kind === 'primary' && o.icon !== false, press: st.press, glow: 0, disabled: st.disabled }));
+    };
     pressable(b, st, () => onClick());
-    const part = { el: b, tick(dt) { st.t += dt; const ch = st.step(dt); if (ch || glowOn) paint(); } };
+    const part = { el: b, tick(dt) { if (st.step(dt)) paint(); } };
     live.add(part); paint();
     b.setDisabled = (v) => { st.disabled = !!v; b.setAttribute('aria-disabled', v ? 'true' : 'false'); paint(); };
     b.setLabel = (s) => { st.label = s; b.setAttribute('aria-label', s); paint(); };
@@ -2567,7 +2724,7 @@ html, body {
     if (rot) ctx.rotate(rot);
     if (alpha != null) ctx.globalAlpha *= alpha;
     const dw = im.width * k, dh = im.height * k;
-    ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+    ctx.drawImage(HG.scene.small(im, dw), -dw / 2, -dh / 2, dw, dh);
     ctx.restore();
   }
 
@@ -2590,6 +2747,10 @@ html, body {
     py(r) { return this.oy + r * this.cs; }
 
     drawTiles(ctx) {
+      if (this.layered) return; // 판 테두리와 함께 한 장으로 미리 그려 둠 (drawFrame)
+      this.drawTilesRaw(ctx);
+    }
+    drawTilesRaw(ctx) {
       const bd = this.bd, cs = this.cs;
       const tl = HG.img('tile_light'), td = HG.img('tile_dark');
       for (let r = 0; r < bd.R; r++) for (let c = 0; c < bd.C; c++) {
@@ -2598,7 +2759,19 @@ html, body {
       }
     }
 
+    // 판 테두리 + 49칸 타일은 안 움직이니 한 장으로 미리 그려 두고 붙인다 (수정 지시서 6)
     drawFrame(ctx) {
+      const D = HG.ui.draw, bd = this.bd, cs = this.cs;
+      const ok = HG.img('frame_edge') && HG.img('tile_light') && HG.img('tile_dark');
+      this.layered = !!(ok && D.onGame(ctx));
+      if (!this.layered) { this.drawFrameRaw(ctx); return; }
+      const w = bd.C * cs, h = bd.R * cs;
+      D.sprite(ctx, 'board|' + bd.R + '|' + bd.C + '|' + cs, this.ox, this.oy, w, h, 14, (c) => {
+        c.translate(-this.ox, -this.oy);
+        this.drawFrameRaw(c); this.drawTilesRaw(c);
+      });
+    }
+    drawFrameRaw(ctx) {
       const bd = this.bd, cs = this.cs;
       const x0 = this.ox, y0 = this.oy, x1 = x0 + bd.C * cs, y1 = y0 + bd.R * cs;
       const T = 12, O = 9; // 테두리 두께, 판 밖으로 나간 정도
@@ -2663,15 +2836,17 @@ html, body {
       const blink = H.aLo + (H.aHi - H.aLo) * (0.5 + 0.5 * Math.cos(t * Math.PI * 2 / H.period));
       const a = blink * (h.a == null ? 1 : h.a);
       if (a <= 0.01) return;
+      // 빛나는 테두리 한 칸 그림은 한 번만 그려 두고 붙인다 (수정 지시서 6: 매 프레임 번짐 계산 없음)
+      const D = HG.ui.draw, make = !!h.make;
+      const cell = (c) => {
+        c.lineWidth = H.line; c.strokeStyle = make ? H.makeColor : H.color;
+        c.shadowColor = H.glow; c.shadowBlur = make ? H.makeBlur : H.blur;
+        D.rr(c, H.line / 2 + 1, H.line / 2 + 1, cs - H.line - 2, cs - H.line - 2, H.radius);
+        c.stroke(); c.stroke();
+      };
       ctx.save();
       ctx.globalAlpha = a;
-      ctx.lineWidth = H.line;
-      ctx.strokeStyle = h.make ? H.makeColor : H.color;
-      ctx.shadowColor = H.glow; ctx.shadowBlur = h.make ? H.makeBlur : H.blur;
-      for (const [r, c] of this.hintCells(h)) {
-        HG.ui.draw.rr(ctx, this.px(c) + H.line / 2 + 1, this.py(r) + H.line / 2 + 1, cs - H.line - 2, cs - H.line - 2, H.radius);
-        ctx.stroke(); ctx.stroke();
-      }
+      for (const [r, c] of this.hintCells(h)) D.sprite(ctx, 'hint|' + make + '|' + cs, this.px(c), this.py(r), cs, cs, 24, cell);
       ctx.restore();
     }
     // 움직일 쪽 테두리 가운데 작은 삼각형 (블록 위 층)
@@ -2682,10 +2857,13 @@ html, body {
       const cx = this.px(c) + cs / 2 + dc * (cs / 2 - 1), cy = this.py(r) + cs / 2 + dr * (cs / 2 - 1);
       const s = H.tri, ang = Math.atan2(dr, dc);
       ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy); ctx.rotate(ang);
-      ctx.beginPath(); ctx.moveTo(s * 0.58, 0); ctx.lineTo(-s * 0.29, -s / 2); ctx.lineTo(-s * 0.29, s / 2); ctx.closePath();
-      ctx.shadowColor = H.glow; ctx.shadowBlur = 6;
-      ctx.fillStyle = h.make ? H.makeColor : H.color; ctx.fill();
-      ctx.lineWidth = 1.2; ctx.strokeStyle = '#2a1a10'; ctx.stroke();
+      HG.ui.draw.sprite(ctx, 'harrow|' + !!h.make + '|' + s, -s / 2, -s / 2, s, s, 10, (g) => {
+        g.translate(s / 2, s / 2);
+        g.beginPath(); g.moveTo(s * 0.58, 0); g.lineTo(-s * 0.29, -s / 2); g.lineTo(-s * 0.29, s / 2); g.closePath();
+        g.shadowColor = H.glow; g.shadowBlur = 6;
+        g.fillStyle = h.make ? H.makeColor : H.color; g.fill();
+        g.lineWidth = 1.2; g.strokeStyle = '#2a1a10'; g.stroke();
+      });
       ctx.restore();
     }
 
@@ -3134,12 +3312,40 @@ html, body {
   const HG = (window.HG = window.HG || {});
 
   // 배경을 화면 전체에 비율 지켜 꽉 채우고 넘치는 부분은 가운데 기준으로 잘라 낸다
+  // ---------- 줄여 둔 그림 (수정 지시서 6 성능) ----------
+  // 큰 원본 그림(배경·인물·블록)을 매 프레임 크게 줄여 그리면 느리다. 화면에 그려질 크기로 한 번 줄여 둔 사본을 쓴다.
+  // 크기는 24점 단위로 묶고, 그림 하나에 사본은 최대 3개. 화면 밀도가 바뀌면 다시 만든다.
+  const SMALL = { map: new Map(), pr: 0, step: 24, per: 3 };
+  function small(im, w) {
+    if (!im || !im.width || !(w > 0)) return im;
+    const pr = HG.ui.pxRatio || 1;
+    if (SMALL.pr !== pr) { SMALL.map.clear(); SMALL.pr = pr; }
+    const tw = Math.ceil(w * pr / SMALL.step) * SMALL.step;
+    if (im.width <= tw * 1.25) return im; // 원본이 충분히 작으면 그대로
+    let m = SMALL.map.get(im); if (!m) SMALL.map.set(im, (m = new Map()));
+    let cv = m.get(tw);
+    if (cv) return cv;
+    // 반씩 줄여 가며 만들기 (곱게)
+    let src = im, sw = im.width, sh = im.height;
+    const th = Math.max(1, Math.round(tw * im.height / im.width));
+    while (sw / 2 >= tw) {
+      const t = document.createElement('canvas'); t.width = Math.round(sw / 2); t.height = Math.round(sh / 2);
+      const c = t.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(src, 0, 0, t.width, t.height);
+      src = t; sw = t.width; sh = t.height;
+    }
+    cv = document.createElement('canvas'); cv.width = tw; cv.height = th;
+    const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(src, 0, 0, tw, th);
+    m.set(tw, cv);
+    if (m.size > SMALL.per) m.delete(m.keys().next().value);
+    return cv;
+  }
+
   function drawCover(ctx, im, alpha) {
     if (!im) return;
     const W = 360, H = 640, k = Math.max(W / im.width, H / im.height);
     const w = im.width * k, h = im.height * k;
     ctx.save(); if (alpha != null) ctx.globalAlpha = alpha;
-    ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+    ctx.drawImage(small(im, w), (W - w) / 2, (H - h) / 2, w, h);
     ctx.restore();
   }
   // 발 위치(fx: 가운데 x, fy: 발 y)와 키(h)로 인물 그리기. flip = 왼쪽 보기
@@ -3148,7 +3354,7 @@ html, body {
     const w = h * im.width / im.height;
     ctx.save(); if (alpha != null) ctx.globalAlpha = alpha;
     ctx.translate(fx, fy); if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(im, -w / 2, -h, w, h);
+    ctx.drawImage(small(im, w), -w / 2, -h, w, h);
     ctx.restore();
   }
   // 어둡게 만든 그림 사본 (한 번만 만든다)
@@ -3180,11 +3386,11 @@ html, body {
     ctx.save(); if (alpha != null) ctx.globalAlpha = alpha;
     ctx.translate(x, footY); if (sy && sy !== 1) ctx.scale(1, sy); if (flip) ctx.scale(-1, 1);
     const cx = -W * (T.l - T.r) / 2; // 보이는 몸 가운데가 x에 오게
-    ctx.drawImage(im, cx - W / 2, -H * (1 - T.b), W, H);
+    ctx.drawImage(small(im, W), cx - W / 2, -H * (1 - T.b), W, H);
     ctx.restore();
   }
 
-  HG.scene = { drawCover, drawFigure, drawFig, figSize, darkened, TRIM };
+  HG.scene = { small, drawCover, drawFigure, drawFig, figSize, darkened, TRIM };
 })();
 
 </script>
@@ -3361,7 +3567,7 @@ html, body {
 </script>
 <script>
 // 스테이지 1 장면: 객실을 옆에서 자른 그림 (수정 지시서 2, 긴박함은 수정 지시서 3).
-// 벽은 6초 만에 부서지고(90→84초, 팔은 벽 밖에서 두드림), 팔은 곧바로 승객 바로 앞까지 뻗은 뒤 0초까지 찌르고 물러나기를 반복한다.
+// 벽은 6초 만에 부서지고(110→104초, 수정 지시서 6, 팔은 벽 밖에서 두드림), 팔은 곧바로 승객 바로 앞까지 뻗은 뒤 0초까지 찌르고 물러나기를 반복한다.
 // 팔의 기준선은 남은 시간만으로 정해진다. 찌르기는 기준선보다 왼쪽으로 가지 않아서 0초 전에는 승객에게 닿지 않는다.
 // 퍼즐 반응은 보여 주기만 하고 남은 시간과 기준선은 바꾸지 않는다.
 (function () {
@@ -3404,14 +3610,17 @@ html, body {
     ceilR: 28,
     cheer: { show: 1.2 },
   };
-  const D = () => HG.stages[1].danger;
+  let CUR = null; // 이 판의 스테이지 1 설정 (실패 도움이 들어간 사본, 수정 지시서 6)
+  const ST = () => CUR || HG.stages[1];
+  const D = () => ST().danger;
   const lerp = (a, b, k) => a + (b - a) * k;
 
   class SideScene {
-    constructor() {
+    constructor(st) {
+      if (st) CUR = st;
       this.tw = new Tweener();
       this.t = 0;
-      this.left = HG.stages[1].timeLimit;
+      this.left = ST().timeLimit;
       this.phase = 0;
       this.bg = D().phases[0].bg; this.bgNext = null; this.bgMix = { a: 0 };
       this.shakeAmp = 0; this.shakeDur = 1; this.shakeT = 0; this.sx = 0; this.sy = 0;
@@ -3555,7 +3764,7 @@ html, body {
     onMatch(d) { if (d && d.count >= 4) this.onHit(); }
     onSpecial() { this.onHit(); }
     onCombo(d) { if (d && d.combo >= 3) this.cheerT = SIDE.cheer.show; }
-    onDebrisWarn() { this.dustRain = HG.stages[1].debris.warn; }
+    onDebrisWarn() { this.dustRain = ST().debris.warn; }
     onDebrisIn() { this.shake(2, 0.15); }
     allLampsFlash() {
       this.lamps.forEach((L) => (L.on = true));
@@ -5366,7 +5575,7 @@ html, body {
       this.tilt = 0; this.walk = 0; this.slips = 0;
       this.slamClock = this.S.firstSlam + this.S.slamWarn; this.warnSide = null; this.warnT = 0; this.slamNo = 0;
       this.jokeClock = this.S.jokeEvery; this.jokeNo = 0;
-      this.slipFlash = [0, 0, 0];
+      this.slipFlash = new Array(this.S.slips).fill(0);
       this.others = { dx: 0 };
       this.rightDark = { a: 0 };
       this.alarmOn = true;
@@ -5398,7 +5607,7 @@ html, body {
     // ---------- 매 프레임 ----------
     step(dt, live) {
       const S = this.S;
-      for (let i = 0; i < 3; i++) if (this.slipFlash[i] > 0) this.slipFlash[i] = Math.max(0, this.slipFlash[i] - dt * 3);
+      for (let i = 0; i < this.slipFlash.length; i++) if (this.slipFlash[i] > 0) this.slipFlash[i] = Math.max(0, this.slipFlash[i] - dt * 3);
       if (!live) return;
       // 저절로 기울기
       if (this.tilt) this.tilt += Math.sign(this.tilt) * S.drift * dt;
@@ -5516,7 +5725,7 @@ html, body {
     drawHud(ctx, t) {
       const D = HG.ui.draw, K = HG.ui.T.color;
       D.levelTube(ctx, 62, 22, 108, 18, this.tilt / 100, t);
-      D.lamps(ctx, 124, 9, 54, 26, 3, this.S.slips - this.slips, this.slipFlash);
+      D.lamps(ctx, 124, 9, 54, 26, this.S.slips, this.S.slips - this.slips, this.slipFlash);
       D.iconDial(ctx, 196, 22, 28, null, null, { img: 'neoul_face_determined' });
       D.bar(ctx, 212, 12, 66, 20, this.walk / 100, K.green, null);
     }
@@ -5681,7 +5890,7 @@ html, body {
       for (let gx = x0; gx < x0 + w; gx += 10) { ctx.beginPath(); ctx.moveTo(gx, y0); ctx.lineTo(gx, y0 + h); ctx.stroke(); }
       const k = this.lifeK(), base = y0 + h * lerp(0.82, 0.62, k), sc = h * 0.5;
       const col = this.lifeColor();
-      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.shadowColor = col; ctx.shadowBlur = 6;
+      // 빛 번짐 대신 굵고 엷은 선을 밑에 한 번 더 (수정 지시서 6: shadowBlur 없음)
       ctx.beginPath(); let prev = null;
       const pts = this.trace.slice().sort((a, b) => a.x - b.x);
       for (const p of pts) {
@@ -5689,8 +5898,9 @@ html, body {
         if (!prev || p.x < prev.x || p.x - prev.x > 6) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         prev = p;
       }
-      ctx.stroke();
-      ctx.shadowBlur = 0;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.25; ctx.lineWidth = 6; ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.stroke();
       // 숫자 (생명)
       ctx.font = '900 15px ' + HG.ui.font; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = col;
       ctx.fillText(String(Math.ceil(this.calm ? 100 : this.life)), x0 + w - 3, y0 + 2);
@@ -5732,9 +5942,13 @@ html, body {
         const im = HG.img(sup[i].img);
         if (im) {
           const s = (ch - 6) / Math.max(im.width, im.height) * (1 + this.cellPop[i] * 0.4);
-          ctx.save(); if (!lit) { ctx.globalAlpha = 0.35; ctx.filter = 'grayscale(1)'; }
-          ctx.drawImage(im, x + cw / 2 - im.width * s / 2, y0 + ch / 2 - im.height * s / 2, im.width * s, im.height * s);
-          ctx.restore();
+          const iw = im.width * s, ih = im.height * s, ix = x + cw / 2 - iw / 2, iy = y0 + ch / 2 - ih / 2;
+          if (lit) ctx.drawImage(im, ix, iy, iw, ih);
+          else { // 아직 못 받은 용품: 흑백 그림을 한 번만 만들어 둠
+            ctx.save(); ctx.globalAlpha = 0.35;
+            D.sprite(ctx, 'gray|' + sup[i].img + '|' + Math.round(iw) + '|' + Math.round(ih), ix, iy, iw, ih, 0, (g) => { g.filter = 'grayscale(1)'; g.drawImage(im, 0, 0, iw, ih); });
+            ctx.restore();
+          }
         }
       }
     }
@@ -5800,7 +6014,7 @@ html, body {
     patch: { x: 216, y: 150, w: 70 },        // 구명정이 떠난 자리를 메울 벽 무늬
     clamps: [84, 116, 148, 180], clampY: 268, // 레일 위 고정장치 4개
     engine: { x: 204, y: 214, r: 30 },        // 꼬리 엔진 빛
-    han: { x: 34, h: 112 },                   // 레일 왼쪽 아래 (발사구 문 앞)
+    han: { x: 34, h: 80 },                    // 레일 왼쪽 아래 (발사구 문 앞). 무릎 꿇은 그림이라 80 (2026-12-05 사용자 요청, 예전 112)
     crowd: { x: 150, h: 100 },                // 탑승 줄
     haram: { x: 204, h: 126 },
     wall: { x: 318, y: 205 },                 // 뚫리는 벽 (숫자·파편 자리)
@@ -5852,7 +6066,12 @@ html, body {
       }
       if (name === 'match' && d.count >= 4 && this.drillOn) { this.stall = this.S.stall4; this.burst(this.drillTip() + 4, L5.drill.cy, 6, 'spark'); HG.sfx.play('spark'); }
     }
-    hintPref(cells, colors) { return this.S.goals.some((g, i) => !this.goalDone(i) && colors.indexOf(g.color) >= 0); }
+    // 힌트: 가장 모자란 목표 색을 먼저 (수정 지시서 6)
+    hintPref(cells, colors) {
+      const G = this.S.goals; let best = -1, lack = 0;
+      G.forEach((g, i) => { const l = 1 - this.cnt[i] / g.need; if (!this.goalDone(i) && l > lack) { lack = l; best = i; } });
+      return best >= 0 && colors.indexOf(G[best].color) >= 0;
+    }
     judge() {
       if (this.S.goals.every((g, i) => this.goalDone(i))) return 'win';
       if (this.left <= 0) return 'fail';
@@ -6017,7 +6236,7 @@ html, body {
   const L6 = {
     floorY: 274,
     smoke: { x: 192, y: 182 },                // 열린 엔진 덮개 연기
-    han: { x: 184, h: 108 },
+    han: { x: 184, h: 80 },    // 무릎 꿇은 그림: 선 인물(하람 124)의 약 65% (2026-12-05 사용자 요청, 예전 108)
     crowd: { x: 88, h: 96 },
     haram: { x: 138, h: 124 },
     garam: { x: 226, h: 126 },
@@ -6459,9 +6678,13 @@ html, body {
         // 렌치 알려 주기: 힌트와 같은 빛나는 테두리
         if (tool === 'wrench' && this.teachT > 0) {
           const H = HG.tuning.hint, a = H.aLo + (H.aHi - H.aLo) * (0.5 + 0.5 * Math.cos(this.t * Math.PI * 2 / H.period));
-          ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(0, 0, T.d / 2 + 2, 0, Math.PI * 2);
-          ctx.lineWidth = H.line; ctx.strokeStyle = H.color; ctx.shadowColor = H.glow; ctx.shadowBlur = H.blur; ctx.stroke(); ctx.stroke();
-          ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+          const R = T.d / 2 + 2;
+          ctx.globalAlpha = a;
+          D.sprite(ctx, 'teach|' + R, -R, -R, R * 2, R * 2, 24, (g) => {
+            g.beginPath(); g.arc(R, R, R, 0, Math.PI * 2);
+            g.lineWidth = H.line; g.strokeStyle = H.color; g.shadowColor = H.glow; g.shadowBlur = H.blur; g.stroke(); g.stroke();
+          });
+          ctx.globalAlpha = 1;
         }
         ctx.restore();
       });
@@ -6485,6 +6708,303 @@ html, body {
 
 </script>
 <script>
+// 미션 안내 (수정 지시서 6): 임무 카드 · 목표 이름표 · 시작 직후 강조 · 막혔을 때 알림 · 실패 창 내용.
+// 모양은 참고그림/지시서6_미션안내_미리보기.png, 좌표·색은 지시서 글. 문구는 script.js HG.text.mission (사용자 확정).
+(function () {
+  const HG = (window.HG = window.HG || {});
+  const D = () => HG.ui.draw, TK = () => HG.ui.T, K = () => HG.ui.T.color;
+
+  // 배치 값
+  const MI = {
+    card: { x: 30, y: 170, w: 300, h: 282, btnY: 380, btnH: 54, retryShow: 1.5 },  // 임무 카드 (panel x 30–330, y 170–452)
+    label: { y: 46, h: 20, font: 11, pad: 10, popT: 0.2, pop: 0.18 },             // 목표 이름표 (상단 정보 아래 y 46–66)
+    fly: { t: 0.4, size: 16, gap: 0.08, max: 3 },                                 // 판에서 이름표로 날아가는 아이콘
+    focus: { t: 3, dangerT: 1.5, bubbleY: 0 },                                    // 시작 직후 강조 3초, 위험 빨간 테두리 1.5초
+    stuck: { t: 15, max: 2 },                                                     // 15초 동안 목표가 그대로면 다시 강조 (한 판에 2번)
+  };
+
+  // 스테이지마다: 목표 아이콘, 이름표 글, 진행 값(막힘 판단), 강조할 곳, 위험한 곳, 날아갈 아이콘
+  const B = () => HG.layout.board;
+  const cellsOf = (play, test) => {
+    const bd = play.board, out = [];
+    for (let r = 0; r < bd.R; r++) for (let c = 0; c < bd.C; c++) { const k = bd.grid[r][c]; if (test(k, r, c)) out.push([r, c]); }
+    return out;
+  };
+  const S = {
+    1: {
+      icon: 'lock',
+      nums: (p) => [p.lampN - p.board.locksLeft(), p.lampN],
+      progress: (p) => p.lampN - p.board.locksLeft(),
+      cells: (p) => cellsOf(p, (k) => k.lock > 0),
+      danger: (p) => { const bx = p.scene.baseX ? p.scene.baseX() : 999, x = Math.min(236, bx - 30); return { x, y: 130, w: 356 - x, h: 150 }; }, // 팔 (벽 밖이면 벽 쪽)
+      flyOn: (n, d) => (n === 'unlock' && !d.grab ? 'lock' : null),
+    },
+    2: {
+      icon: 'claw',
+      nums: (p) => [Math.ceil(p.mode.hp)],
+      progress: (p) => Math.ceil(p.mode.hp),
+      rects: (p) => { const a = p.mode.tip(); const x0 = Math.min(a.x, 212) - 34, y0 = 60; return [{ x: x0, y: y0, w: Math.max(a.x, 212) + 34 - x0, h: a.y + 40 - y0 }]; },
+      danger: () => ({ x: 4, y: 3, w: 78, h: 38 }),                       // 남은 시간
+      flyOn: (n, d) => (n === 'clear' ? 'block_' + d.color : null),
+    },
+    3: {
+      icon: 'level',
+      nums: (p) => [Math.floor(p.mode.walk)],
+      progress: (p) => Math.floor(p.mode.walk),
+      halves: true,                                                         // 판 왼쪽·오른쪽 절반 테두리 (번갈아)
+      danger: () => ({ x: 56, y: 14, w: 120, h: 30 }),                      // 수평계
+      flyOn: (n, d) => (n === 'clear' && d.c !== 3 ? 'block_' + d.color : null),
+    },
+    4: {
+      icon: 'heart',
+      nums: (p) => [Math.floor(p.mode.treat)],
+      progress: (p) => Math.floor(p.mode.treat),
+      cells: (p) => cellsOf(p, (k) => k.b && !k.b.sp && k.b.color === 'medical' && !(k.lock > 0)),
+      danger: () => ({ x: 228, y: 52, w: 122, h: 70 }),                     // 모니터
+      flyOn: (n, d) => (n === 'clear' && d.color === 'medical' ? 'block_medical' : null),
+    },
+    5: {
+      icon: 'gears',
+      nums: (p) => { const G = p.mode.S.goals; return [p.mode.cnt[0], G[0].need, p.mode.cnt[1], G[1].need]; },
+      progress: (p) => p.mode.cnt[0] + p.mode.cnt[1],
+      cells: (p) => { const G = p.mode.S.goals.map((g) => g.color); return cellsOf(p, (k) => k.b && !k.b.sp && G.indexOf(k.b.color) >= 0 && !(k.lock > 0)); },
+      danger: () => ({ x: 230, y: 168, w: 126, h: 76 }),                    // 드릴
+      flyOn: (n, d, p) => { if (n !== 'clear') return null; const G = p.mode.S.goals; const i = G.findIndex((g) => g.color === d.color); return i >= 0 && p.mode.cnt[i] < G[i].need ? 'block_' + d.color : null; },
+    },
+    6: {
+      icon: 'wrench',
+      nums: (p) => [Math.floor(p.mode.repair)],
+      progress: (p) => Math.floor(p.mode.dealt || 0), // 수리는 저절로 오르니 쌓인 피해(맞춘 블록)로 판단
+      rects: () => [{ x: 236, y: 196, w: 108, h: 80 }],                    // 방어선 (바리케이드)
+      danger: () => ({ x: 250, y: 150, w: 106, h: 110 }),                   // 벽 쪽 팔
+      flyOn: (n, d) => (n === 'unlock' && !d.grab ? 'lock' : null),
+    },
+  };
+
+  class Mission {
+    constructor(play) {
+      this.p = play; this.id = play.st.id; this.s = S[this.id];
+      this.T = HG.text.mission;
+      this.flies = []; this.flyGap = 0;
+      this.labelStr = ''; this.labelPop = 0;
+      this.focusT = 0; this.dangerT = 0; this.bubble = null;
+      this.stuckT = 0; this.stuckN = 0; this.lastProg = null;
+      this.on = false;
+    }
+    // ---------- 문구 ----------
+    nums() { return this.s ? this.s.nums(this.p) : []; }
+    labelText() { const f = this.T.label[this.id]; return f ? f.apply(null, this.nums()) : ''; }
+    nearText() { const f = this.T.near[this.id]; if (!f) return ''; if (this.id === 2) { const S0 = this.p.mode.S.hp; return f(Math.round((1 - this.p.mode.hp / S0) * 100)); } return f.apply(null, this.nums()); }
+    cardText() {
+      const c = Object.assign({}, this.T.card[this.id]), st = this.p.st;
+      const sub = (s) => s.replace('{t}', st.timeLimit).replace('{a}', st.S && st.S.goals ? st.S.goals[0].need : '').replace('{b}', st.S && st.S.goals ? st.S.goals[1].need : '');
+      for (const k in c) c[k] = sub(c[k]);
+      return c;
+    }
+
+    // ---------- 임무 카드 (판 시작 직전, 시간은 멈춰 있음) ----------
+    // retry면 1.5초 보여 주고 저절로 닫힘 (누르면 바로)
+    card(retry) {
+      if (!this.s) return Promise.resolve();
+      const ui = HG.ui, C = MI.card, c = this.cardText(), k = K();
+      return new Promise((done) => {
+        let closed = false;
+        const close = () => { if (closed) return; closed = true; L.close(); HG.sfx.play('button'); done(); };
+        const L = ui.win(42, { x: C.x, y: C.y, w: C.w, h: C.h, ribbon: this.T.ribbon, buttons: [{ label: this.T.start, fn: close, kind: 'primary', y: C.btnY, h: C.btnH, w: 200 }] });
+        this.rows(L.box, C.x + 22, C.y + 34, C.w - 44, c, 1);
+        if (retry) setTimeout(close, C.retryShow * 1000);
+      });
+    }
+    // 목표 줄 + 구분선 + 실패 줄 (scale 1 = 카드, 작게 = 일시정지 창)
+    rows(parent, x, y, w, c, sc) {
+      const ui = HG.ui, k = K(), f = HG.ui.font;
+      const ic = 30 * sc, gap = 12 * sc, tx = x + ic + gap, tw = w - ic - gap;
+      const line = (yy, iconFn, main, sub, col) => {
+        ui.partCanvas(parent, x, yy, ic, ic, 4).paint((ctx) => iconFn(ctx, ic));
+        ui.el('div', 'txt abs', { left: tx + 'px', top: yy - 2 * sc + 'px', width: tw + 'px', font: '800 ' + Math.round(16 * sc) + 'px ' + f, color: col || k.cream, lineHeight: Math.round(21 * sc) + 'px', wordBreak: 'keep-all', textAlign: 'left' }, parent, main);
+        if (sub) ui.el('div', 'txt abs', { left: tx + 'px', top: yy + 21 * sc + 'px', width: tw + 'px', font: '600 ' + Math.round(12 * sc) + 'px ' + f, color: 'rgba(232,224,204,0.72)', lineHeight: Math.round(16 * sc) + 'px', wordBreak: 'keep-all', textAlign: 'left' }, parent, sub);
+      };
+      line(y + 8 * sc, (ctx, s) => drawGoalIcon(ctx, this.s.icon, s / 2, s / 2, s), c.goal, sc === 1 ? c.goalSub : null);
+      const midY = y + (sc === 1 ? 88 : 30 * sc);
+      ui.el('div', 'abs', { left: x + 'px', top: midY + 'px', width: w + 'px', height: '1px', background: D().rgba(k.brassLight, 0.35) }, parent);
+      line(midY + (sc === 1 ? 18 : 6 * sc), (ctx, s) => drawBang(ctx, s / 2, s / 2, s * 0.9), c.fail, sc === 1 ? c.failSub : null);
+    }
+
+    // ---------- 시작 ----------
+    begin() { this.on = true; this.lastProg = this.prog(); this.focus(); }
+    prog() { return this.s ? this.s.progress(this.p) : 0; }
+    // 목표 강조 3초 + 말풍선 한 번 (+ 처음에는 위험한 곳 빨간 테두리 1.5초)
+    focus(again) {
+      if (!this.s) return;
+      this.focusT = MI.focus.t;
+      if (!again) this.dangerT = MI.focus.dangerT;
+      const t = this.T.bubble[this.id];
+      if (t) this.bubble = { text: t, t: MI.focus.t };
+      HG.sfx.play('tap');
+    }
+
+    update(dt) {
+      if (this.labelPop > 0) this.labelPop = Math.max(0, this.labelPop - dt / MI.label.popT);
+      const str = this.labelText();
+      if (str !== this.labelStr) { if (this.labelStr) this.labelPop = 1; this.labelStr = str; }
+      for (const f of this.flies) f.k += dt / MI.fly.t;
+      this.flies = this.flies.filter((f) => f.k < 1);
+      if (this.flyGap > 0) this.flyGap -= dt;
+      if (!this.on || this.p.paused) return;
+      const running = this.p.rules.running && !this.p.holdTime && !this.p.rules.ending;
+      if (this.focusT > 0) this.focusT -= dt;
+      if (this.dangerT > 0) this.dangerT -= dt;
+      if (this.bubble) { this.bubble.t -= dt; if (this.bubble.t <= 0) this.bubble = null; }
+      if (!running) return;
+      // 막혔을 때: 15초 동안 목표가 그대로면 강조를 한 번 더 (한 판에 최대 2번)
+      const pr = this.prog();
+      if (pr !== this.lastProg) { this.lastProg = pr; this.stuckT = 0; }
+      else if ((this.stuckT += dt) >= MI.stuck.t && this.stuckN < MI.stuck.max && this.focusT <= 0) { this.stuckN++; this.stuckT = 0; this.focus(true); }
+    }
+
+    // 판 신호 → 목표가 진행되면 판에서 아이콘이 이름표로 날아감
+    onBoard(name, d) {
+      if (!this.s || !this.s.flyOn || !this.on) return;
+      const img = this.s.flyOn(name, d, this.p);
+      if (!img || this.flyGap > 0 || this.flies.length >= MI.fly.max) return;
+      const b = B();
+      this.flies.push({ img, x0: b.x + (d.c + 0.5) * b.cell, y0: b.y + (d.r + 0.5) * b.cell, k: 0 });
+      this.flyGap = MI.fly.gap;
+    }
+
+    // ---------- 그리기 ----------
+    // 목표 이름표: 작은 glass 판 + brass 2px 테두리, 글자 11 굵게 cream. 숫자가 바뀌면 0.2초 커졌다 돌아옴
+    drawLabel(ctx) {
+      if (!this.s || !this.labelStr) return;
+      const L = MI.label, k = K();
+      ctx.save();
+      ctx.font = '800 ' + L.font + 'px ' + HG.ui.font;
+      const w = ctx.measureText(this.labelStr).width + L.pad * 2, x = 180 - w / 2, y = L.y;
+      const sc = 1 + L.pop * Math.sin(Math.PI * this.labelPop);
+      ctx.translate(180, y + L.h / 2); ctx.scale(sc, sc); ctx.translate(-180, -(y + L.h / 2));
+      D().rr(ctx, x, y, w, L.h, L.h / 2); ctx.fillStyle = D().rgba(k.glass, 0.92); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = k.brass; ctx.stroke();
+      ctx.fillStyle = k.cream; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(this.labelStr, 180, y + L.h / 2 + 0.5);
+      ctx.restore();
+      // 날아가는 아이콘
+      for (const f of this.flies) {
+        const e = HG.util.ease.inOutQuad ? HG.util.ease.inOutQuad(f.k) : f.k;
+        const tx = 180, ty = L.y + L.h / 2;
+        const x = f.x0 + (tx - f.x0) * e, yy = f.y0 + (ty - f.y0) * e - Math.sin(Math.PI * e) * 30;
+        const s = MI.fly.size * (1 - 0.3 * e);
+        ctx.save(); ctx.globalAlpha = f.k > 0.85 ? (1 - f.k) / 0.15 : 1;
+        HG.drawFit(ctx, HG.img(f.img === 'lock' ? 'lock' : f.img), x, yy, s, s);
+        ctx.restore();
+      }
+    }
+    // 시작 직후 강조 (노란 테두리 깜빡임) + 위험 빨간 테두리 + 말풍선
+    drawOver(ctx, t) {
+      if (!this.s || !this.on) return;
+      const view = this.p.view, b = B();
+      if (this.focusT > 0) {
+        const fade = Math.min(1, this.focusT / 0.3);
+        const s = this.s;
+        if (s.cells) { const cells = s.cells(this.p); if (cells.length) view.drawHint(ctx, { cells, locks: [], a: fade }, t); }
+        if (s.rects) for (const r of s.rects(this.p)) glowRect(ctx, r, t, fade, 'yellow');
+        if (s.halves) { // 판 왼쪽·오른쪽 3열 테두리를 번갈아
+          const left = Math.floor(t / 0.6) % 2 === 0, w = b.cell * 3;
+          glowRect(ctx, { x: left ? b.x : b.x + b.cell * 4, y: b.y, w, h: b.cell * 7 }, t, fade, 'yellow');
+        }
+      }
+      if (this.dangerT > 0 && this.s.danger) {
+        const r = this.s.danger(this.p), a = Math.min(1, this.dangerT / 0.3);
+        glowRect(ctx, r, t, a, 'red');
+        drawBang(ctx, r.x + r.w - 2, r.y + 2, 18, a);
+      }
+      if (this.bubble) this.drawBubble(ctx);
+    }
+    drawBubble(ctx) {
+      const s = this.s, b = B(), k = K(), str = this.bubble.text;
+      ctx.save();
+      ctx.font = '800 14px ' + HG.ui.font;
+      const w = Math.min(300, ctx.measureText(str).width + 24), h = 30;
+      // 꼬리가 가리킬 곳: 강조 칸들의 가운데 위 (없으면 판 위 가운데)
+      let tx = 180, ty = b.y;
+      const cells = s.cells ? s.cells(this.p) : [];
+      if (cells.length) {
+        const top = Math.min(...cells.map((c) => c[0]));
+        const row = cells.filter((c) => c[0] === top).map((c) => c[1]);
+        tx = b.x + ((Math.min(...row) + Math.max(...row)) / 2 + 0.5) * b.cell; ty = b.y + top * b.cell + 2;
+      } else if (s.rects) { const r = s.rects(this.p)[0]; tx = r.x + r.w / 2; ty = r.y + r.h; }
+      let y = ty - 12 - h;
+      if (s.rects && !cells.length) y = ty + 12; // 장면 쪽을 가리키면 그 아래
+      if (y < 70) y = ty + 12;
+      const x = Math.max(10, Math.min(350 - w, tx - w / 2));
+      const a = Math.min(1, this.bubble.t / 0.3);
+      ctx.globalAlpha = a;
+      D().bubble(ctx, x, y, w, h, tx, y < ty ? ty - 2 : ty + 2);
+      ctx.fillStyle = k.line; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(str, x + w / 2, y + h / 2 + 1);
+      ctx.restore();
+    }
+
+    // ---------- 실패 창 내용 (아이콘 + 이유를 크게, 얼마나 가까웠는지, 팁). '다음 판은 조금 쉬워져요'는 2026-12-05 사용자 요청으로 뺌 ----------
+    failContent(box, helpUp, y0) {
+      const ui = HG.ui, k = K(), f = HG.ui.font, msg = HG.text.stageFail[this.id] || HG.text.fail.msg;
+      ui.partCanvas(box, 180 - 22, y0, 44, 44, 6).paint((ctx) => drawBang(ctx, 22, 22, 40));
+      const t = (top, str, font, col, lh) => ui.el('div', 'txt abs', { left: '56px', width: '248px', top: top + 'px', textAlign: 'center', font, color: col, lineHeight: lh + 'px', wordBreak: 'keep-all' }, box, str);
+      t(y0 + 50, msg, '800 18px ' + f, k.cream, 24);
+      t(y0 + 104, this.nearText(), '800 14px ' + f, k.amber || k.brassLight, 18);
+      t(y0 + 126, this.T.tip[this.id] || '', '600 12px ' + f, 'rgba(232,224,204,0.8)', 16);
+    }
+  }
+
+  // ---------- 그림 ----------
+  // 목표 아이콘 (놋쇠색). gears = 톱니·번개 블록 그림 둘, level = 수평계
+  function drawGoalIcon(ctx, name, cx, cy, s) {
+    const k = K();
+    if (name === 'gears') {
+      HG.drawFit(ctx, HG.img('block_parts'), cx - s * 0.24, cy, s * 0.62, s * 0.62);
+      HG.drawFit(ctx, HG.img('block_energy'), cx + s * 0.24, cy, s * 0.62, s * 0.62);
+      return;
+    }
+    if (name === 'level') {
+      ctx.save(); ctx.translate(cx, cy);
+      D().rr(ctx, -s * 0.46, -s * 0.16, s * 0.92, s * 0.32, s * 0.16); ctx.fillStyle = k.brassDark; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = k.brassLight; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, s * 0.1, 0, Math.PI * 2); ctx.fillStyle = k.green; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-s * 0.18, -s * 0.16); ctx.lineTo(-s * 0.18, s * 0.16); ctx.moveTo(s * 0.18, -s * 0.16); ctx.lineTo(s * 0.18, s * 0.16); ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    D().icon(ctx, name, cx, cy, s, k.brassLight);
+  }
+  // 빨간 동그라미 느낌표
+  function drawBang(ctx, cx, cy, s, a) {
+    const k = K();
+    ctx.save(); if (a != null) ctx.globalAlpha *= a;
+    ctx.beginPath(); ctx.arc(cx, cy, s / 2, 0, Math.PI * 2); ctx.fillStyle = k.red; ctx.fill();
+    ctx.lineWidth = Math.max(1.5, s / 14); ctx.strokeStyle = k.line; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '900 ' + Math.round(s * 0.62) + 'px ' + HG.ui.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('!', cx, cy + s * 0.04);
+    ctx.restore();
+  }
+  // 빛나는 테두리 (힌트 테두리와 같은 모양). 번짐은 미리 그린 그림 (매 프레임 shadowBlur 없음)
+  function glowRect(ctx, r, t, a, kind) {
+    const H = HG.tuning.hint, red = kind === 'red';
+    const blink = H.aLo + (H.aHi - H.aLo) * (0.5 + 0.5 * Math.cos(t * Math.PI * 2 / (red ? 0.5 : H.period)));
+    const w = Math.round(r.w), h = Math.round(r.h);
+    ctx.save(); ctx.globalAlpha = blink * a;
+    D().sprite(ctx, 'mglow|' + kind + '|' + w + '|' + h, r.x, r.y, w, h, 24, (c) => {
+      c.lineWidth = 3; c.strokeStyle = red ? '#ff6a5a' : H.color;
+      c.shadowColor = red ? '#ff3020' : H.glow; c.shadowBlur = red ? 12 : H.blur;
+      D().rr(c, 1.5, 1.5, w - 3, h - 3, 10); c.stroke(); c.stroke();
+    });
+    ctx.restore();
+  }
+
+  HG.Mission = Mission;
+  HG.mission = { MI, drawGoalIcon, drawBang };
+})();
+
+</script>
+<script>
 // 스테이지 플레이 화면: 옆 단면 장면 + 판 + 상단 정보 띠 + 일시정지 + ?dev (수정 지시서 2)
 (function () {
   const HG = (window.HG = window.HG || {});
@@ -6496,7 +7016,7 @@ html, body {
     constructor(opt) {
       this.opt = opt;
       this.music = 'play';                 // 플레이 곡 (2026-12-05 사용자 요청)
-      this.st = HG.stages[opt.stageId];
+      this.st = HG.stages.make(opt.stageId, opt.helpLv || 0); // 실패 도움 단계를 넣은 사본 (수정 지시서 6)
       this.tw = new Tweener();            // 판 시간 (일시정지 때 멈춤)
       this.board = new HG.Board(this.st, this.tw, (n, d) => this.onBoard(n, d));
       this.view = new HG.BoardView(this.board);
@@ -6504,7 +7024,7 @@ html, body {
       // 스테이지 2~6: 모드 하나가 장면 + 규칙 + 상단 정보를 맡는다 (js/modes/). 스테이지 1은 SideScene + 잠금 규칙
       const M = this.st.mode && HG.modes && HG.modes[this.st.mode];
       this.mode = M ? new M(this) : null;
-      this.scene = this.mode || new HG.scene.SideScene();
+      this.scene = this.mode || new HG.scene.SideScene(this.st);
       if (this.mode) {
         if (this.mode.judge) this.rules.judge = () => this.mode.judge();
         if (this.mode.hintPref) this.board.hintPref = (cells, colors) => this.mode.hintPref(cells, colors);
@@ -6519,6 +7039,9 @@ html, body {
       this.t = 0;
       this.scene.setTime(this.rules.time);
       this.tools = this.st.tools ? new HG.ToolBar(this) : null; // 도구 3종 (수정 지시서 4)
+      this.mission = new HG.Mission(this);                        // 미션 안내 (수정 지시서 6)
+      // 스테이지 1 힌트: 잠금 바로 옆에서 맞추는 수를 가장 먼저 (수정 지시서 6)
+      if (!this.mode) this.board.hintPref = (cells) => cells.some(([r, c]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dr, dc]) => { const k = this.board.cell(r + dr, c + dc); return k && k.lock > 0; }));
     }
 
     enter() {
@@ -6533,7 +7056,10 @@ html, body {
       // 시작 장면에서 넘어오면: 퍼즐판이 0.4초 동안 밝아진 뒤 시간이 흐르기 시작한다
       const dim = this.scene.boardDim;
       const ready = dim.a > 0 ? this.scene.tw.to(dim, { a: 0 }, 0.4) : Promise.resolve();
-      ready.then(() => (this.opt.tutorial ? this.runTutorial() : null)).then(() => this.start());
+      // 임무 카드 (다시 하기면 1.5초 뒤 저절로) → 튜토리얼(처음만) → 시작 → 목표 강조 3초
+      ready.then(() => this.mission.card(!!this.opt.retry))
+        .then(() => (this.opt.tutorial ? this.runTutorial() : null))
+        .then(() => { this.start(); this.mission.begin(); });
     }
     start() { this.rules.start(); if (this.mode && this.mode.onStart) this.mode.onStart(); }
 
@@ -6618,6 +7144,7 @@ html, body {
     onBoard(name, d) {
       const sc = this.scene;
       if (this.tools) this.tools.onBoard(name, d);
+      this.mission.onBoard(name, d);
       if (this.mode) { if (this.mode.onBoard) this.mode.onBoard(name, d); return; }
       if (name === 'match') sc.onMatch(d);
       if (name === 'unlock') sc.onUnlock(d.index);
@@ -6643,19 +7170,22 @@ html, body {
     }
     async fail() {
       HG.sfx.play('fail'); HG.haptic.play('fail');
+      this.helpUp = HG.flow && HG.flow.failed ? HG.flow.failed(this.st.id) : false; // 다음 판이 쉬워지는지
       await this.scene.failSequence();
       this.showFail();
     }
     // 실패 결과 창 (지시서 5): panel x 40–320, y 190–450, 리본 제목, 판 테두리 red 번짐 1초. 주 = 다시 하기, 보조 = 스테이지 목록
     showFail() {
+      // 수정 지시서 6: 실패 아이콘 + 이유를 크게, 얼마나 가까웠는지, 한 줄 팁 (다음 판 알림 문구는 사용자 요청으로 뺌)
       const T = HG.text.fail, id = this.st.id;
-      HG.ui.win(40, {
-        x: 40, y: 190, w: 280, h: 260, ribbon: HG.text.failRibbon(id), msg: (HG.text.stageFail[id] || T.msg), msgY: 232, glow: 'red',
+      const L = HG.ui.win(40, {
+        x: 40, y: 160, w: 280, h: 330, ribbon: HG.text.failRibbon(id), glow: 'red',
         buttons: [
-          { label: T.retry, fn: () => this.opt.onRetry(), kind: 'primary', y: 290 },
-          { label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 360 },
+          { label: T.retry, fn: () => this.opt.onRetry(), kind: 'primary', y: 340 },
+          { label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 410 },
         ],
       });
+      this.mission.failContent(L.box, this.helpUp, 178);
     }
 
     // ---------- 일시정지 (지시서 5) ----------
@@ -6666,19 +7196,22 @@ html, body {
       if (this.paused || this.rules.ending) return;
       this.paused = true;
       const T = HG.text.pause, ui = HG.ui, TK = ui.T;
+      // 수정 지시서 6: 맨 위에 임무 두 줄을 작게 (그만큼 창과 버튼을 아래로)
+      const dy = 54;
       const L = this.pauseLayer = ui.win(45, {
-        x: 40, y: 150, w: 280, h: 350, ribbon: T.ribbon,
+        x: 40, y: 150 - 24, w: 280, h: 350 + dy, ribbon: T.ribbon,
         buttons: [
-          { label: T.resume, fn: () => { L.close(); this.paused = false; }, kind: 'primary', y: 196, h: 54 },
-          { label: T.retry, fn: () => this.opt.onRetry(), kind: 'secondary', y: 262, h: 50 },
-          { label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 322, h: 50 },
+          { label: T.resume, fn: () => { L.close(); this.paused = false; }, kind: 'primary', y: 196 - 24 + dy, h: 54 },
+          { label: T.retry, fn: () => this.opt.onRetry(), kind: 'secondary', y: 262 - 24 + dy, h: 50 },
+          { label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 322 - 24 + dy, h: 50 },
         ],
       });
-      ui.el('div', 'abs', { left: '60px', top: '390px', width: '240px', height: '1px', background: TK.color.brassDark }, L.box);
+      if (this.mission.s) this.mission.rows(L.box, 62, 148, 236, this.mission.cardText(), 0.75);
+      ui.el('div', 'abs', { left: '60px', top: 390 - 24 + dy + 'px', width: '240px', height: '1px', background: TK.color.brassDark }, L.box);
       const vibe = HG.haptic.supported; // 진동을 지원하지 않으면 진동 버튼을 숨기고 소리 버튼을 가운데로
-      ui.soundButton(L.box, vibe ? 140 : 180, 436, 48, { lamp: true });
+      ui.soundButton(L.box, vibe ? 140 : 180, 436 - 24 + dy, 48, { lamp: true });
       if (vibe) {
-        ui.roundButton(L.box, 'vibe', 220, 436, 48, (b) => { HG.haptic.toggle(); HG.haptic.play('tool'); b.refresh(); }, {
+        ui.roundButton(L.box, 'vibe', 220, 436 - 24 + dy, 48, (b) => { HG.haptic.toggle(); HG.haptic.play('tool'); b.refresh(); }, {
           off: () => !HG.haptic.on, lamp: () => HG.haptic.on,
           aria: () => (HG.haptic.on ? HG.text.aria.vibeOff : HG.text.aria.vibeOn),
         });
@@ -6713,6 +7246,7 @@ html, body {
         this.scene.update(dt, this.rules.running && !this.holdTime);
       }
       this.updateHud();
+      this.mission.update(dt);
       for (let i = 0; i < this.lampFlash.length; i++) if (this.lampFlash[i] > 0) this.lampFlash[i] = Math.max(0, this.lampFlash[i] - dt / HG.ui.T.lamp.flashT);
     }
     // 컷신이 이 화면을 뒤에 그릴 때 (시간은 흐르지 않음)
@@ -6752,6 +7286,8 @@ html, body {
     }
     draw(ctx) {
       this.drawWorld(ctx);
+      this.mission.drawLabel(ctx);     // 목표 이름표 (상단 정보 아래, 플레이 화면에만)
+      this.mission.drawOver(ctx, this.t); // 시작 직후 강조·위험 표시·말풍선
       if (this.tut) this.drawTutorial(ctx);
     }
 
@@ -6779,12 +7315,15 @@ html, body {
   const uiEl = document.getElementById('ui');
   const ctx = canvas.getContext('2d');
   let scale = 1, dpr = 1;
+  // 화면 밀도 상한 (수정 지시서 6: 3 → 2). 느린 휴대폰이면 자동으로 1.5 → 1.25까지 내린다 (올리지는 않음)
+  const PERF = { dprMax: 2, steps: [1.5, 1.25], lowFps: 40, window: 2, maxDt: 0.1 }; // 예전: dpr 3, 한 프레임 최대 0.05초
+  let dprCap = PERF.dprMax;
 
   // 기기 화면에 맞춰 비율 지키며 키우고, 남는 여백은 어두운 남색(HG.layout.margin). 픽셀 밀도만큼 해상도를 올린다.
   function resize() {
     const vw = window.innerWidth, vh = window.innerHeight;
     scale = Math.min(vw / W, vh / H);
-    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     const cw = Math.round(W * scale), ch = Math.round(H * scale);
     Object.assign(stageEl.style, { width: cw + 'px', height: ch + 'px', left: Math.floor((vw - cw) / 2) + 'px', top: Math.floor((vh - ch) / 2) + 'px' });
     canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
@@ -6845,10 +7384,29 @@ html, body {
   // ---------- 매 프레임 ----------
   let last = performance.now();
   HG.fps = 60;
+  const showFps = /[?&]fps/.test(location.search); // 개발용: 주소 끝에 ?fps → 왼쪽 아래에 프레임 수
+  // 자동 조절: 판(PlayScreen) 안에서 2초 평균 프레임이 40 아래면 밀도를 한 단계 내린다. 한 판에 한 번만.
+  const auto = { t: 0, n: 0, skip: 1, screen: null, stepped: null };
+  function autoDensity(raw) {
+    const s = screen;
+    if (!s || !(s instanceof HG.PlayScreen)) { auto.t = auto.n = 0; return; }
+    if (auto.screen !== s) { auto.screen = s; auto.t = auto.n = 0; auto.skip = 1; } // 판이 바뀌면 처음 1초는 재지 않음 (불러오기 흔들림)
+    if (auto.skip > 0) { auto.skip -= raw; return; }
+    auto.t += raw; auto.n++;
+    if (auto.t < PERF.window) return;
+    const avg = auto.n / auto.t; auto.t = auto.n = 0;
+    if (avg >= PERF.lowFps || auto.stepped === s) return;
+    const next = PERF.steps.find((v) => v < dprCap);
+    if (next === undefined || (window.devicePixelRatio || 1) <= next) return;
+    dprCap = next; auto.stepped = s; resize();
+  }
+  HG.perf = { get dprCap() { return dprCap; }, get dpr() { return dpr; } };
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const raw = Math.max(0, (now - last) / 1000);
+    const dt = Math.min(PERF.maxDt, raw); // 느린 프레임도 실제 시간만큼 진행 (슬로 모션 없음)
     last = now;
-    if (dt > 0) HG.fps = HG.fps * 0.95 + (1 / dt) * 0.05;
+    if (raw > 0) HG.fps = HG.fps * 0.95 + Math.min(120, 1 / raw) * 0.05;
+    autoDensity(raw);
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = HG.layout.margin; ctx.fillRect(0, 0, W, H);
@@ -6856,6 +7414,13 @@ html, body {
     if (screen) {
       screen.update && screen.update(dt);
       screen.draw && screen.draw(ctx);
+    }
+    if (showFps) {
+      ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      const txt = Math.round(HG.fps) + ' fps · ×' + dpr;
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(2, H - 15, ctx.measureText(txt).width + 8, 13);
+      ctx.fillStyle = '#fff'; ctx.fillText(txt, 6, H - 3);
     }
     requestAnimationFrame(frame);
   }
@@ -6919,6 +7484,8 @@ html, body {
   // ---------- 흐름 ----------
   // 타이틀 → 오프닝 → 스테이지 N 시작 컷신 → 튜토리얼(처음만) → 플레이 → 성공 컷신 → 성공 결과 창 / 실패 결과 창
   // 스테이지 3 성공 컷신 뒤에는 결과 창 없이 스테이지 4 시작 컷신으로 바로. 스테이지 6 성공 뒤에는 프롤로그 끝 장면.
+  // 실패 도움 (수정 지시서 6): 스테이지마다 실패 횟수. 깨면 0, 앱을 끄면 초기화 (저장하지 않음)
+  const fails = {};
   const tutorialShown = {}; // 그 스테이지를 아직 못 깼으면 앱을 열 때마다 한 번 (다시 하기에서는 안 나옴)
   const TUTORIAL = { 1: true, 3: true, 4: true };
   const cut = (name, director, then) => { const s = new HG.CutsceneScreen(HG.cutscenes[name], director, then); s.music = true; go(s); };
@@ -6948,10 +7515,12 @@ html, body {
       });
     },
     // 다시 하기: 컷신·튜토리얼 없이 바로 플레이
-    playStage(id) { withAssets(id, () => go(HG.flow.makePlay(id, false))); },
-    makePlay(id, tutorial) {
+    playStage(id) { withAssets(id, () => go(HG.flow.makePlay(id, false, true))); },
+    // 실패하면 횟수 +1. 반환: 다음 판이 더 쉬워지면 true (최대 3번까지)
+    failed(id) { const before = fails[id] || 0; fails[id] = before + 1; return before < HG.stages.failHelp.max; },
+    makePlay(id, tutorial, retry) {
       const play = new HG.PlayScreen({
-        stageId: id, tutorial,
+        stageId: id, tutorial, retry: !!retry, helpLv: Math.min(HG.stages.failHelp.max, fails[id] || 0),
         onWin: () => HG.flow.cleared(id, play),
         onRetry: () => HG.flow.playStage(id),
         onList: () => go(StageList()),
@@ -6961,6 +7530,7 @@ html, body {
     },
     // 성공 컷신 → 다음
     cleared(id, play) {
+      fails[id] = 0; // 깨면 도움은 처음으로
       if (id === 1) return cut('stage1Clear', new HG.directors.Stage1ClearDirector(play), () => HG.flow.result(1, play));
       const dir = new HG.directors.ModeDirector(play, 'clear');
       if (id === 3) return cut('s3Clear', dir, () => HG.flow.stageIntro(4));     // 결과 창 없이 바로 스테이지 4
