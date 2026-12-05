@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#141a33">
-<title>집으로 가는 길</title>
+<meta name="theme-color" content="#0e1230">
+<title>구름바다 —집으로 가는 길—</title>
 <style>
+/* 색은 js/ui/config.js 토큰(HG.ui.T.color)을 시작할 때 --이름 변수로 넣어 쓴다 (수정 지시서 5) */
 html, body {
   margin: 0; padding: 0; width: 100%; height: 100%;
-  background: #141a33; overflow: hidden;
+  background: var(--margin, #0e1230); overflow: hidden;
   touch-action: none; -webkit-user-select: none; user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -18,46 +19,23 @@ html, body {
   position: absolute; left: 0; top: 0; width: 360px; height: 640px;
   transform-origin: 0 0; pointer-events: none;
   font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
-  color: #fff6e0;
+  color: var(--cream);
 }
 #ui * { box-sizing: border-box; }
 #ui .layer { position: absolute; left: 0; top: 0; width: 360px; height: 640px; }
 #ui .abs { position: absolute; }
 #ui .clickable, #ui button { pointer-events: auto; }
 
-/* 크림 글자 + 어두운 외곽선 */
-.txt {
-  color: #fff6e0; font-weight: 800; line-height: 1.25;
-  text-shadow: -1.5px -1.5px 0 #2a1a10, 1.5px -1.5px 0 #2a1a10, -1.5px 1.5px 0 #2a1a10, 1.5px 1.5px 0 #2a1a10, 0 2px 0 #2a1a10;
-}
+/* 어두운 바탕 위 크림 글자 — 두꺼운 외곽선 없음 (지시서 5: 외곽선은 제목 로고에만) */
+.txt { color: var(--cream); font-weight: 700; line-height: 1.25; }
 
-/* 버튼: 놋쇠 틀 + 호박색 면 + 위쪽 밝은 줄. 누르면 아래로 2, 어둡게 */
-.btn {
-  font-family: inherit; font-size: 18px; font-weight: 800; color: #2a1a10;
-  background: #f2b31f; border: 2px solid #2a1a10; border-radius: 14px;
-  padding: 0; height: 46px; width: 200px; cursor: pointer;
-  box-shadow: 0 0 0 4px #c9963a, 0 0 0 6px #2a1a10, inset 0 3px 0 #ffe08a, inset 0 -3px 0 #b88112, 0 4px 0 6px #8a5f22;
-  outline: none; transition: transform 0.05s;
+/* 부품 버튼: 모양은 안에 넣은 캔버스 그림(draw.js)이 그린다 */
+.pbtn {
+  background: none; border: 0; padding: 0; margin: 0; cursor: pointer; outline: none;
+  font: inherit; color: transparent; overflow: visible;
 }
-.btn:active, .btn.pressed { transform: translateY(2px); filter: brightness(0.85); }
-.btn:disabled { filter: grayscale(0.7) brightness(0.6); }
-
-/* 둥근 놋쇠 버튼 (일시정지·소리) */
-.rbtn {
-  width: 36px; height: 36px; border-radius: 50%; padding: 0; cursor: pointer;
-  background: #c9963a; border: 2px solid #2a1a10;
-  box-shadow: inset 0 3px 0 #f3d38a, inset 0 -3px 0 #8a5f22;
-  display: flex; align-items: center; justify-content: center; outline: none;
-}
-.rbtn:active { transform: translateY(2px); filter: brightness(0.85); }
-.rbtn svg { width: 22px; height: 22px; }
-
-.dim { background: rgba(10, 12, 28, 0.6); }
-
-.panel-box {
-  position: absolute; background: #1e2747; border: 2px solid #2a1a10; border-radius: 18px;
-  box-shadow: 0 0 0 5px #c9963a, 0 0 0 7px #2a1a10, inset 0 0 0 2px #2a1a10;
-}
+.pbtn:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+#ui canvas.part { position: absolute; pointer-events: none; }
 
 .dev {
   position: absolute; right: 2px; top: 50px; display: flex; flex-direction: column; gap: 3px;
@@ -464,7 +442,7 @@ html, body {
       // 도구 3종 (수정 지시서 4 — 이름·개수는 임시). 다시 하기에서 처음 개수로, 저장하지 않음
       tools: {
         list: ['wrench', 'pump', 'shuffle'],   // 렌치, 증기 펌프, 다시 섞기
-        start: { wrench: 2, pump: 0, shuffle: 1 },
+        start: { wrench: 0, pump: 0, shuffle: 0 }, // 2026-12-05 사용자 요청: 모두 0개 (나중에 개인 창고에서 가져옴)
         max: { wrench: 5, pump: 5, shuffle: 5 },
         wrenchCombo: 5,             // 연쇄 5번 이상 또는 특수 블록끼리 합치면 렌치 +1
         pumpLocks: 4,               // 잠금을 처음으로 4개 풀면 증기 펌프 +1 (한 판에 한 번)
@@ -515,10 +493,18 @@ html, body {
   const HG = (window.HG = window.HG || {});
 
   HG.text = {
-    title: { title: '집으로 가는 길', sub: '프롤로그 · 구름고래 탈출', start: '시작하기', select: '스테이지 선택' },
-    fail: { msg: '로봇 팔이 객실에 닿았어요.', retry: '다시 하기', list: '스테이지 목록' },
-    tempEnd: { msg: '스테이지 2는 준비 중이에요.', retry: '다시 하기', title: '타이틀로' },
-    pause: { resume: '계속하기', retry: '다시 하기', title: '타이틀로' }, // 계속하기·타이틀로는 임시 문구
+    // 제목 (수정 지시서 5, 사용자 결정): 구름바다 —집으로 가는 길—
+    title: { title: '구름바다', sub: '— 집으로 가는 길 —', start: '시작하기', select: '스테이지 선택' },
+    fail: { msg: '로봇 팔이 객실에 닿았어요.', retry: '다시 하기', list: '스테이지 목록', ribbon: '스테이지 1 실패' }, // ribbon: 사용자 확정 2026-12-05
+    tempEnd: { msg: '스테이지 2는 준비 중이에요.', retry: '다시 하기', title: '타이틀로', ribbon: '스테이지 1 성공' }, // ribbon: 사용자 확정 2026-12-05
+    pause: { ribbon: '잠시 멈춤', resume: '계속하기', retry: '다시 하기', list: '스테이지 목록' }, // 잠시 멈춤·계속하기·스테이지 목록: 사용자 확정 2026-12-05
+    // 스테이지 선택 장소 이름표 (「움직임 설계표」의 장소 이름, 사용자 확정 2026-12-05)
+    places6: ['객실', '대피 통로', '조종실과 복도', '첫 번째 구명정 안', '격납고', '두 번째 구명정'],
+    // 화면을 읽어 주는 기능용 이름 (화면에는 안 보임, 사용자 확정 2026-12-05)
+    aria: {
+      soundOff: '소리 끄기', soundOn: '소리 켜기', pause: '일시정지', vibeOff: '진동 끄기', vibeOn: '진동 켜기', back: '뒤로',
+      stage: (n) => '스테이지 ' + n, locked: '잠김', tool: { wrench: '렌치', pump: '증기 펌프', shuffle: '섞기' }, count: (n) => n + '개',
+    },
     skip: '건너뛰기',
     // 장면 0 글 (확정 문구 — 수정 지시서 1, 사용자 확인 2026-12-04)
     intro: [
@@ -660,36 +646,52 @@ html, body {
     fail: () => { tone(300, 0.5, 'sawtooth', 0.12, 0.5); },
   };
 
-  // ---------- 타이틀 음악 (수정 지시서 3) ----------
-  // 84 BPM, 8마디 반복, D Bm G A ×2. 패드(삼각파) + 베이스(사인, 1·3박) + 오르골 멜로디. 크기는 효과음의 60%.
-  const BPM = 84, BEAT = 60 / BPM;
+  // ---------- 음악 ----------
+  // 곡 = 32박 한 바퀴의 소리 목록 {beat, kind, notes|note(MIDI 번호), len} + 빠르기 + 크기
   const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const N = { G1: 31, A1: 33, B1: 35, D2: 38, G3: 55, A3: 57, B3: 59, D4: 62, E4: 64, 'F#4': 66, G4: 67, A4: 69, B4: 71, 'C#4': 61, 'C#5': 73, D5: 74, E5: 76, 'F#5': 78, G5: 79, A5: 81 };
-  const CHORDS = [['D4', 'F#4', 'A4'], ['B3', 'D4', 'F#4'], ['G3', 'B3', 'D4'], ['A3', 'C#4', 'E4']];
-  const BASS = ['D2', 'B1', 'G1', 'A1'];
-  const MELODY = [
-    [['A4', 1], ['D5', 1], ['F#5', 1], ['E5', 1]],
-    [['D5', 1.5], ['B4', 0.5], ['F#4', 2]],
-    [['G4', 1], ['B4', 1], ['D5', 1], ['E5', 1]],
-    [['C#5', 2], ['A4', 2]],
-    [['A4', 1], ['D5', 1], ['F#5', 1], ['A5', 1]],
-    [['G5', 1], ['F#5', 1], ['D5', 2]],
-    [['E5', 1], ['D5', 1], ['B4', 1], ['G4', 1]],
-    [['A4', 1], ['C#5', 1], ['D5', 2]],
-  ];
-  // 한 바퀴(32박)의 소리 목록 {beat, kind, note, len}
-  const SONG = [];
-  for (let bar = 0; bar < 8; bar++) {
-    const b0 = bar * 4, ch = bar % 4;
-    SONG.push({ beat: b0, kind: 'pad', notes: CHORDS[ch], len: 4 });
-    SONG.push({ beat: b0, kind: 'bass', note: BASS[ch], len: 2 });
-    SONG.push({ beat: b0 + 2, kind: 'bass', note: BASS[ch], len: 2 });
-    let b = b0;
-    for (const [n, l] of MELODY[bar]) { SONG.push({ beat: b, kind: 'mel', note: n, len: l }); b += l; }
+  function makeSong(bpm, gain, bars) { // bars: [{pad, bass:[[beat,note,len]...], mel:[[note,len]...], tick}]
+    const ev = [];
+    bars.forEach((bar, i) => {
+      const b0 = i * 4;
+      if (bar.pad) ev.push({ beat: b0, kind: 'pad', notes: bar.pad, len: 4 });
+      for (const [bt, n, l] of bar.bass) ev.push({ beat: b0 + bt, kind: 'bass', note: n, len: l });
+      let b = b0;
+      for (const [n, l] of bar.mel) { if (n) ev.push({ beat: b, kind: bar.melKind || 'mel', note: n, len: l }); b += l; }
+      if (bar.tick) for (let t = 0; t < 4; t += 0.5) ev.push({ beat: b0 + t, kind: 'tick', accent: t % 1 === 0 });
+    });
+    ev.sort((x, y) => x.beat - y.beat);
+    return { beat: 60 / bpm, gain, ev, loop: bars.length * 4 };
   }
-  SONG.sort((a, b) => a.beat - b.beat);
-  const LOOP = 32;
-  let music = null; // {gain, timer, start, idx, loop}
+
+  // 타이틀 곡 (수정 지시서 3): 84 BPM, 8마디 반복, D Bm G A ×2. 패드 + 베이스(1·3박) + 오르골 멜로디. 크기는 효과음의 60%.
+  const T_CH = [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]], T_BASS = [38, 35, 31, 33];
+  const T_MEL = [
+    [[69, 1], [74, 1], [78, 1], [76, 1]], [[74, 1.5], [71, 0.5], [66, 2]], [[67, 1], [71, 1], [74, 1], [76, 1]], [[73, 2], [69, 2]],
+    [[69, 1], [74, 1], [78, 1], [81, 1]], [[79, 1], [78, 1], [74, 2]], [[76, 1], [74, 1], [71, 1], [67, 1]], [[69, 1], [73, 1], [74, 2]],
+  ];
+  const TITLE = makeSong(84, 0.6, T_MEL.map((mel, i) => ({ pad: T_CH[i % 4], bass: [[0, T_BASS[i % 4], 2], [2, T_BASS[i % 4], 2]], mel })));
+
+  // 플레이 곡 (2026-12-05 사용자 요청: 긴장감 있게, 타이틀 곡의 70%): 120 BPM, D단조 Dm Bb Gm A ×2.
+  // 낮은 베이스가 8분음표로 계속 두드리고, 짧게 끊는 멜로디가 반복, 반 박마다 작은 '칙' 소리.
+  const P_CH = [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]], P_BASS = [38, 34, 31, 33];
+  const P_MEL = [
+    [[74, 0.5], [77, 0.5], [69, 1], [74, 0.5], [76, 0.5], [77, 1]],
+    [[74, 0.5], [72, 0.5], [70, 1], [65, 2]],
+    [[67, 0.5], [70, 0.5], [74, 1], [72, 0.5], [70, 0.5], [69, 1]],
+    [[69, 1], [73, 1], [76, 2]],
+    [[74, 0.5], [77, 0.5], [81, 1], [79, 0.5], [77, 0.5], [76, 1]],
+    [[77, 1], [74, 1], [70, 2]],
+    [[67, 0.5], [69, 0.5], [70, 0.5], [74, 0.5], [72, 1], [70, 1]],
+    [[69, 0.5], [76, 0.5], [73, 1], [69, 2]],
+  ];
+  const PLAY = makeSong(120, 0.6 * 0.7, P_MEL.map((mel, i) => {
+    const root = P_BASS[i % 4], bass = [];
+    for (let t = 0; t < 4; t += 0.5) bass.push([t, t === 2 ? root + 12 : root, 0.4]); // 8분음표, 셋째 박만 한 옥타브 위
+    return { pad: P_CH[i % 4], bass, mel, melKind: 'pluck', tick: true };
+  }));
+  const SONGS = { title: TITLE, play: PLAY };
+
+  let music = null; // {name, song, gain, timer, start, idx, loop}
 
   function voice(out, type, freq, t, len, vol, attack, release) {
     const o = ac.createOscillator(), g = ac.createGain();
@@ -711,29 +713,44 @@ html, body {
       o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.65);
     }
   }
+  let tickBuf = null;
+  function tickNoise(out, t, accent) { // 짧은 '칙' (고음 잡음)
+    if (!tickBuf) {
+      const n = Math.floor(ac.sampleRate * 0.04); tickBuf = ac.createBuffer(1, n, ac.sampleRate);
+      const d = tickBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    }
+    const s = ac.createBufferSource(); s.buffer = tickBuf;
+    const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6000;
+    const g = ac.createGain(); g.gain.value = accent ? 0.05 : 0.025;
+    s.connect(f); f.connect(g); g.connect(out); s.start(t);
+  }
   function playEvent(e, t) {
-    const out = music.gain, len = e.len * BEAT;
-    if (e.kind === 'pad') e.notes.forEach((n) => voice(out, 'triangle', midi(N[n]), t, len - 0.3, 0.04, 0.3, 0.8));
-    else if (e.kind === 'bass') voice(out, 'sine', midi(N[e.note]), t, len * 0.8, 0.06, 0.02, 0.3);
-    else musicBox(out, midi(N[e.note]), t);
+    const out = music.gain, len = e.len * music.song.beat;
+    if (e.kind === 'pad') e.notes.forEach((n) => voice(out, 'triangle', midi(n), t, len - 0.3, 0.04, 0.3, 0.8));
+    else if (e.kind === 'bass') voice(out, 'sine', midi(e.note), t, len * 0.8, 0.06, 0.02, music.name === 'play' ? 0.08 : 0.3);
+    else if (e.kind === 'pluck') voice(out, 'triangle', midi(e.note), t, Math.min(len * 0.5, 0.18), 0.045, 0.005, 0.12); // 짧게 끊는 멜로디
+    else if (e.kind === 'tick') tickNoise(out, t, e.accent);
+    else musicBox(out, midi(e.note), t);
   }
   function tick() { // 25ms마다, 0.1초 앞까지 미리 예약
     if (!music || !ac) return;
-    const until = ac.currentTime + 0.1;
+    const until = ac.currentTime + 0.1, S = music.song;
     for (;;) {
-      const e = SONG[music.idx];
-      const t = music.start + (music.loop * LOOP + e.beat) * BEAT;
+      const e = S.ev[music.idx];
+      const t = music.start + (music.loop * S.loop + e.beat) * S.beat;
       if (t > until) break;
       if (t >= ac.currentTime - 0.05) playEvent(e, t);
       music.idx++;
-      if (music.idx >= SONG.length) { music.idx = 0; music.loop++; }
+      if (music.idx >= S.ev.length) { music.idx = 0; music.loop++; }
     }
   }
-  function musicStart() {
+  function musicStart(name) {
     unlock();
-    if (!ac || music || !on) return;
-    const gain = ac.createGain(); gain.gain.value = 0.6; gain.connect(master);
-    music = { gain, start: ac.currentTime + 0.1, idx: 0, loop: 0, timer: setInterval(tick, 25) };
+    if (!ac || !on || !SONGS[name]) return;
+    if (music && music.name === name) return;   // 같은 곡이면 끊지 않고 이어 감
+    if (music) musicStop(0.6);
+    const song = SONGS[name], gain = ac.createGain(); gain.gain.value = song.gain; gain.connect(master);
+    music = { name, song, gain, start: ac.currentTime + 0.1, idx: 0, loop: 0, timer: setInterval(tick, 25) };
     tick();
   }
   function musicStop(fade) {
@@ -746,7 +763,7 @@ html, body {
     m.gain.gain.linearRampToValueAtTime(0.0001, t + Math.max(0.02, f));
     setTimeout(() => { try { m.gain.disconnect(); } catch (e) { /* 무시 */ } }, (f + 0.2) * 1000);
   }
-  let musicWanted = false; // 타이틀·스테이지 선택 화면에 있는 동안 true
+  let musicWanted = null; // 지금 화면이 원하는 곡 이름 ('title' | 'play' | null)
 
   HG.sfx = {
     unlock,
@@ -755,13 +772,18 @@ html, body {
     toggle() {
       on = !on;
       if (master) master.gain.value = on ? 0.5 : 0;
-      if (!on) musicStop(0.05); else if (musicWanted && ac) musicStart();
+      if (!on) musicStop(0.05); else if (musicWanted && ac) musicStart(musicWanted);
       return on;
     },
-    // 타이틀 음악: want(true)는 첫 터치 때 불러야 소리가 난다 (브라우저 규칙)
+    // 음악: want(이름)는 화면이 바뀔 때, touch()는 첫 터치 때 (브라우저 규칙상 터치 전에는 소리가 안 남)
     music: {
-      want(v) { musicWanted = v; if (!v) musicStop(1.5); else if (ac && ac.state === 'running') { try { musicStart(); } catch (e) { /* 무시 */ } } },
-      touch() { if (musicWanted) { try { musicStart(); } catch (e) { /* 무시 */ } } },
+      want(name, fade) {
+        musicWanted = name || null;
+        if (!musicWanted) musicStop(fade == null ? 1.5 : fade);
+        else if (ac && ac.state === 'running') { try { musicStart(musicWanted); } catch (e) { /* 무시 */ } }
+      },
+      touch() { if (musicWanted) { try { musicStart(musicWanted); } catch (e) { /* 무시 */ } } },
+      get name() { return music ? music.name : null; },
       get playing() { return !!music; },
     },
   };
@@ -801,35 +823,84 @@ html, body {
 </script>
 <script>
 // 코드로 그리는 화면 장치의 크기·위치·색. 화면을 보며 여기 값만 고친다. (360×640 기준)
+// 수정 지시서 5: 놋쇠 항해 계기판 스타일 — 색·글자·모양은 아래 토큰(HG.ui.T) 이름으로만 쓴다.
 (function () {
   const HG = (window.HG = window.HG || {});
 
   HG.layout = {
     W: 360, H: 640,
-    margin: '#141a33',
-    hud: { y: 0, h: 36 },          // 상단 정보 띠 (수정 지시서 2)
+    margin: '#0e1230',             // 360×640 바깥 양옆 (지시서 5)
+    hud: { y: 0, h: 36 },          // 옆 단면 장면이 시작되는 높이 (정보 띠 그림은 0–44, ui.cfg.hud)
     scene: { y: 36, h: 264 },      // 옆 단면 장면 (배경 그림 한 장이 화면 전체를 덮고, 퍼즐판 칸은 그림 속에 나뉘어 있다)
     board: { x: 19, y: 300, cell: 46, rows: 7, cols: 7 },
   };
 
+  HG.ui = HG.ui || {};
+  // ---------- 디자인 토큰 (수정 지시서 5) ----------
+  const T = HG.ui.T = {
+    color: {
+      line: '#2a1a10',        // 모든 부품 가장 바깥 선, 밝은 바탕 위 글자
+      brass: '#c9963a',       // 테두리 바깥 줄, 이름표·리본 바탕
+      brassLight: '#f3d38a',  // 리벳, 아이콘, 하이라이트
+      brassDark: '#8a5f22',   // 버튼 받침, 안쪽 가는 줄
+      glass: '#1e2747',       // 판·보조 버튼 바탕
+      cream: '#fff6e0',       // 어두운 바탕 위 글자
+      gold: '#f2b31f',        // 주 버튼 바탕 (한 화면에 하나)
+      glow: '#ffd25a',        // 주 버튼 숨쉬기 빛
+      green: '#4fd06a',       // 켜짐, 풀린 잠금, 압력계 안전 구역
+      amber: '#f2b31f',       // 경고, 압력계 주의 구역
+      red: '#e8453a',         // 위험, 배지, 압력계 위험 구역
+      dial: '#faf0d7',        // 압력계 얼굴
+      lampPlate: '#121628',   // 램프 줄 어두운 판
+      dim: '#080a18',         // 창 뒤 덮개
+      margin: '#0e1230',      // 화면 바깥 양옆
+    },
+    glassA: 0.92,             // 판 바탕 불투명도 (0.88~0.94)
+    dimA: 0.6,                // 창 뒤 덮개 불투명도
+    font: { // [크기, 굵기]
+      logo: [36, 900], title: [18, 800], body: [16, 600], label: [14, 800], small: [11, 700], number: [20, 900],
+    },
+    bodyLineH: 28,
+    logoStroke: 3,            // 제목 로고 테두리 (line)
+    radius: { panel: 14, tag: 7 },               // 버튼은 (높이 ÷ 2 − 4)
+    border: { line: 2, brass: 3, inner: 7, innerW: 1 }, // 바깥 line 2px → brass 3px → 7px 안쪽 brassDark 1px
+    rivet: { d: 5, inset: 9 },
+    shadow: { y: 4, blur: 4, a: 0.45 },
+    gap: 8,
+    touch: 40,
+    button: {
+      primary: { h: 54, w: 200 }, secondary: { h: 50, w: 200 },
+      base: 4,                 // 받침이 얼굴 아래로 보이는 두께
+      press: 3, pressT: 0.08, releaseT: 0.1, bounce: 1.03,
+      glowLo: 0.2, glowHi: 0.55, glowT: 2, glowBlur: 18,
+      highlightA: 0.35, disabledDark: 0.6,
+    },
+    badge: { d: 16, pop: 1.3, popT: 0.2 },
+    gauge: { d: 34, sweep: 270, zones: [0.55, 0.30, 0.15], jitter: 1, jitterRed: 3 },
+    lamp: { d: 8, gap: 12.5, flashT: 0.2 },
+    anim: { panelIn: 0.35, panelDrop: 24, panelOut: 0.2, panelRise: 16, dimIn: 0.2, dialogIn: 0.3, dialogRise: 20, tagDelay: 0.1, nextT: 0.8, nextBob: 2 },
+  };
+  T.fontCss = (name) => T.font[name][1] + ' ' + T.font[name][0] + 'px ' + HG.ui.font;
+
+  // 예전 이름 (다른 파일들이 쓰는 이름) → 같은 토큰 값
+  const c = T.color;
   HG.colors = {
-    line: '#2a1a10',
-    brass: '#c9963a', brassLight: '#f3d38a', brassDark: '#8a5f22',
-    panel: '#1e2747',
-    text: '#fff6e0',
-    green: '#4fd06a', amber: '#f2b31f', red: '#e8453a',
+    line: c.line, brass: c.brass, brassLight: c.brassLight, brassDark: c.brassDark,
+    panel: c.glass, text: c.cream, green: c.green, amber: c.amber, red: c.red,
   };
 
-  HG.ui = HG.ui || {};
   HG.ui.font = "'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif"; // 캔버스 글자 (css와 같은 글꼴)
   HG.ui.cfg = {
-    // 상단 정보 띠: 왼쪽 남은 시간, 오른쪽 남은 잠금, 그 오른쪽 소리·일시정지
-    band: { a: 0.85 },
-    time: { iconX: 16, x: 30, cy: 18, size: 20 },
-    goal: { right: 266, cy: 18, size: 15, lockH: 20 },
-    soundBtn: { x: 280, y: 3, size: 30 },
-    pauseBtn: { x: 322, y: 3, size: 30 },
-    dialog: { x: 10, y: 482, w: 340, h: 150, faceH: 120 },
+    // 위쪽 정보 띠 (지시서 5): 띠 0–40 + 놋쇠 줄 40–44, 왼쪽 압력계와 남은 시간, 가운데 램프 줄, 오른쪽 소리·일시정지
+    hud: { h: 40, line: 4 },
+    gauge: { cx: 26, cy: 22 },
+    time: { x: 48, cy: 22 },
+    lamps: { x: 150, y: 9, w: 112, h: 26 },
+    soundBtn: { cx: 296, cy: 22, d: 32 },
+    pauseBtn: { cx: 336, cy: 22, d: 32 },
+    dialog: { x: 12, y: 470, w: 336, h: 156, faceH: 120 },
+    dialogTag: { x: 24, y: 456, h: 26, maxW: 220 },
+    dialogText: { x: 30, firstY: 500, right: 30, lines: 3 },
     bubble: { maxW: 300, pad: 12, font: 16, lineH: 22, more: 13 }, // 튜토리얼 말풍선 (수정 지시서 2)
   };
 })();
@@ -837,7 +908,8 @@ html, body {
 </script>
 <script>
 // 코드로 그리는 화면 장치. 장치마다 그리기 함수 하나 — 나중에 그림 파일로 바꿀 때 이 함수만 바꾼다.
-// 모양 규칙: 또렷한 어두운 테두리 + 단색 면 + 위쪽 밝은 줄 하나. 그라데이션은 쓰지 않는다.
+// 수정 지시서 5: 모든 화면이 아래 일곱 부품(panel, button, roundButton, nameTag, ribbon, gauge, lamps)과 아이콘만으로 만들어진다.
+// 색·크기는 HG.ui.T 토큰 이름으로만 쓴다.
 (function () {
   const HG = (window.HG = window.HG || {});
   const C = HG.colors;
@@ -903,28 +975,6 @@ html, body {
     return w;
   }
 
-  // 상단 정보 띠 (수정 지시서 2): 패널색 85% + 왼쪽 남은 시간 + 오른쪽 자물쇠와 남은 잠금 수
-  // left: 남은 시간(초), locks: 남은 잠금, bounce: 0~1 (잠금이 줄 때), t: 시간(두근거림용)
-  function hudBand(ctx, left, locks, bounce, t) {
-    const cfg = HG.ui.cfg, T = cfg.time, G = cfg.goal, H = HG.layout.hud;
-    ctx.save(); ctx.globalAlpha = cfg.band.a; ctx.fillStyle = C.panel; ctx.fillRect(0, H.y, 360, H.h); ctx.restore();
-    ctx.fillStyle = C.brassDark; ctx.fillRect(0, H.y + H.h - 2, 360, 2);
-    hourglass(ctx, T.iconX, T.cy, 18);
-    // 남은 시간: 31초 이상 글씨색, 30초 이하 주황, 10초 이하 빨강 + 숫자 도장 두근거림
-    const col = left <= 10 ? C.red : left <= 30 ? C.amber : C.text;
-    const beat = left <= 10 && left > 0 ? 1 + 0.2 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2)), 4) : 1;
-    ctx.save(); ctx.translate(T.x, T.cy); ctx.scale(beat, beat);
-    outlinedText(ctx, String(Math.ceil(left)), 0, 0, T.size, col, 'left');
-    ctx.restore();
-    // 자물쇠 + "남은 잠금 8"
-    const s = 1 + (bounce || 0) * 0.25;
-    ctx.save(); ctx.translate(G.right, G.cy); ctx.scale(s, s);
-    const w = outlinedText(ctx, HG.text.locksLeft + ' ' + locks, 0, 0, G.size, C.text, 'right');
-    const lk = HG.img('lock');
-    if (lk) { const h = G.lockH, lw = h * lk.width / lk.height; ctx.drawImage(lk, -w - 4 - lw, -h / 2, lw, h); }
-    ctx.restore();
-  }
-
   // 잔해 예고: 칸 테두리 빨강 점선 깜빡임. left = 남은 예고 시간(초)
   function debrisWarn(ctx, x, y, s, left, t) {
     const speed = left <= 1 ? 14 : 6;
@@ -933,34 +983,6 @@ html, body {
     ctx.setLineDash([6, 4]); ctx.lineDashOffset = -t * 20;
     ctx.lineWidth = 3; ctx.strokeStyle = C.red;
     rr(ctx, x + 2, y + 2, s - 4, s - 4, 6); ctx.stroke();
-    ctx.restore();
-  }
-
-  // 대화창 판 (이름·대사 글자는 HTML)
-  function dialogBox(ctx) {
-    const d = HG.ui.cfg.dialog;
-    ctx.save(); ctx.globalAlpha = 0.92;
-    brassFrame(ctx, d.x, d.y, d.w, d.h, 14, 5, 'rgba(30,39,71,0.9)');
-    ctx.restore();
-  }
-
-  // 튜토리얼 말풍선: 판 (x,y,w,h), 꼬리 끝 (tx,ty)
-  // 테두리 2px #8a5f22 (수정 지시서 2)
-  function bubble(ctx, x, y, w, h, tx, ty) {
-    ctx.save();
-    ctx.fillStyle = C.text; ctx.strokeStyle = C.brassDark; ctx.lineWidth = 2;
-    const bx = Math.max(x + 18, Math.min(x + w - 18, tx));
-    const up = ty < y; // 꼬리가 위로
-    ctx.beginPath();
-    if (up) { ctx.moveTo(bx - 10, y + 1); ctx.lineTo(tx, ty); ctx.lineTo(bx + 10, y + 1); }
-    else { ctx.moveTo(bx - 10, y + h - 1); ctx.lineTo(tx, ty); ctx.lineTo(bx + 10, y + h - 1); }
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    rr(ctx, x, y, w, h, 14); ctx.fill(); ctx.stroke();
-    // 꼬리와 판 사이 선 지우기
-    ctx.beginPath();
-    if (up) { ctx.moveTo(bx - 8.5, y + 1.5); ctx.lineTo(bx + 8.5, y + 1.5); }
-    else { ctx.moveTo(bx - 8.5, y + h - 1.5); ctx.lineTo(bx + 8.5, y + h - 1.5); }
-    ctx.lineWidth = 3; ctx.strokeStyle = C.text; ctx.stroke();
     ctx.restore();
   }
 
@@ -981,15 +1003,403 @@ html, body {
     if (w > 2) { rr(ctx, x + 5, y + 5, w, H - 10, (H - 10) / 2); ctx.fillStyle = C.amber; ctx.fill(); }
   }
 
-  HG.ui.draw = { rr, brassFrame, hourglass, outlinedText, hudBand, debrisWarn, dialogBox, bubble, finger, loadingBar };
+  // =====================================================================
+  // 부품 (수정 지시서 5) — 모든 화면이 이 함수들만 쓴다
+  // =====================================================================
+  const TK = () => HG.ui.T, K = () => HG.ui.T.color;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  function rgba(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  // 글자 (외곽선 없음). font = 토큰 이름('title'·'body'·'label'·'small'·'number') 또는 [크기, 굵기]
+  function text(ctx, str, x, y, font, color, align, maxW) {
+    const f = Array.isArray(font) ? font : TK().font[font];
+    ctx.save();
+    ctx.font = f[1] + ' ' + f[0] + 'px ' + HG.ui.font;
+    ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = color || K().cream;
+    if (maxW) ctx.fillText(str, x, y + 1, maxW); else ctx.fillText(str, x, y + 1);
+    const w = ctx.measureText(str).width;
+    ctx.restore();
+    return w;
+  }
+  function measure(ctx, str, font) {
+    const f = Array.isArray(font) ? font : TK().font[font];
+    ctx.save(); ctx.font = f[1] + ' ' + f[0] + 'px ' + HG.ui.font;
+    const w = ctx.measureText(str).width; ctx.restore(); return w;
+  }
+
+  // 리벳: 지름 5, brassLight + line 1px
+  function rivet(ctx, x, y, d) {
+    d = d || TK().rivet.d;
+    ctx.beginPath(); ctx.arc(x, y, d / 2, 0, Math.PI * 2);
+    ctx.fillStyle = K().brassLight; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = K().line; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x - d * 0.14, y - d * 0.14, d * 0.16, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill();
+  }
+
+  // 놋쇠 두 줄 테두리: 바깥 line 2px → brass 3px → 7px 안쪽 brassDark 1px
+  function brassBorder(ctx, x, y, w, h, r) {
+    const B = TK().border, c = K();
+    rr(ctx, x + B.line + B.brass / 2, y + B.line + B.brass / 2, w - B.line * 2 - B.brass, h - B.line * 2 - B.brass, Math.max(1, r - B.line - B.brass / 2));
+    ctx.lineWidth = B.brass; ctx.strokeStyle = c.brass; ctx.stroke();
+    rr(ctx, x + B.line / 2, y + B.line / 2, w - B.line, h - B.line, Math.max(1, r - B.line / 2));
+    ctx.lineWidth = B.line; ctx.strokeStyle = c.line; ctx.stroke();
+    // brass 안쪽 가장자리에도 가는 line (유리와 놋쇠를 또렷하게)
+    const ii = B.line + B.brass;
+    rr(ctx, x + ii, y + ii, w - ii * 2, h - ii * 2, Math.max(1, r - ii));
+    ctx.lineWidth = 1; ctx.strokeStyle = rgba(c.line, 0.7); ctx.stroke();
+    rr(ctx, x + B.inner + 0.5, y + B.inner + 0.5, w - B.inner * 2 - 1, h - B.inner * 2 - 1, Math.max(1, r - B.inner));
+    ctx.lineWidth = B.innerW; ctx.strokeStyle = c.brassDark; ctx.stroke();
+  }
+
+  // panel 판(창): glass 바탕 + 테두리 + 네 귀퉁이 리벳 + 그림자. o.glow = {color, a, blur} (실패 빨간 번짐 등)
+  function panel(ctx, x, y, w, h, o) {
+    o = o || {};
+    const t = TK(), c = t.color, r = o.r || t.radius.panel, S = t.shadow;
+    ctx.save();
+    if (o.glow && o.glow.a > 0) {
+      ctx.save(); ctx.shadowColor = rgba(o.glow.color, o.glow.a); ctx.shadowBlur = o.glow.blur || 18;
+      rr(ctx, x, y, w, h, r); ctx.fillStyle = rgba(o.glow.color, o.glow.a); ctx.fill(); ctx.restore();
+    }
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,' + S.a + ')'; ctx.shadowBlur = S.blur; ctx.shadowOffsetY = S.y;
+    rr(ctx, x, y, w, h, r); ctx.fillStyle = rgba(c.glass, o.alpha == null ? t.glassA : o.alpha); ctx.fill();
+    ctx.restore();
+    brassBorder(ctx, x, y, w, h, r);
+    if (o.rivets !== false) {
+      const i = t.rivet.inset;
+      for (const [rx, ry] of [[x + i, y + i], [x + w - i, y + i], [x + i, y + h - i], [x + w - i, y + h - i]]) rivet(ctx, rx, ry);
+    }
+    ctx.restore();
+  }
+
+  // button 주/보조 버튼. (x, y) = 왼쪽 위, h = 받침까지 포함한 높이.
+  // o: { kind: 'primary'|'secondary', label, icon: '▶', press 0~1, glow 0~1, disabled }
+  function button(ctx, x, y, w, h, o) {
+    o = o || {};
+    const t = TK(), c = t.color, B = t.button, prim = o.kind !== 'secondary';
+    const fh = h - B.base, r = Math.max(4, h / 2 - 4), p = (o.press || 0) * B.press;
+    ctx.save();
+    if (o.disabled) ctx.filter = 'grayscale(1) brightness(' + (1 - B.disabledDark) + ')';
+    // 숨쉬기 빛 (주 버튼만)
+    if (prim && o.glow > 0 && !o.disabled) {
+      ctx.save(); ctx.shadowColor = rgba(c.glow, o.glow); ctx.shadowBlur = B.glowBlur;
+      rr(ctx, x, y, w, h, r); ctx.fillStyle = rgba(c.glow, o.glow); ctx.fill(); ctx.restore();
+    }
+    // 받침 (brassDark)
+    rr(ctx, x, y + B.base, w, fh, r); ctx.fillStyle = c.brassDark; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = c.line; ctx.stroke();
+    // 얼굴
+    const fy = y + p;
+    rr(ctx, x, fy, w, fh, r); ctx.fillStyle = prim ? c.gold : rgba(c.glass, 0.94); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = c.line; ctx.stroke();
+    rr(ctx, x + 2.5, fy + 2.5, w - 5, fh - 5, Math.max(2, r - 2.5));
+    ctx.lineWidth = 2; ctx.strokeStyle = prim ? c.brassLight : c.brass; ctx.stroke();
+    // 위쪽 가는 하이라이트 (흰색 35%) — 누르면 사라짐
+    const hk = 1 - (o.press || 0);
+    if (hk > 0.05) {
+      ctx.beginPath(); ctx.moveTo(x + r, fy + 6); ctx.lineTo(x + w - r, fy + 6);
+      ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,' + (B.highlightA * hk).toFixed(3) + ')'; ctx.stroke();
+    }
+    // 양끝 리벳
+    rivet(ctx, x + Math.min(13, r), fy + fh / 2); rivet(ctx, x + w - Math.min(13, r), fy + fh / 2);
+    // 글자 (+ 앞 아이콘 ▶)
+    if (o.label) {
+      const col = prim ? c.line : c.cream, f = Array.isArray(o.font) ? o.font : t.font[o.font || 'title'];
+      const lw = measure(ctx, o.label, f), iw = o.icon ? 14 : 0, tx = x + w / 2 - (lw + iw) / 2, ty = fy + fh / 2;
+      if (o.icon) {
+        ctx.beginPath(); ctx.moveTo(tx, ty - 6); ctx.lineTo(tx + 9, ty); ctx.lineTo(tx, ty + 6); ctx.closePath();
+        ctx.fillStyle = col; ctx.fill();
+      }
+      text(ctx, o.label, tx + iw, ty, f, col, 'left');
+    }
+    ctx.restore();
+  }
+
+  // 아이콘: 모두 코드로 그린 한 색 (기본 brassLight), 선 굵기 2~4. s = 아이콘 상자 크기
+  function icon(ctx, name, cx, cy, s, color) {
+    const col = color || K().brassLight, lw = Math.max(2, Math.min(4, s / 9));
+    ctx.save(); ctx.translate(cx, cy);
+    const u = s / 24; ctx.scale(u, u); // 24×24 기준 좌표
+    ctx.lineWidth = lw / u; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const P = () => ctx.beginPath();
+    if (name === 'sound') {
+      P(); ctx.moveTo(-9, -3.5); ctx.lineTo(-5, -3.5); ctx.lineTo(0, -8); ctx.lineTo(0, 8); ctx.lineTo(-5, 3.5); ctx.lineTo(-9, 3.5); ctx.closePath(); ctx.fill();
+      P(); ctx.arc(1, 0, 5, -0.8, 0.8); ctx.stroke();
+      P(); ctx.arc(1, 0, 9, -0.8, 0.8); ctx.stroke();
+    } else if (name === 'pause') {
+      rr(ctx, -7, -8, 5, 16, 1.5); ctx.fill(); rr(ctx, 2, -8, 5, 16, 1.5); ctx.fill();
+    } else if (name === 'wrench') {
+      ctx.rotate(-Math.PI / 4);
+      rr(ctx, -2.2, -1, 4.4, 12, 2); ctx.fill();
+      P(); ctx.arc(0, -5, 5.6, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillRect(-2, -12, 4, 6.5);
+      ctx.globalCompositeOperation = 'source-over';
+    } else if (name === 'steam') { // 통 + 구름 세 개
+      rr(ctx, -9, -1, 18, 9, 3); ctx.stroke();
+      P(); ctx.moveTo(-5, 1); ctx.lineTo(-5, 6); ctx.moveTo(0, 1); ctx.lineTo(0, 6); ctx.moveTo(5, 1); ctx.lineTo(5, 6); ctx.lineWidth = 1.2 / u * 1.5; ctx.stroke();
+      for (const [x, y, r] of [[-6, -6, 3], [0, -8, 3.6], [6, -6, 3]]) { P(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+    } else if (name === 'shuffle' || name === 'retry') {
+      const arcs = name === 'shuffle' ? [[Math.PI * 1.1, Math.PI * 1.85], [Math.PI * 0.1, Math.PI * 0.85]] : [[Math.PI * 0.35, Math.PI * 1.85]];
+      for (const [a0, a1] of arcs) {
+        P(); ctx.arc(0, 0, 8, a0, a1); ctx.stroke();
+        const tx = Math.cos(a1) * 8, ty = Math.sin(a1) * 8, d = a1 + Math.PI / 2;
+        P(); ctx.moveTo(tx + Math.cos(d) * 4.5, ty + Math.sin(d) * 4.5);
+        ctx.lineTo(tx + Math.cos(a1) * 4, ty + Math.sin(a1) * 4); ctx.lineTo(tx - Math.cos(a1) * 4, ty - Math.sin(a1) * 4); ctx.closePath(); ctx.fill();
+      }
+    } else if (name === 'vibe') { // 휴대폰 + 양옆 줄
+      rr(ctx, -4.5, -9, 9, 18, 2); ctx.stroke();
+      P(); ctx.moveTo(-8.5, -4); ctx.lineTo(-8.5, 4); ctx.moveTo(-11.5, -2); ctx.lineTo(-11.5, 2);
+      ctx.moveTo(8.5, -4); ctx.lineTo(8.5, 4); ctx.moveTo(11.5, -2); ctx.lineTo(11.5, 2); ctx.stroke();
+    } else if (name === 'back') {
+      P(); ctx.moveTo(5, -8); ctx.lineTo(-6, 0); ctx.lineTo(5, 8); ctx.closePath(); ctx.fill();
+    } else if (name === 'lock') {
+      P(); ctx.arc(0, -3, 5, Math.PI, 0); ctx.stroke();
+      rr(ctx, -8, -3, 16, 12, 2.5); ctx.fill();
+    } else if (name === 'play') {
+      P(); ctx.moveTo(-5, -8); ctx.lineTo(7, 0); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // 꺼짐 표시: red 빗금
+  function offSlash(ctx, cx, cy, s) {
+    ctx.save(); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - s / 2, cy - s / 2); ctx.lineTo(cx + s / 2, cy + s / 2);
+    ctx.lineWidth = 4.5; ctx.strokeStyle = K().line; ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = K().red; ctx.stroke();
+    ctx.restore();
+  }
+  // 배지: 오른쪽 위 red 지름 16, 흰 숫자 11 굵게. pop 0~1 (개수가 바뀔 때 130%)
+  function badge(ctx, x, y, n, pop) {
+    const B = TK().badge, s = 1 + (B.pop - 1) * (pop || 0), r = B.d / 2;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = K().red; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = K().line; ctx.stroke();
+    text(ctx, String(n), 0, -0.5, 'small', '#ffffff', 'center');
+    ctx.restore();
+  }
+
+  // roundButton 동그라미: brassDark 테 안에 glass 얼굴, brass 테두리, brassLight 아이콘.
+  // o: { icon, off, press, disabled, badge, badgePop, sel(고름: 110% + 노란 빛), lamp: true|false (켜짐 불), label(아이콘 대신 글자), dim, lock, done }
+  function roundButton(ctx, cx, cy, d, o) {
+    o = o || {};
+    const t = TK(), c = t.color, R = d / 2, p = (o.press || 0) * 2;
+    ctx.save(); ctx.translate(cx, cy);
+    if (o.sel) {
+      ctx.scale(1.1, 1.1);
+      ctx.save(); ctx.shadowColor = c.glow; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(0, 0, R + 2, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = rgba(c.glow, 0.95); ctx.stroke(); ctx.restore();
+    }
+    ctx.save();
+    if (o.disabled) ctx.filter = 'grayscale(1) brightness(' + (1 - t.button.disabledDark) + ')';
+    else if (o.dim) ctx.filter = 'brightness(' + (1 - o.dim) + ')'; // 아직 열리지 않음: 버튼 전체를 어둡게
+    // 테 (받침)
+    ctx.beginPath(); ctx.arc(0, 1.5, R, 0, Math.PI * 2); ctx.fillStyle = c.brassDark; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.line; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, p * 0.5, R - 1, 0, Math.PI * 2); ctx.fillStyle = c.brassDark; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.line; ctx.stroke();
+    // 얼굴
+    const fr = R - Math.max(3, d * 0.09);
+    ctx.beginPath(); ctx.arc(0, p * 0.5, fr, 0, Math.PI * 2); ctx.fillStyle = rgba(c.glass, 0.95); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = c.brass; ctx.stroke();
+    // 위쪽 하이라이트
+    if (!o.press) { ctx.beginPath(); ctx.arc(0, p * 0.5, fr - 3, Math.PI * 1.2, Math.PI * 1.8); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.stroke(); }
+    if (o.label != null) text(ctx, String(o.label), 0, p * 0.5, o.labelFont || 'number', c.cream, 'center');
+    else if (o.icon) {
+      ctx.save(); if (o.off) ctx.globalAlpha = 0.5;
+      icon(ctx, o.icon, 0, p * 0.5, d * 0.5);
+      ctx.restore();
+      if (o.off) offSlash(ctx, 0, p * 0.5, d * 0.46);
+    }
+    ctx.restore();
+    if (o.lamp != null) { // 오른쪽 아래 작은 불 (지름 10): 켜짐 green / 꺼짐 red
+      const lx = R * 0.72, ly = R * 0.72;
+      ctx.save(); ctx.shadowColor = o.lamp ? c.green : c.red; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fillStyle = o.lamp ? c.green : c.red; ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.lineWidth = 1.5; ctx.strokeStyle = c.line; ctx.stroke();
+    }
+    if (o.badge != null) badge(ctx, R * 0.72, -R * 0.72, o.badge, o.badgePop);
+    if (o.lock) { // 자물쇠 (오른쪽 위)
+      ctx.beginPath(); ctx.arc(R * 0.7, -R * 0.7, 10, 0, Math.PI * 2); ctx.fillStyle = c.brassDark; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.line; ctx.stroke();
+      icon(ctx, 'lock', R * 0.7, -R * 0.7, 14, c.brassLight);
+    }
+    if (o.done) lamps(ctx, -9, R - 6, 18, 12, 1, 1, null); // 깬 스테이지: 버튼 아래 초록 램프
+    ctx.restore();
+  }
+
+  // nameTag 이름표: brass 바탕 + line 테두리, 모서리 7. 이름 label + 역할 small (둘 다 line색).
+  // (x, y) = 왼쪽 위 (align 'right'면 x는 오른쪽 끝). 반환: 폭
+  function nameTag(ctx, x, y, h, name, role, o) {
+    o = o || {};
+    const t = TK(), c = t.color, pad = 10, gap = 4;
+    const nw = measure(ctx, name, 'label'), rw = role ? measure(ctx, '(' + role + ')', 'small') + gap : 0;
+    const w = Math.min(o.maxW || 220, nw + rw + pad * 2);
+    const lx = o.align === 'right' ? x - w : x;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 2;
+    rr(ctx, lx, y, w, h, t.radius.tag); ctx.fillStyle = c.brass; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 2; ctx.strokeStyle = c.line; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lx + 6, y + 3.5); ctx.lineTo(lx + w - 6, y + 3.5); ctx.lineWidth = 1.2; ctx.strokeStyle = rgba(c.brassLight, 0.8); ctx.stroke();
+    rr(ctx, lx, y, w, h, t.radius.tag); ctx.clip();
+    text(ctx, name, lx + pad, y + h / 2, 'label', c.line, 'left');
+    if (role) text(ctx, '(' + role + ')', lx + pad + nw + gap, y + h / 2 + 1, 'small', c.line, 'left');
+    ctx.restore();
+    return w;
+  }
+  // ribbon 리본: 이름표와 같은 모양, 가운데 정렬. k = 펼쳐짐(0~1). 반환: 폭
+  function ribbon(ctx, cx, y, h, str, o) {
+    o = o || {};
+    const t = TK(), c = t.color, k = o.k == null ? 1 : o.k, font = o.font || 'label';
+    const full = measure(ctx, str, font) + 28, w = Math.max(h, full * k);
+    if (k <= 0) return full;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 2;
+    rr(ctx, cx - w / 2, y, w, h, t.radius.tag); ctx.fillStyle = c.brass; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 2; ctx.strokeStyle = c.line; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - w / 2 + 6, y + 3.5); ctx.lineTo(cx + w / 2 - 6, y + 3.5); ctx.lineWidth = 1.2; ctx.strokeStyle = rgba(c.brassLight, 0.8); ctx.stroke();
+    if (k > 0.6) { ctx.globalAlpha = (k - 0.6) / 0.4; text(ctx, str, cx, y + h / 2, font, c.line, 'center'); }
+    ctx.restore();
+    return full;
+  }
+
+  // gauge 압력계: dial 얼굴 + brassDark 테두리 + 270도 눈금 호(green → amber → red) + line 바늘.
+  // frac 0(시작, 초록 끝) ~ 1(빨강 끝). t = 시간(떨림용)
+  function gauge(ctx, cx, cy, d, frac, t) {
+    const G = TK().gauge, c = K(), R = d / 2;
+    const a0 = Math.PI * 0.75, sweep = G.sweep * Math.PI / 180;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = c.brassDark; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.line; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R - 3, 0, Math.PI * 2); ctx.fillStyle = c.dial; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = c.line; ctx.stroke();
+    // 눈금 호
+    const zr = R - 6.5, cols = [c.green, c.amber, c.red];
+    let f = 0;
+    G.zones.forEach((z, i) => {
+      ctx.beginPath(); ctx.arc(cx, cy, zr, a0 + sweep * f, a0 + sweep * (f + z)); ctx.lineWidth = 3; ctx.lineCap = 'butt'; ctx.strokeStyle = cols[i]; ctx.stroke();
+      f += z;
+    });
+    // 작은 눈금
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1;
+    for (let i = 0; i <= 6; i++) {
+      const a = a0 + sweep * i / 6;
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (zr - 4), cy + Math.sin(a) * (zr - 4)); ctx.lineTo(cx + Math.cos(a) * (zr - 1.5), cy + Math.sin(a) * (zr - 1.5)); ctx.stroke();
+    }
+    // 바늘: 1초마다 아주 살짝 떨림 (빨강 구역에서는 크게)
+    const fr = clamp01(frac), red = fr >= G.zones[0] + G.zones[1];
+    const ph = (t || 0) % 1, amp = (red ? G.jitterRed : G.jitter) * Math.PI / 180;
+    const jit = ph < 0.25 ? Math.sin(ph / 0.25 * Math.PI * 3) * amp * (1 - ph / 0.25) : 0;
+    const a = a0 + sweep * fr + jit;
+    ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * 3, cy - Math.sin(a) * 3); ctx.lineTo(cx + Math.cos(a) * (R - 6), cy + Math.sin(a) * (R - 6));
+    ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = c.line; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 2.8, 0, Math.PI * 2); ctx.fillStyle = c.brassDark; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = c.line; ctx.stroke();
+    ctx.restore();
+  }
+
+  // lamps 램프 줄: 어두운 판 위 작은 램프 n개. 왼쪽부터 on개가 초록(끝남), 나머지 빨강(남음).
+  // flash[i] = 0~1 (하나 켜질 때 0.2초 하얀 번쩍)
+  function lamps(ctx, x, y, w, h, n, on, flash) {
+    const L = TK().lamp, c = K();
+    ctx.save();
+    rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = c.lampPlate; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = c.brassDark; ctx.stroke();
+    rr(ctx, x - 1, y - 1, w + 2, h + 2, h / 2 + 1); ctx.lineWidth = 1; ctx.strokeStyle = c.line; ctx.stroke();
+    const gap = Math.min(L.gap, (w - h) / Math.max(1, n - 1)), x0 = x + w / 2 - gap * (n - 1) / 2, cy = y + h / 2;
+    for (let i = 0; i < n; i++) {
+      const lit = i < on, lx = x0 + i * gap, r = L.d / 2 * (lit ? 1.15 : 1);
+      ctx.save();
+      if (lit) { ctx.shadowColor = c.green; ctx.shadowBlur = 7; }
+      ctx.beginPath(); ctx.arc(lx, cy, r, 0, Math.PI * 2); ctx.fillStyle = lit ? c.green : rgba(c.red, 0.85); ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(lx, cy, r, 0, Math.PI * 2); ctx.lineWidth = 1; ctx.strokeStyle = c.line; ctx.stroke();
+      ctx.beginPath(); ctx.arc(lx - r * 0.3, cy - r * 0.3, r * 0.3, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fill();
+      const fl = flash && flash[i];
+      if (fl > 0) { ctx.beginPath(); ctx.arc(lx, cy, r + 3 * fl, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * fl).toFixed(2) + ')'; ctx.fill(); }
+    }
+    ctx.restore();
+  }
+
+  // ---------- 위쪽 정보 띠 (지시서 5): 띠 + 놋쇠 줄 + 압력계·남은 시간 + 램프 줄 ----------
+  // left: 남은 시간, total: 전체 시간, lampN: 램프 수, lampOn: 켜진 수, flash: 램프 번쩍, t: 시간
+  function hudBand(ctx, left, total, lampN, lampOn, flash, t) {
+    const cfg = HG.ui.cfg, H = cfg.hud, c = K();
+    ctx.save();
+    ctx.fillStyle = c.glass; ctx.fillRect(0, 0, 360, H.h);
+    ctx.fillStyle = c.brass; ctx.fillRect(0, H.h, 360, H.line);
+    ctx.fillStyle = rgba(c.brassLight, 0.7); ctx.fillRect(0, H.h + 0.5, 360, 1);
+    ctx.fillStyle = c.line; ctx.fillRect(0, H.h - 0.75, 360, 1.5); ctx.fillRect(0, H.h + H.line - 0.75, 360, 1.5);
+    rivet(ctx, 8, H.h + H.line / 2, 4); rivet(ctx, 352, H.h + H.line / 2, 4);
+    ctx.restore();
+    // 압력계 + 숫자 (31초 이상 cream, 30초 이하 amber, 10초 이하 red + 두근거림)
+    const G = cfg.gauge, TM = cfg.time;
+    gauge(ctx, G.cx, G.cy, TK().gauge.d, 1 - left / Math.max(1, total), t);
+    const col = left <= 10 ? c.red : left <= 30 ? c.amber : c.cream;
+    const beat = left <= 10 && left > 0 ? 1 + 0.2 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2)), 4) : 1;
+    ctx.save(); ctx.translate(TM.x, TM.cy); ctx.scale(beat, beat);
+    text(ctx, String(Math.ceil(left)), 0, 0, 'number', col, 'left');
+    ctx.restore();
+    const Lm = cfg.lamps;
+    lamps(ctx, Lm.x, Lm.y, Lm.w, Lm.h, lampN, lampOn, flash);
+  }
+
+  // 대화창 판 (대사 글자는 HTML). rise = 아래에서 올라오는 남은 거리(px), a = 불투명도
+  function dialogBox(ctx, rise, a) {
+    const d = HG.ui.cfg.dialog;
+    ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
+    panel(ctx, d.x, d.y + (rise || 0), d.w, d.h);
+    ctx.restore();
+  }
+  // 다음 표시: 오른쪽 아래 작은 삼각형, 0.8초 주기로 위아래 2px
+  function nextMark(ctx, x, y, t) {
+    const A = TK().anim, dy = Math.sin(t * Math.PI * 2 / A.nextT) * A.nextBob;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(x - 6, y - 4 + dy); ctx.lineTo(x + 6, y - 4 + dy); ctx.lineTo(x, y + 4 + dy); ctx.closePath();
+    ctx.fillStyle = K().brassLight; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = K().line; ctx.stroke(); ctx.restore();
+  }
+
+  // 튜토리얼 말풍선: 크림 바탕 + brass 3px 테두리 + 양 끝 리벳 (지시서 5). 꼬리 끝 (tx, ty)
+  function bubble(ctx, x, y, w, h, tx, ty) {
+    const c = K();
+    ctx.save();
+    const bx = Math.max(x + 18, Math.min(x + w - 18, tx));
+    const up = ty < y;
+    const shape = () => {
+      ctx.beginPath();
+      if (up) { ctx.moveTo(bx - 10, y + 1); ctx.lineTo(tx, ty); ctx.lineTo(bx + 10, y + 1); }
+      else { ctx.moveTo(bx - 10, y + h - 1); ctx.lineTo(tx, ty); ctx.lineTo(bx + 10, y + h - 1); }
+      ctx.closePath();
+    };
+    // 바깥 line → brass 3px → 크림 면
+    ctx.lineJoin = 'round';
+    shape(); ctx.lineWidth = 7; ctx.strokeStyle = c.line; ctx.stroke();
+    rr(ctx, x, y, w, h, 14); ctx.stroke();
+    shape(); ctx.lineWidth = 3.5; ctx.strokeStyle = c.brass; ctx.stroke();
+    rr(ctx, x, y, w, h, 14); ctx.stroke();
+    ctx.fillStyle = c.cream;
+    shape(); ctx.fill(); rr(ctx, x, y, w, h, 14); ctx.fill();
+    rivet(ctx, x + 1, y + h / 2); rivet(ctx, x + w - 1, y + h / 2);
+    ctx.restore();
+  }
+
+  HG.ui.draw = {
+    rr, rgba, brassFrame, hourglass, outlinedText, text, measure, debrisWarn, finger, loadingBar,
+    rivet, brassBorder, panel, button, icon, offSlash, badge, roundButton, nameTag, ribbon, gauge, lamps,
+    hudBand, dialogBox, nextMark, bubble,
+  };
 })();
 
 </script>
 <script>
-// 캔버스 위 HTML 글자 층: 글자, 버튼, 덮개 화면
+// 캔버스 위 HTML 글자 층: 글자, 버튼, 창.
+// 수정 지시서 5: 버튼·창의 모양은 draw.js의 부품 함수로 그린 그림을 HTML 요소 안에 넣는다 (캔버스와 같은 모양).
+// 누르기·aria-label·터치는 HTML이 맡는다.
 (function () {
   const HG = (window.HG = window.HG || {});
   const root = () => document.getElementById('ui');
+  const T = () => HG.ui.T;
+  const D = () => HG.ui.draw;
+  const { ease } = HG.util;
 
   function el(tag, cls, style, parent, text) {
     const e = document.createElement(tag);
@@ -1001,51 +1411,183 @@ html, body {
   }
   function layer(z) { return el('div', 'layer', { zIndex: z || 1 }); }
 
-  // 놋쇠 버튼. (cx = 가운데 x)
-  function button(parent, label, cx, y, onClick, w) {
-    w = w || 200;
-    const b = el('button', 'btn abs', { left: cx - w / 2 + 'px', top: y + 'px', width: w + 'px' }, parent, label);
-    b.addEventListener('click', (e) => { e.stopPropagation(); HG.sfx.unlock(); HG.sfx.play('button'); onClick(); });
+  // ---------- 움직이는 부품 목록 (main.js가 매 프레임 HG.ui.tick을 부름) ----------
+  const live = new Set();
+  function tick(dt) {
+    for (const p of live) {
+      if (!p.el.isConnected) { live.delete(p); continue; }
+      p.tick(dt);
+    }
+  }
+
+  // 부품 그림 캔버스: (x, y, w, h) 자리에 놓고, draw(ctx)는 (0,0)~(w,h) 좌표로 그린다. pad = 빛·그림자 여유
+  function partCanvas(parent, x, y, w, h, pad) {
+    pad = pad || 0;
+    const k = Math.min(4, Math.max(1, HG.ui.pxRatio || window.devicePixelRatio || 1));
+    const cv = el('canvas', 'part', { left: x - pad + 'px', top: y - pad + 'px', width: w + pad * 2 + 'px', height: h + pad * 2 + 'px' }, parent);
+    cv.width = Math.ceil((w + pad * 2) * k); cv.height = Math.ceil((h + pad * 2) * k);
+    const ctx = cv.getContext('2d');
+    cv.paint = (fn) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(k, 0, 0, k, pad * k, pad * k);
+      fn(ctx);
+    };
+    return cv;
+  }
+
+  // 누르기 상태 공통: 0.08초 동안 3px 내려가고, 떼면 0.1초에 제자리 + 103% → 100%
+  function pressable(b, st, onClick) {
+    const B = () => T().button;
+    b.addEventListener('pointerdown', (e) => {
+      HG.sfx.unlock();
+      if (st.disabled) { HG.sfx.play('nope'); return; }
+      st.down = true; HG.sfx.play('button');
+    });
+    const up = () => { if (st.down) { st.down = false; st.bounce = 1; } };
+    b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (st.disabled) return; onClick(b); });
+    st.step = (dt) => {
+      const target = st.down ? 1 : 0, T0 = st.down ? B().pressT : B().releaseT;
+      const prev = st.press;
+      st.press = target > st.press ? Math.min(1, st.press + dt / T0) : Math.max(0, st.press - dt / T0);
+      if (st.bounce > 0) st.bounce = Math.max(0, st.bounce - dt / B().releaseT);
+      const sc = 1 + (B().bounce - 1) * Math.sin(Math.PI * (1 - st.bounce)) * (st.bounce > 0 ? 1 : 0);
+      b.style.transform = (b._baseTransform || '') + ' scale(' + sc.toFixed(3) + ')';
+      return prev !== st.press;
+    };
+  }
+
+  // ---------- button 주/보조 버튼 ----------
+  // (cx = 가운데 x, y = 위). o: { kind: 'primary'|'secondary', icon: true(▶), h, disabled, aria, glow(주 버튼 기본 true) }
+  function button(parent, label, cx, y, onClick, w, o) {
+    o = o || {};
+    const kind = o.kind || 'primary', BT = T().button[kind];
+    w = w || BT.w; const h = o.h || BT.h, pad = 16;
+    const b = el('button', 'pbtn abs', { left: cx - w / 2 + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }, parent);
+    b.setAttribute('aria-label', o.aria || label);
+    const cv = partCanvas(b, 0, 0, w, h, pad);
+    const st = { press: 0, bounce: 0, down: false, disabled: !!o.disabled, t: Math.random() * 2, label };
+    const glowOn = kind === 'primary' && o.glow !== false;
+    const paint = () => cv.paint((ctx) => {
+      const B = T().button, k = 0.5 - 0.5 * Math.cos(st.t * Math.PI * 2 / B.glowT);
+      D().button(ctx, 0, 0, w, h, { kind, label: st.label, font: o.font, icon: kind === 'primary' && o.icon !== false, press: st.press, glow: glowOn ? B.glowLo + (B.glowHi - B.glowLo) * k : 0, disabled: st.disabled });
+    });
+    pressable(b, st, () => onClick());
+    const part = { el: b, tick(dt) { st.t += dt; const ch = st.step(dt); if (ch || glowOn) paint(); } };
+    live.add(part); paint();
+    b.setDisabled = (v) => { st.disabled = !!v; b.setAttribute('aria-disabled', v ? 'true' : 'false'); paint(); };
+    b.setLabel = (s) => { st.label = s; b.setAttribute('aria-label', s); paint(); };
     return b;
   }
 
-  const ICON = {
-    pause: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="#fff6e0" stroke="#2a1a10" stroke-width="2"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="#fff6e0" stroke="#2a1a10" stroke-width="2"/></svg>',
-    soundOn: '<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff6e0" stroke="#2a1a10" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 8.5q2.5 3.5 0 7M18 6q4.5 6 0 12" fill="none" stroke="#2a1a10" stroke-width="2.2" stroke-linecap="round"/></svg>',
-    soundOff: '<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff6e0" stroke="#2a1a10" stroke-width="2" stroke-linejoin="round"/><path d="M15 9l6 6M21 9l-6 6" stroke="#2a1a10" stroke-width="2.4" stroke-linecap="round"/></svg>',
-    // 진동: 휴대폰 + 양옆 흔들림 줄 / 꺼짐은 빗금
-    vibeOn: '<svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2" fill="#fff6e0" stroke="#2a1a10" stroke-width="2"/><path d="M4.5 8.5l-1.5 1.5 1.5 1.5-1.5 1.5 1.5 1.5M19.5 8.5l1.5 1.5-1.5 1.5 1.5 1.5-1.5 1.5" fill="none" stroke="#2a1a10" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    vibeOff: '<svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2" fill="#fff6e0" stroke="#2a1a10" stroke-width="2"/><path d="M4 4l16 16" stroke="#2a1a10" stroke-width="2.6" stroke-linecap="round"/></svg>',
-    back: '<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#2a1a10" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  };
-  function roundButton(parent, icon, x, y, onClick) {
-    const b = el('button', 'rbtn abs', { left: x + 'px', top: y + 'px' }, parent);
-    b.innerHTML = ICON[icon];
-    b.addEventListener('click', (e) => { e.stopPropagation(); HG.sfx.unlock(); onClick(b); });
+  // ---------- roundButton 동그라미 ----------
+  // (cx, cy) = 가운데, d = 지름. o: { aria, off(), lamp(), badge(), label, dim, disabled }
+  // 누르는 자리는 최소 40×40
+  function roundButton(parent, icon, cx, cy, d, onClick, o) {
+    o = o || {};
+    const hit = Math.max(T().touch, d), pad = 8;
+    const b = el('button', 'pbtn abs', { left: cx - hit / 2 + 'px', top: cy - hit / 2 + 'px', width: hit + 'px', height: hit + 'px', borderRadius: '50%' }, parent);
+    const cv = partCanvas(b, (hit - d) / 2, (hit - d) / 2, d, d, pad);
+    const st = { press: 0, bounce: 0, down: false, disabled: !!o.disabled };
+    const paint = () => cv.paint((ctx) => {
+      D().roundButton(ctx, d / 2, d / 2, d, {
+        icon: b.icon, off: o.off && o.off(), lamp: o.lamp ? o.lamp() : null, badge: o.badge ? o.badge() : null,
+        label: o.label, dim: o.dim, lock: o.lock, done: o.done, press: st.press, disabled: st.disabled,
+      });
+    });
+    b.icon = icon;
+    b.refresh = () => { if (o.aria) b.setAttribute('aria-label', typeof o.aria === 'function' ? o.aria() : o.aria); paint(); };
+    pressable(b, st, () => onClick(b));
+    // 켜짐/꺼짐이 다른 곳(일시정지 창 등)에서 바뀌어도 모양을 맞춘다
+    const key = () => String(o.off && o.off()) + '|' + String(o.lamp && o.lamp());
+    let last = '';
+    live.add({ el: b, tick(dt) { const k = key(); if (k !== last) { last = k; b.refresh(); } else if (st.step(dt)) paint(); } });
+    b.refresh();
     return b;
   }
-  function soundButton(parent, x, y) {
-    return roundButton(parent, HG.sfx.on ? 'soundOn' : 'soundOff', x, y, (b) => {
-      const on = HG.sfx.toggle(); b.innerHTML = ICON[on ? 'soundOn' : 'soundOff'];
-      HG.sfx.play('button');
+  function soundButton(parent, cx, cy, d, o) {
+    o = o || {};
+    return roundButton(parent, 'sound', cx, cy, d, (b) => { HG.sfx.toggle(); b.refresh(); }, {
+      off: () => !HG.sfx.on, lamp: o.lamp ? () => HG.sfx.on : null,
+      aria: () => (HG.sfx.on ? HG.text.aria.soundOff : HG.text.aria.soundOn),
     });
   }
 
-  // 가운데 놋쇠 판 + 문구 + 버튼들. 뒤는 어둡게.
-  function modal(z, msg, buttons) {
+  // ---------- 창 (panel + ribbon + 문구 + 버튼) ----------
+  // spec: { x, y, w, h, ribbon, msg, msgY, buttons: [{ label, fn, kind, y, w, h }], glow: 'red', lamps: n, lampsY }
+  // 반환한 층의 close()로 위로 올라가며 사라짐
+  function win(z, spec) {
+    const A = T().anim, c = T().color;
     const L = layer(z || 40);
-    L.classList.add('dim'); L.classList.add('clickable');
-    const h = 110 + buttons.length * 62 + (msg ? 0 : -40);
-    const top = 320 - h / 2;
-    el('div', 'panel-box', { left: '40px', top: top + 'px', width: '280px', height: h + 'px' }, L);
-    if (msg) el('div', 'txt abs', { left: '50px', top: top + 28 + 'px', width: '260px', textAlign: 'center', fontSize: '19px' }, L, msg);
-    buttons.forEach(([label, fn], i) => button(L, label, 180, top + (msg ? 82 : 40) + i * 62, fn));
+    L.classList.add('clickable');
+    const dim = el('div', 'abs', { left: 0, top: 0, width: '360px', height: '640px', background: D().rgba(c.dim, T().dimA), opacity: 0, transition: 'opacity ' + A.dimIn + 's ease-out' }, L);
+    const box = el('div', 'abs', {
+      left: 0, top: 0, width: '360px', height: '640px', opacity: 0,
+      transform: 'translateY(' + -A.panelDrop + 'px)',
+      transition: 'transform ' + A.panelIn + 's cubic-bezier(0.34,1.56,0.64,1), opacity ' + A.panelIn * 0.6 + 's ease-out',
+    }, L);
+    const pad = 24;
+    const pc = partCanvas(box, spec.x, spec.y, spec.w, spec.h, pad);
+    const glow = { a: 0 };
+    const paintPanel = () => pc.paint((ctx) => D().panel(ctx, 0, 0, spec.w, spec.h, glow.a > 0 ? { glow: { color: c.red, a: glow.a, blur: 22 } } : null));
+    paintPanel();
+    if (spec.ribbon) {
+      const rh = 24, rw = 220, rc = partCanvas(box, 180 - rw / 2, spec.y - rh / 2, rw, rh, 6);
+      rc.paint((ctx) => D().ribbon(ctx, rw / 2, 0, rh, spec.ribbon, { font: 'label' }));
+    }
+    if (spec.msg) el('div', 'txt abs', { left: spec.x + 20 + 'px', width: spec.w - 40 + 'px', top: (spec.msgY || spec.y + 36) + 'px', textAlign: 'center', font: T().fontCss('title'), lineHeight: '26px', wordBreak: 'keep-all' }, box, spec.msg);
+    // 성공: 램프가 하나씩 초록으로 켜짐
+    let lampState = null;
+    if (spec.lamps) {
+      const n = spec.lamps, lw = Math.min(spec.w - 60, n * 12.5 + 18), lc = partCanvas(box, 180 - lw / 2, spec.lampsY, lw, 22, 8);
+      lampState = { n, on: 0, clock: 0.35, flash: new Array(n).fill(0), cv: lc, w: lw };
+    }
+    const paintLamps = () => { const s = lampState; s.cv.paint((ctx) => D().lamps(ctx, 0, 0, s.w, 22, s.n, s.on, s.flash)); };
+    if (lampState) paintLamps();
+    (spec.buttons || []).forEach((bt) => button(box, bt.label, 180, bt.y, bt.fn, bt.w || 220, { kind: bt.kind, h: bt.h }));
+    let t = 0;
+    live.add({
+      el: L, tick(dt) {
+        t += dt;
+        if (spec.glow && t < 1) { glow.a = 0.85 * Math.sin(Math.PI * Math.min(1, t)); paintPanel(); }
+        else if (spec.glow && glow.a) { glow.a = 0; paintPanel(); }
+        const s = lampState;
+        if (s) {
+          let ch = false;
+          if (s.on < s.n) { s.clock -= dt; if (s.clock <= 0) { s.flash[s.on] = 1; s.on++; s.clock = 0.12; HG.sfx.play('unlock'); ch = true; } }
+          for (let i = 0; i < s.n; i++) if (s.flash[i] > 0) { s.flash[i] = Math.max(0, s.flash[i] - dt / T().lamp.flashT); ch = true; }
+          if (ch) paintLamps();
+        }
+      },
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => { dim.style.opacity = 1; box.style.opacity = 1; box.style.transform = 'translateY(0)'; }));
+    L.close = () => {
+      box.style.transition = 'transform ' + A.panelOut + 's ease-out, opacity ' + A.panelOut + 's ease-out';
+      box.style.transform = 'translateY(' + -A.panelRise + 'px)'; box.style.opacity = 0; dim.style.opacity = 0;
+      setTimeout(() => L.remove(), A.panelOut * 1000);
+    };
+    L.box = box;
     return L;
   }
 
-  HG.ui.el = el; HG.ui.layer = layer; HG.ui.button = button; HG.ui.roundButton = roundButton;
-  HG.ui.soundButton = soundButton; HG.ui.modal = modal; HG.ui.ICON = ICON;
+  // 화면을 읽어 주는 기능용 버튼 (보이지 않음, 터치는 아래 캔버스가 받음)
+  function ariaButton(parent, label, x, y, w, h, onClick) {
+    const b = el('button', 'pbtn abs', { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', pointerEvents: 'none', opacity: 0 }, parent);
+    b.setAttribute('aria-label', label);
+    b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+    return b;
+  }
+
+  // CSS도 토큰 값을 쓰게 한다
+  function applyTokens() {
+    const c = T().color, s = document.documentElement.style;
+    for (const k in c) s.setProperty('--' + k, c[k]);
+    s.setProperty('--glassA', D().rgba(c.glass, T().glassA));
+  }
+
+  Object.assign(HG.ui, { el, layer, button, roundButton, soundButton, win, partCanvas, ariaButton, tick, applyTokens });
   HG.ui.clear = () => { root().innerHTML = ''; };
+  void ease;
 })();
 
 </script>
@@ -2240,47 +2782,81 @@ html, body {
 (function () {
   const HG = (window.HG = window.HG || {});
   
-  // ---------- 대화창 ----------
+  // ---------- 대화창 (수정 지시서 5) ----------
+  // panel x 12–348, y 470–626 + 이름표(판 윗변에 절반 걸침) + 대사 body 16 cream, 첫 줄 y 500, 줄 간격 28, 최대 3줄.
+  // 3줄을 넘는 대사는 글자를 바꾸지 않고 다음 장으로 나눈다 (HG.dialogSplits에 기록).
   class Dialog {
     // vn: 비주얼 노벨 방식(오프닝) — 대화창 안 작은 얼굴 없음, 이름표는 말하는 사람 쪽, 대사는 가로 전체
     constructor(parent, vn) {
-      const d = HG.ui.cfg.dialog;
+      const d = HG.ui.cfg.dialog, X = HG.ui.cfg.dialogText, TK = HG.ui.T;
       this.vn = !!vn;
       this.L = HG.ui.el('div', 'abs', { left: 0, top: 0, width: '360px', height: '640px', display: 'none' }, parent);
-      this.name = HG.ui.el('div', 'txt abs', { top: d.y + 12 + 'px', fontSize: '17px', color: '#f2b31f' }, this.L);
-      this.text = HG.ui.el('div', 'txt abs', { left: d.x + 16 + 'px', width: d.w - 32 + 'px', fontSize: '17px', fontWeight: '700', lineHeight: '1.45', wordBreak: 'keep-all' }, this.L);
-      this.line = null; this.shown = 0; this.clock = 0; this.blinkAt = 3 + Math.random() * 2; this.blink = 0;
+      const w = d.x + d.w - X.right - X.x;
+      this.text = HG.ui.el('div', 'abs', {
+        left: X.x + 'px', top: X.firstY - TK.bodyLineH / 2 + 'px', width: w + 'px',
+        font: TK.fontCss('body'), lineHeight: TK.bodyLineH + 'px', color: TK.color.cream, wordBreak: 'keep-all',
+      }, this.L);
+      // 줄 수 재기용 (보이지 않음)
+      this.meas = HG.ui.el('div', 'abs', { left: '-1000px', top: 0, width: w + 'px', font: TK.fontCss('body'), lineHeight: TK.bodyLineH + 'px', wordBreak: 'keep-all', visibility: 'hidden' }, this.L);
+      this.line = null; this.pages = []; this.page = 0; this.shown = 0; this.clock = 0; this.t = 0;
+      this.appear = 1; this.blinkAt = 3 + Math.random() * 2; this.blink = 0;
     }
     faceW() {
       if (this.vn) return 0;
       const im = this.line && this.line.face && HG.img(this.line.face);
       return im ? HG.ui.cfg.dialog.faceH * im.width / im.height : 0;
     }
+    // 3줄 안에 들도록 낱말 단위로 장을 나눈다
+    paginate(str) {
+      const max = HG.ui.cfg.dialogText.lines * HG.ui.T.bodyLineH + 2, m = this.meas;
+      m.textContent = str;
+      if (m.offsetHeight <= max) return [str];
+      const words = str.split(' '), pages = [];
+      let cur = '';
+      for (const wd of words) {
+        const tryS = cur ? cur + ' ' + wd : wd;
+        m.textContent = tryS;
+        if (m.offsetHeight > max && cur) { pages.push(cur); cur = wd; } else cur = tryS;
+      }
+      if (cur) pages.push(cur);
+      (HG.dialogSplits = HG.dialogSplits || []).push(str);
+      return pages;
+    }
     // nameSide: 'L' | 'R' (vn 방식에서 이름표 자리)
     show(line, nameSide) {
-      const d = HG.ui.cfg.dialog;
-      this.line = line; this.shown = 0; this.clock = 0;
+      const wasHidden = !this.line;
+      this.line = line; this.side = nameSide || 'L';
       this.L.style.display = 'block';
-      const fw = this.faceW();
-      // 이름 + 역할 (역할은 이름의 80% 크기, 놋쇠 밝은색 #f3d38a)
       const ch = (HG.characters || {})[line.who];
-      this.name.textContent = ch ? ch.name : line.who;
-      if (ch && ch.role) HG.ui.el('span', null, { fontSize: '0.8em', color: '#f3d38a', marginLeft: '4px' }, this.name, '(' + ch.role + ')');
-      if (this.vn && nameSide === 'R') { this.name.style.left = ''; this.name.style.right = 360 - (d.x + d.w) + 18 + 'px'; }
-      else { this.name.style.right = ''; this.name.style.left = d.x + (fw ? fw + 18 : 18) + 'px'; }
-      // 얼굴이 있으면 얼굴 아래부터, 없으면 이름표 아래부터 대사
-      this.text.style.top = d.y + (fw ? 74 : 44) + 'px';
-      this.text.textContent = '';
+      this.nm = ch ? ch.name : line.who; this.role = ch && ch.role;
+      this.pages = this.paginate(line.text); this.page = 0;
+      this.startPage();
+      if (wasHidden) this.appear = 0; // 아래에서 20px 올라오며 나타남
     }
+    startPage() { this.shown = 0; this.clock = 0; this.text.textContent = ''; }
+    get cur() { return this.pages[this.page] || ''; }
     hide() { this.L.style.display = 'none'; this.line = null; }
-    get done() { return !this.line || this.shown >= this.line.text.length; }
-    finish() { if (this.line) { this.shown = this.line.text.length; this.text.textContent = this.line.text; } }
+    get pageDone() { return !this.line || this.shown >= this.cur.length; }
+    get done() { return !this.line || (this.pageDone && this.page >= this.pages.length - 1); }
+    finish() { if (this.line) { this.shown = this.cur.length; this.text.textContent = this.cur; } }
+    // 누름: 글자가 다 나왔고 다음 장이 있으면 넘김 (true = 처리함)
+    advance() {
+      if (!this.line) return false;
+      if (!this.pageDone) { this.finish(); return true; }
+      if (this.page < this.pages.length - 1) { this.page++; this.startPage(); return true; }
+      return false;
+    }
     update(dt) {
       if (!this.line) return;
-      if (!this.done) {
+      this.t += dt;
+      if (this.appear < 1) this.appear = Math.min(1, this.appear + dt / HG.ui.T.anim.dialogIn);
+      const A = HG.ui.T.anim, k = HG.util.ease.outCubic(this.appear);
+      this.text.style.transform = 'translateY(' + ((1 - k) * A.dialogRise).toFixed(1) + 'px)';
+      this.text.style.opacity = k.toFixed(2);
+      if (!this.pageDone) {
         this.clock += dt;
-        const n = Math.min(this.line.text.length, Math.floor(this.clock / 0.03)); // 글자당 30ms
-        if (n !== this.shown) { this.shown = n; this.text.textContent = this.line.text.slice(0, n); }
+        const n = Math.min(this.cur.length, Math.floor(this.clock / 0.03)); // 글자당 30ms
+        if (n !== this.shown) { this.shown = n; this.text.textContent = this.cur.slice(0, n); }
       }
       // 3~5초마다 0.12초 눈 깜빡임
       this.blinkAt -= dt;
@@ -2289,13 +2865,25 @@ html, body {
     }
     draw(ctx) {
       if (!this.line) return;
-      const d = HG.ui.cfg.dialog;
-      HG.ui.draw.dialogBox(ctx);
+      const d = HG.ui.cfg.dialog, G = HG.ui.cfg.dialogTag, A = HG.ui.T.anim, D = HG.ui.draw, E = HG.util.ease;
+      const k = E.outCubic(this.appear), rise = (1 - k) * A.dialogRise;
+      D.dialogBox(ctx, rise, k);
       if (this.line.face && !this.vn) {
         const blinkName = this.line.face.split('_face_')[0] + '_face_blink';
         const im = HG.img(this.blink > 0 && HG.img(blinkName) ? blinkName : this.line.face);
-        if (im) { const w = this.faceW(); ctx.drawImage(im, d.x + 6, d.y - 52, w, d.faceH); }
+        if (im) { const w = this.faceW(); ctx.drawImage(im, d.x + 6, d.y - 52 + rise, w, d.faceH); }
       }
+      // 이름표: 0.1초 뒤 따라 튀어나옴 (back-out)
+      const tk = Math.max(0, Math.min(1, (this.appear * A.dialogIn - A.tagDelay) / (A.dialogIn - A.tagDelay)));
+      if (tk > 0) {
+        const s = E.outBack(tk), right = this.vn && this.side === 'R';
+        const tx = right ? 360 - G.x : G.x + (this.faceW() ? this.faceW() + 6 : 0), ty = G.y + rise;
+        ctx.save(); ctx.globalAlpha = Math.min(1, tk * 2);
+        ctx.translate(tx, ty + G.h / 2); ctx.scale(s, s); ctx.translate(-tx, -(ty + G.h / 2));
+        D.nameTag(ctx, tx, ty, G.h, this.nm, this.role, { align: right ? 'right' : 'left', maxW: G.maxW });
+        ctx.restore();
+      }
+      if (this.pageDone && this.appear >= 1) D.nextMark(ctx, d.x + d.w - 22, d.y + d.h - 18, this.t);
     }
   }
 
@@ -2313,8 +2901,8 @@ html, body {
       this.dialog = new Dialog(L, this.dir.vn);
       this.dir.dialog = this.dialog;
       if (this.dir.enter) this.dir.enter(L);
-      const sk = HG.ui.el('button', 'btn abs', { left: '258px', top: (this.dir.skipTop || 8) + 'px', width: '92px', height: '34px', fontSize: '15px', borderRadius: '10px' }, L, HG.text.skip);
-      sk.addEventListener('click', (e) => { e.stopPropagation(); HG.sfx.unlock(); HG.sfx.play('button'); this.end(true); });
+      // 건너뛰기: 보조 버튼 (작은 크기, 누르는 자리 40 이상)
+      HG.ui.button(L, HG.text.skip, 304, this.dir.skipTop || 8, () => this.end(true), 92, { kind: 'secondary', h: 40, font: 'label' });
       this.next();
     }
     exit() { HG.ui.clear(); }
@@ -2349,8 +2937,7 @@ html, body {
     pointer(type) {
       if (type !== 'up' || this.ended) return;
       if (this.busy) { if (this.dir.tap) this.dir.tap(); return; }
-      if (!this.dialog.done) this.dialog.finish();
-      else this.next();
+      if (!this.dialog.advance()) this.next();
     }
   }
 
@@ -2800,10 +3387,10 @@ html, body {
 
   // ---------- 배치 값 (360×640 기준) — 화면을 보며 여기만 고친다 ----------
   const OP = {
-    portrait: { h: 300, bottom: 490, leftX: 80, rightX: 280, slide: 40, inTime: 0.25, jump: 8, jumpTime: 0.15, listenLit: 0.55, listenScale: 0.95, sceneDim: 0.15 },
+    portrait: { h: 300, bottom: 478, leftX: 80, rightX: 280, slide: 40, inTime: 0.25, jump: 8, jumpTime: 0.15, listenLit: 0.55, listenScale: 0.95, sceneDim: 0.15 },
     broadcast: { cx: 180, cy: 120, d: 110 },   // 장면 6 비상 방송 창
-    // 장면 1 방송하는 태산 상반신 (수정 지시서 3): 아래 끝이 대화창 윗변(482)에 6px 겹침
-    bust: { h: 280, cx: 180, bottom: 488, rise: 30, inT: 0.4, breath: 2, breathT: 1.5, glowR: 150, glowA: 0.35, lines: 0.08,
+    // 장면 1 방송하는 태산 상반신 (수정 지시서 3): 아래 끝이 대화창 윗변에 6px 겹침 (지시서 5에서 대화창 윗변 470)
+    bust: { h: 280, cx: 180, bottom: 476, rise: 30, inT: 0.4, breath: 2, breathT: 1.5, glowR: 150, glowA: 0.35, lines: 0.08,
             speaker: { fx: 0.82, fy: 0.72, d: 36 }, whale: { pivotY: 185, scale: 0.9, up: 40, edge: 3 } },
     placeTag: { x: 12, y: 12, show: 1.5 },
     fade: 0.4,
@@ -2922,10 +3509,13 @@ html, body {
     }
     enter(L) {
       this.makeIntroBox(L);
-      this.placeEl = HG.ui.el('div', 'abs txt', {
-        left: OP.placeTag.x + 'px', top: OP.placeTag.y + 'px', padding: '5px 14px', fontSize: '16px',
-        background: '#1e2747', border: '2px solid #2a1a10', borderRadius: '10px',
-        boxShadow: '0 0 0 3px #c9963a, 0 0 0 5px #2a1a10', opacity: 0, transition: 'opacity 0.25s',
+      // 장소 이름표 (지시서 5 nameTag 모양: brass 바탕 + line 테두리, line색 글자)
+      const TK = HG.ui.T;
+      this.placeEl = HG.ui.el('div', 'abs', {
+        left: OP.placeTag.x + 'px', top: OP.placeTag.y + 'px', padding: '0 12px', height: '28px', lineHeight: '28px',
+        font: TK.fontCss('label'), color: TK.color.line, background: TK.color.brass, border: '2px solid ' + TK.color.line,
+        borderRadius: TK.radius.tag + 'px', boxShadow: 'inset 0 2px 0 ' + TK.color.brassLight + ', 0 2px 3px rgba(0,0,0,0.35)',
+        opacity: 0, transition: 'opacity 0.25s',
       }, L);
       // 이 화면 층(L)이 대화창보다 먼저 만들어지므로 앞에 보이도록
       this.placeEl.style.zIndex = 5;
@@ -3007,22 +3597,18 @@ html, body {
     // 장면 0 — 배경 설명: 그림 3장 + 확정 글 3줄 (이야기 상자, 수정 지시서 3)
     makeIntroBox(L) {
       const I = OP.intro, el = HG.ui.el;
+      // 내레이션 칸 (지시서 5): 대화창과 같은 panel, 위쪽 이름표 자리에 ribbon
       const box = this.introEl = el('div', 'abs', {
-        left: I.x + 'px', top: I.y + 'px', width: I.w + 'px', height: I.h + 'px', boxSizing: 'border-box',
-        background: 'rgba(30,39,71,0.8)', border: '3px solid #c9963a', borderRadius: '14px', zIndex: 5,
+        left: I.x + 'px', top: I.y + 'px', width: I.w + 'px', height: I.h + 'px', zIndex: 5,
         opacity: 0, transform: 'translateY(' + I.rise + 'px)',
       }, L);
-      el('div', 'abs', { left: '5px', top: '5px', right: '5px', bottom: '5px', border: '1px solid #8a5f22', borderRadius: '9px', pointerEvents: 'none' }, box);
-      // 위쪽 놋쇠 이름 띠 (임시 문구)
-      el('div', 'abs', {
-        left: '50%', top: '0', transform: 'translate(-50%,-55%)', padding: '2px 14px', whiteSpace: 'nowrap',
-        background: '#c9963a', border: '2px solid #2a1a10', borderRadius: '999px',
-        fontSize: '12px', fontWeight: '800', color: '#2a1a10', lineHeight: '16px',
-      }, box, HG.text.introTab);
+      HG.ui.partCanvas(box, 0, 0, I.w, I.h, 10).paint((ctx) => HG.ui.draw.panel(ctx, 0, 0, I.w, I.h));
+      const rw = 200, rh = 24;
+      HG.ui.partCanvas(box, I.w / 2 - rw / 2, -rh / 2, rw, rh, 6).paint((ctx) => HG.ui.draw.ribbon(ctx, rw / 2, 0, rh, HG.text.introTab, { font: [12, 800] }));
       this.introText = el('div', 'abs', {
         left: '16px', right: '16px', top: '12px', bottom: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        textAlign: 'center', fontSize: '21px', fontWeight: '800', lineHeight: '34px', color: '#fff6e0', wordBreak: 'keep-all',
-        textShadow: ring(2, '#1a1208'), transition: 'opacity ' + I.fade + 's',
+        textAlign: 'center', fontSize: '21px', fontWeight: '800', lineHeight: '34px', color: HG.ui.T.color.cream, wordBreak: 'keep-all',
+        transition: 'opacity ' + I.fade + 's',
       }, box);
       this.introInner = el('div', null, { maxWidth: '296px' }, this.introText);
       const dots = el('div', 'abs', { left: '0', right: '0', bottom: '11px', display: 'flex', justifyContent: 'center', gap: '7px' }, box);
@@ -3353,15 +3939,14 @@ html, body {
       const R = B.d / 2, r = R - 8;
       ctx.save();
       ctx.translate(B.cx, B.cy); ctx.scale(bc.pop, bc.pop); ctx.translate(-B.cx, -B.cy);
-      // 틀
+      // 틀 (지시서 5): 배의 둥근 창문 — 바깥 line + brass 3px + 안쪽 brassDark 가는 줄 + 리벳 4개
       ctx.beginPath(); ctx.arc(B.cx, B.cy, R, 0, Math.PI * 2);
-      ctx.fillStyle = c.brass; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.line; ctx.stroke();
-      ctx.beginPath(); ctx.arc(B.cx, B.cy, R - 3, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.lineWidth = 3; ctx.strokeStyle = c.brassLight; ctx.stroke();
-      ctx.beginPath(); ctx.arc(B.cx, B.cy, R - 3, Math.PI * 0.15, Math.PI * 0.85);
-      ctx.strokeStyle = c.brassDark; ctx.stroke();
+      ctx.fillStyle = c.brassDark; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.line; ctx.stroke();
+      ctx.beginPath(); ctx.arc(B.cx, B.cy, R - 2.5, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = c.brass; ctx.stroke();
       ctx.beginPath(); ctx.arc(B.cx, B.cy, r, 0, Math.PI * 2);
       ctx.fillStyle = c.panel; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.line; ctx.stroke();
+      ctx.beginPath(); ctx.arc(B.cx, B.cy, r + 2, 0, Math.PI * 2); ctx.lineWidth = 1; ctx.strokeStyle = c.brassDark; ctx.stroke();
+      for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; HG.ui.draw.rivet(ctx, B.cx + Math.cos(a) * (R - 4.5), B.cy + Math.sin(a) * (R - 4.5)); }
       // 안쪽
       ctx.save();
       ctx.beginPath(); ctx.arc(B.cx, B.cy, r - 1, 0, Math.PI * 2); ctx.clip();
@@ -3547,7 +4132,7 @@ html, body {
 </script>
 <script>
 // 타이틀 화면 (수정 지시서 3): 키아트 배경 + 느린 움직임 + 앞 구름 + 빛 알갱이 + 제목 판 + 먼 구름 속 빨간 눈 + 버튼 2개.
-// 음악은 main.js의 화면 전환(go)이 켜고 끈다 (타이틀·스테이지 선택에서만).
+// 음악은 main.js의 화면 전환(go)이 켜고 끈다. 모양은 수정 지시서 5(놋쇠 항해 계기판).
 (function () {
   const HG = (window.HG = window.HG || {});
   const { Tweener, ease } = HG.util;
@@ -3560,10 +4145,13 @@ html, body {
       { y: 560, v: 6, a: 0.28, color: '255,214,196', s: 1.45, n: 3 },
     ],
     motes: { n: 20, x: 96, y: 260, spread: 60, rise: 90, life: [6, 10], size: [2, 5], color: '255,236,170' },
-    plate: { x: 46, y: 14, w: 268, h: 72, r: 18, inset: 6, rivet: 6, dropT: 0.6, ribbonT: 0.3, sweepEvery: 5, sweepT: 0.8, sweepW: 16, sweepA: 0.3, sweepTilt: 15 },
-    ribbon: { y: 80, h: 22, pad: 14 },
+    // 제목 명판 (수정 지시서 5): panel x 60–300, y 12–78, 큰 글자 가운데 y 45, 리본 y 72–96
+    plate: { x: 60, y: 12, w: 240, h: 66, logoY: 45, dropT: 0.6, ribbonT: 0.3, sweepEvery: 5, sweepT: 0.8, sweepW: 16, sweepA: 0.3, sweepTilt: 15 },
+    ribbon: { y: 72, h: 24 },
+    sound: { cx: 334, cy: 26, d: 34 },
     eyes: { spots: [[318, 236], [286, 252]], r: 3, glow: 6, color: '#ff5a46', every: [6, 9], blink: 0.4 },
-    buttons: { w: 176, h: 52, start: 508, select: 570, riseY: 40, riseT: 0.4, gap: 0.1, glowT: 2, glowLo: 0.2, glowHi: 0.55, scaleHi: 1.03 },
+    // 시작하기 = 주 버튼(y 508, 190×54), 스테이지 선택 = 보조 버튼(y 572, 190×50). 빛·누르기는 부품(html.js)이 함
+    buttons: { w: 190, start: 508, startH: 54, select: 572, selectH: 50, riseY: 40, riseT: 0.4, gap: 0.1 },
   };
   const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -3594,28 +4182,16 @@ html, body {
       const ui = HG.ui, TX = HG.text.title, B = T.buttons;
       ui.clear();
       const L = ui.layer(5);
-      const mk = (label, icon, y, fn, glow) => {
-        const b = ui.button(L, '', 180, y, fn, B.w);
-        b.style.height = B.h + 'px';
-        b.style.transition = 'none';
-        ui.el('span', null, { fontSize: '14px', marginRight: '8px', position: 'relative', top: '-1px' }, b, icon);
-        ui.el('span', null, null, b, label);
-        const st = { b, rise: 1, press: 0, glow };
-        // 누르면 0.1초 동안 2px 내려감 (딸깍 소리는 button이 냄)
-        b.addEventListener('pointerdown', () => { st.press = 1; });
-        const up = () => { setTimeout(() => (st.press = 0), 100); };
-        b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up);
-        return st;
-      };
+      const mk = (label, y, h, kind, fn) => ({ b: ui.button(L, label, 180, y, fn, B.w, { kind, h }), rise: 1 });
       this.btns = [
-        mk(TX.start, '▶', B.start, () => this.onStart(), true),
-        mk(TX.select, '◆', B.select, () => this.onSelect(), false),
+        mk(TX.start, B.start, B.startH, 'primary', () => this.onStart()),
+        mk(TX.select, B.select, B.selectH, 'secondary', () => this.onSelect()),
       ];
       // 제목 판이 살짝 튕기며 내려온 뒤 띠가 펼쳐지고, 버튼이 0.1초 간격으로 아래에서 올라온다
       this.tw.to(this.plate, { y: T.plate.y }, T.plate.dropT, { ease: 'outBack' })
         .then(() => this.tw.to(this.plate, { ribbon: 1 }, T.plate.ribbonT, { ease: 'outCubic' }));
       this.btns.forEach((st, i) => this.tw.wait(0.3 + i * B.gap).then(() => this.tw.to(st, { rise: 0 }, B.riseT, { ease: 'outCubic' })));
-      ui.soundButton(L, HG.ui.cfg.pauseBtn.x, HG.ui.cfg.pauseBtn.y);
+      ui.soundButton(L, T.sound.cx, T.sound.cy, T.sound.d);
       this.updateButtons();
     }
     exit() { HG.ui.clear(); }
@@ -3638,15 +4214,9 @@ html, body {
     }
     updateButtons() {
       if (!this.btns) return;
-      const B = T.buttons, k = 0.5 - 0.5 * Math.cos(this.t * Math.PI * 2 / B.glowT);
       for (const st of this.btns) {
-        const sc = st.glow ? 1 + (B.scaleHi - 1) * k : 1;
-        st.b.style.transform = 'translateY(' + (st.rise * B.riseY + st.press * 2).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+        st.b._baseTransform = 'translateY(' + (st.rise * T.buttons.riseY).toFixed(1) + 'px)';
         st.b.style.opacity = (1 - st.rise).toFixed(2);
-        if (st.glow) {
-          const a = B.glowLo + (B.glowHi - B.glowLo) * k;
-          st.b.style.boxShadow = '0 0 0 4px #c9963a, 0 0 0 6px #2a1a10, inset 0 3px 0 #ffe08a, inset 0 -3px 0 #b88112, 0 4px 0 6px #8a5f22, 0 0 22px 10px rgba(255,210,90,' + a.toFixed(2) + ')';
-        }
       }
     }
 
@@ -3689,46 +4259,31 @@ html, body {
         L.xs.forEach((x, i) => cloudShape(ctx, x, L.y + (i % 2) * 14, L.s));
       }
     }
+    // 제목 명판: panel + 「구름바다」(logo, 테두리 3px line) + 리본 「— 집으로 가는 길 —」
     drawPlate(ctx) {
-      const P = T.plate, d = HG.ui.draw, x = P.x, y = this.plate.y, w = P.w, h = P.h;
-      if (y + h < 0) return;
+      const P = T.plate, d = HG.ui.draw, TK = HG.ui.T, x = P.x, y = this.plate.y, w = P.w, h = P.h;
+      if (y + h + 30 < 0) return;
       ctx.save();
-      d.rr(ctx, x, y, w, h, P.r); ctx.fillStyle = 'rgba(30,39,71,0.8)'; ctx.fill();
-      ctx.lineWidth = 4; ctx.strokeStyle = '#c9963a'; ctx.stroke();
-      d.rr(ctx, x + P.inset, y + P.inset, w - P.inset * 2, h - P.inset * 2, P.r - P.inset); ctx.lineWidth = 1; ctx.strokeStyle = '#f3d38a'; ctx.stroke();
-      for (const [rx, ry] of [[x + 13, y + 13], [x + w - 13, y + 13], [x + 13, y + h - 13], [x + w - 13, y + h - 13]]) {
-        ctx.beginPath(); ctx.arc(rx, ry, P.rivet / 2, 0, Math.PI * 2); ctx.fillStyle = '#c9963a'; ctx.fill();
-        ctx.lineWidth = 1; ctx.strokeStyle = '#2a1a10'; ctx.stroke();
-        ctx.beginPath(); ctx.arc(rx - 0.8, ry - 0.8, 1, 0, Math.PI * 2); ctx.fillStyle = '#fff1c0'; ctx.fill();
-      }
-      // 제목
-      ctx.font = '900 32px ' + HG.ui.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#2a1a10';
-      ctx.strokeText(HG.text.title.title, 180, y + h / 2 - 3);
-      ctx.fillStyle = '#fff6e0'; ctx.fillText(HG.text.title.title, 180, y + h / 2 - 3);
+      d.panel(ctx, x, y, w, h);
+      // 제목 로고 (외곽선은 여기에만)
+      const f = TK.font.logo, ly = y + (P.logoY - P.y);
+      ctx.font = f[1] + ' ' + f[0] + 'px ' + HG.ui.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round'; ctx.lineWidth = TK.logoStroke * 2; ctx.strokeStyle = TK.color.line;
+      ctx.strokeText(HG.text.title.title, 180, ly + 1);
+      ctx.fillStyle = TK.color.cream; ctx.fillText(HG.text.title.title, 180, ly + 1);
       // 빛 지나감 (판 안에서만)
       if (this.sweep >= 0) {
         ctx.save();
-        d.rr(ctx, x, y, w, h, P.r); ctx.clip();
+        d.rr(ctx, x, y, w, h, TK.radius.panel); ctx.clip();
         const sx = x - 30 + (w + 60) * ease.inOutQuad(this.sweep);
         ctx.translate(sx, y + h / 2); ctx.rotate(P.sweepTilt * Math.PI / 180);
         ctx.fillStyle = 'rgba(255,255,255,' + P.sweepA + ')';
         ctx.fillRect(-P.sweepW / 2, -h, P.sweepW, h * 2);
         ctx.restore();
       }
-      // 부제 띠 (가운데에서 양옆으로 펼쳐짐)
+      // 리본 (가운데에서 양옆으로 펼쳐짐)
       const rb = T.ribbon, k = this.plate.ribbon;
-      if (k > 0) {
-        ctx.font = '800 13px ' + HG.ui.font;
-        const tw = ctx.measureText(HG.text.title.sub).width + rb.pad * 2, rw = tw * k;
-        const ry = rb.y + (this.plate.y - P.y);
-        d.rr(ctx, 180 - rw / 2, ry, rw, rb.h, rb.h / 2);
-        ctx.fillStyle = '#c9963a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#2a1a10'; ctx.stroke();
-        if (k > 0.6) {
-          ctx.globalAlpha = (k - 0.6) / 0.4;
-          ctx.fillStyle = '#2a1a10'; ctx.fillText(HG.text.title.sub, 180, ry + rb.h / 2 + 1);
-        }
-      }
+      if (k > 0) d.ribbon(ctx, 180, rb.y + (this.plate.y - P.y), rb.h, HG.text.title.sub, { k, font: [13, 800] });
       ctx.restore();
     }
   }
@@ -3739,14 +4294,14 @@ html, body {
 
 </script>
 <script>
-// 도구 3종 버튼 (수정 지시서 4): 장면 오른쪽 아래 동그란 버튼 3개 + 남은 개수 배지. 글자 없이 아이콘만.
+// 도구 3종 버튼 (수정 지시서 4, 모양은 지시서 5 roundButton): 장면 오른쪽 아래 동그란 버튼 3개 + 남은 개수 배지. 글자 없이 아이콘만.
 // 렌치(칸 1개 부수기), 증기 펌프(가로 한 줄), 다시 섞기(바로 사용). 이름·개수는 임시 — 값은 스테이지 tools.
 (function () {
   const HG = (window.HG = window.HG || {});
   const { Tweener } = HG.util;
   const C = () => HG.colors;
 
-  // ---------- 아이콘 (코드로 그림) ----------
+  // ---------- 렌치 내려찍기 그림 (판 위) — 버튼 아이콘은 draw.js icon ----------
   function wrenchIcon(ctx, x, y, s, rot) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot == null ? -Math.PI / 4 : rot); ctx.scale(s, s);
     ctx.lineJoin = 'round'; ctx.lineWidth = 1.6; ctx.strokeStyle = '#2a1a10';
@@ -3759,29 +4314,6 @@ html, body {
     ctx.beginPath(); ctx.arc(-2.2, -4.5, 1.3, 0, Math.PI * 2); ctx.fillStyle = '#fff1c0'; ctx.fill();
     ctx.restore();
   }
-  function shuffleIcon(ctx, x, y, s) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    const arc = (a0, a1, tipA) => {
-      for (const [w, col] of [[5, '#2a1a10'], [2.6, '#fff6e0']]) {
-        ctx.beginPath(); ctx.arc(0, 0, 8, a0, a1); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.stroke();
-      }
-      const tx = Math.cos(tipA) * 8, ty = Math.sin(tipA) * 8, d = tipA + Math.PI / 2; // 화살촉 (돌아가는 방향)
-      ctx.beginPath();
-      ctx.moveTo(tx + Math.cos(d) * 4.5, ty + Math.sin(d) * 4.5);
-      ctx.lineTo(tx + Math.cos(tipA) * 4, ty + Math.sin(tipA) * 4);
-      ctx.lineTo(tx - Math.cos(tipA) * 4, ty - Math.sin(tipA) * 4);
-      ctx.closePath(); ctx.fillStyle = '#fff6e0'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#2a1a10'; ctx.stroke();
-    };
-    arc(Math.PI * 1.1, Math.PI * 1.85, Math.PI * 1.85);
-    arc(Math.PI * 0.1, Math.PI * 0.85, Math.PI * 0.85);
-    ctx.restore();
-  }
-  function drawIcon(ctx, tool, x, y, s) {
-    if (tool === 'wrench') wrenchIcon(ctx, x, y + 1, s * 1.15);
-    else if (tool === 'pump') { const im = HG.img('special_steam_h'); if (im) HG.drawFit(ctx, im, x, y, 30 * s, 30 * s); }
-    else shuffleIcon(ctx, x, y, s * 1.05);
-  }
-
   class ToolBar {
     constructor(play) {
       this.play = play; this.bd = play.board; this.T = play.st.tools;
@@ -3817,6 +4349,7 @@ html, body {
       if (!this.ready()) return;                              // 판이 움직이는 중에는 눌리지 않음
       this.bd.clearHint();
       if (!this.count[tool]) { HG.sfx.play('nope'); HG.haptic.play('nope'); return; }
+      this.pressV = this.pressV || {}; const pv = this.pressV[tool] = { v: 1 }; this.tw.to(pv, { v: 0 }, 0.18, { ease: 'outQuad' }); // 눌린 모습
       if (this.bd.toolSel === tool) { this.cancel(); return; } // 같은 버튼을 다시 누르면 취소
       HG.sfx.play('button');
       if (tool === 'shuffle') { this.bd.toolSel = null; this.use('shuffle'); return; }
@@ -3862,52 +4395,51 @@ html, body {
       if (this.teachT > 0) this.teachT -= dt;
       // 처음 한 번 알려 주기 (앱 실행마다 한 번): 40초 남고 잠금이 5개 이상이면 렌치 버튼이 3초 빛남
       const R = this.play.rules, th = this.T.teach;
-      if (th && !HG._toolTaught && R.running && R.time <= th.at && this.bd.locksLeft() >= th.locksMin) {
+      if (th && !HG._toolTaught && R.running && R.time <= th.at && this.bd.locksLeft() >= th.locksMin && this.count.wrench > 0) { // 렌치가 있을 때만
         HG._toolTaught = true; this.teachT = th.time;
       }
     }
 
+    // 화면을 읽어 주는 기능용 버튼 (보이지 않음, 터치는 캔버스가 받음)
+    makeAria(parent) {
+      const T = this.T, A = HG.text.aria;
+      this.aria = T.list.map((tool, i) => {
+        const p = this.pos(i), h = Math.max(HG.ui.T.touch, T.d);
+        return HG.ui.ariaButton(parent, '', p.x - h / 2, p.y - h / 2, h, h, () => this.tap(tool));
+      });
+      this.ariaText = () => T.list.forEach((tool, i) => this.aria[i].setAttribute('aria-label', A.tool[tool] + ' ' + A.count(this.count[tool])));
+      this.ariaText();
+    }
+    // 수정 지시서 5: 도구 버튼은 roundButton 지름 40 (아이콘: 렌치 · 증기 · 섞기). 개수가 바뀌면 배지가 0.2초 130%
     draw(ctx) {
-      const T = this.T, D = HG.ui.draw, busy = !this.ready();
+      const T = this.T, D = HG.ui.draw, busy = !this.ready(), ICON = { wrench: 'wrench', pump: 'steam', shuffle: 'shuffle' };
+      if (!this.last) { this.last = Object.assign({}, this.count); this.badgePop = {}; this.pressV = this.pressV || {}; }
       T.list.forEach((tool, i) => {
         const p = this.pos(i), sel = this.bd.toolSel === tool, n = this.count[tool];
-        const sc = (sel ? 1.1 : 1) + this.pop[tool].v * 0.12, r = T.d / 2;
-        ctx.save(); ctx.translate(p.x, p.y); ctx.scale(sc, sc);
-        if (sel) { // 고른 도구: 노란 빛으로 둘러짐
-          ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, Math.PI * 2);
-          ctx.shadowColor = '#ffd25a'; ctx.shadowBlur = 12; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,210,90,0.95)'; ctx.stroke();
-          ctx.shadowBlur = 0;
+        if (this.last[tool] !== n) {
+          this.last[tool] = n; const bp = this.badgePop[tool] = { v: 1 };
+          this.tw.to(bp, { v: 0 }, HG.ui.T.badge.popT, { ease: 'outQuad' });
+          if (this.ariaText) this.ariaText();
         }
-        ctx.beginPath(); ctx.arc(0, 0, r - 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(30,39,71,0.9)'; ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = '#c9963a'; ctx.stroke();
-        if (!n) ctx.filter = 'grayscale(1)'; // 0개: 아이콘을 흑백으로 (filter를 모르는 브라우저는 아래 회색 덮개만)
-        drawIcon(ctx, tool, 0, 0, 1);
-        ctx.filter = 'none';
-        if (!n) { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(70,70,80,0.6)'; ctx.fill(); } // 0개: 회색으로 어둡게
-        else if (busy && !sel) { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fill(); }
+        const sc = 1 + this.pop[tool].v * 0.12;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.scale(sc, sc);
+        D.roundButton(ctx, 0, 0, T.d, {
+          icon: ICON[tool], disabled: !n, sel, badge: n, badgePop: this.badgePop[tool] ? this.badgePop[tool].v : 0,
+          press: this.pressV[tool] ? this.pressV[tool].v : 0, dim: n && busy && !sel ? 0.18 : 0,
+        });
         // 렌치 알려 주기: 힌트와 같은 빛나는 테두리
         if (tool === 'wrench' && this.teachT > 0) {
           const H = HG.tuning.hint, a = H.aLo + (H.aHi - H.aLo) * (0.5 + 0.5 * Math.cos(this.t * Math.PI * 2 / H.period));
-          ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, Math.PI * 2);
+          ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(0, 0, T.d / 2 + 2, 0, Math.PI * 2);
           ctx.lineWidth = H.line; ctx.strokeStyle = H.color; ctx.shadowColor = H.glow; ctx.shadowBlur = H.blur; ctx.stroke(); ctx.stroke();
           ctx.globalAlpha = 1; ctx.shadowBlur = 0;
         }
-        // 남은 개수 배지 (오른쪽 위)
-        const bx = r * 0.72, by = -r * 0.72, br = T.badge / 2;
-        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2);
-        ctx.fillStyle = n ? '#e8453a' : '#6e6e8c'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#2a1a10'; ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '800 11px ' + HG.ui.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(n), bx, by + 0.5);
         ctx.restore();
       });
-      void D;
       // 날아가는 얻은 아이콘
       for (const f of this.fly) {
         const x = f.x0 + (f.x1 - f.x0) * f.k, y = f.y0 + (f.y1 - f.y0) * f.k - Math.sin(Math.PI * f.k) * 40;
-        ctx.save(); ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fillStyle = 'rgba(30,39,71,0.85)'; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = '#c9963a'; ctx.stroke(); ctx.restore();
-        drawIcon(ctx, f.tool, x, y, 0.7);
+        D.roundButton(ctx, x, y, 28, { icon: ICON[f.tool] });
       }
     }
     // 판 위에 그리는 것: 렌치 내려찍기
@@ -3934,6 +4466,7 @@ html, body {
     // opt: { stageId, tutorial: bool, onWin, onFail, onTitle, onRetry, onList }
     constructor(opt) {
       this.opt = opt;
+      this.music = 'play';                 // 플레이 곡 (2026-12-05 사용자 요청)
       this.st = HG.stages[opt.stageId];
       this.tw = new Tweener();            // 판 시간 (일시정지 때 멈춤)
       this.scene = new HG.scene.SideScene();
@@ -3942,8 +4475,11 @@ html, body {
       this.rules = new HG.Rules(this.st, this.board, (n, d) => this.onRules(n, d));
       this.paused = false;
       this.holdTime = false;               // 튜토리얼·대화 중 시간 멈춤
-      this.goalBounce = { v: 0 };
       this.locksShown = this.board.locksLeft();
+      // 위쪽 정보 띠 (수정 지시서 5): 압력계 = 남은 시간 비율, 램프 = 처음 잠금 수 (풀린 만큼 초록)
+      this.totalTime = this.rules.time;
+      this.lampN = this.locksShown;
+      this.lampFlash = new Array(this.lampN).fill(0);
       this.t = 0;
       this.scene.setTime(this.rules.time);
       this.tools = this.st.tools ? new HG.ToolBar(this) : null; // 도구 3종 (수정 지시서 4)
@@ -3953,9 +4489,9 @@ html, body {
       const ui = HG.ui, cfg = ui.cfg;
       ui.clear();
       this.hud = ui.layer(10);
-      const small = (b, n) => Object.assign(b.style, { width: n + 'px', height: n + 'px' });
-      small(ui.soundButton(this.hud, cfg.soundBtn.x, cfg.soundBtn.y), cfg.soundBtn.size);
-      small(ui.roundButton(this.hud, 'pause', cfg.pauseBtn.x, cfg.pauseBtn.y, () => this.pause()), cfg.pauseBtn.size);
+      ui.soundButton(this.hud, cfg.soundBtn.cx, cfg.soundBtn.cy, cfg.soundBtn.d);
+      ui.roundButton(this.hud, 'pause', cfg.pauseBtn.cx, cfg.pauseBtn.cy, cfg.pauseBtn.d, () => this.pause(), { aria: HG.text.aria.pause });
+      if (this.tools) this.tools.makeAria(this.hud);
       if (HG.dev) this.makeDev();
       this.updateHud();
       // 시작 장면에서 넘어오면: 퍼즐판이 0.4초 동안 밝아진 뒤 시간이 흐르기 시작한다
@@ -3981,7 +4517,7 @@ html, body {
       const locks = this.st.locks;
       const rs = locks.map((l) => l[0]), cs2 = locks.map((l) => l[1]);
       steps.push({ text: T[1], hole: { x: B.x + Math.min(...cs2) * cs, y: B.y + Math.min(...rs) * cs, w: (Math.max(...cs2) - Math.min(...cs2) + 1) * cs, h: (Math.max(...rs) - Math.min(...rs) + 1) * cs } });
-      steps.push({ text: T[2], hole: { x: 2, y: 2, w: 74, h: 32 } }); // 상단 왼쪽 남은 시간
+      steps.push({ text: T[2], hole: { x: 4, y: 3, w: 78, h: 38 } }); // 상단 왼쪽 남은 시간 (압력계 + 숫자)
       this.holdTime = true; this.board.enabled = false;
       // 말풍선 글자: 크림 바탕 위 진한 갈색 (수정 지시서 2 — 16px 굵게, 줄 간격 22px, 안쪽 여백 12px, 최대 폭 300px)
       const Bc = HG.ui.cfg.bubble, C = HG.colors;
@@ -4042,6 +4578,7 @@ html, body {
       const sc = this.scene;
       if (name === 'debrisWarn') sc.onDebrisWarn(d);
       if (name === 'debrisIn') sc.onDebrisIn(d);
+      if (name === 'win' || name === 'fail') HG.sfx.music.want(null, 0.8); // 판이 끝나면 플레이 곡을 줄임
       if (name === 'win') this.win();
       if (name === 'fail') this.fail();
     }
@@ -4059,29 +4596,42 @@ html, body {
       await this.scene.failSequence();
       this.showFail();
     }
+    // 실패 결과 창 (지시서 5): panel x 40–320, y 190–450, 리본 제목, 판 테두리 red 번짐 1초. 주 = 다시 하기, 보조 = 스테이지 목록
     showFail() {
       const T = HG.text.fail;
-      HG.ui.modal(40, T.msg, [[T.retry, () => this.opt.onRetry()], [T.list, () => this.opt.onList()]]);
+      HG.ui.win(40, {
+        x: 40, y: 190, w: 280, h: 260, ribbon: T.ribbon, msg: T.msg, msgY: 232, glow: 'red',
+        buttons: [
+          { label: T.retry, fn: () => this.opt.onRetry(), kind: 'primary', y: 290 },
+          { label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 360 },
+        ],
+      });
     }
 
-    // ---------- 일시정지 ----------
+    // ---------- 일시정지 (지시서 5) ----------
+    // 뒤 화면을 검은 남색 60%로 덮고, panel x 40–320, y 150–500 + 리본 「잠시 멈춤」.
+    // 버튼: ▶ 계속하기(주, y 196) → 다시 하기(보조, y 262) → 스테이지 목록(보조, y 322).
+    // 가는 줄(y 390) 아래 소리·진동 동그라미 지름 48, 중심 (140, 436) / (220, 436), 오른쪽 아래 켜짐/꺼짐 불.
     pause() {
       if (this.paused || this.rules.ending) return;
       this.paused = true;
-      const T = HG.text.pause;
-      this.pauseLayer = HG.ui.modal(45, null, [
-        [T.resume, () => { this.pauseLayer.remove(); this.paused = false; }],
-        [T.retry, () => this.opt.onRetry()],
-        [T.title, () => this.opt.onTitle()],
-      ]);
-      // 진동 켜기/끄기 (지원하지 않는 기기에서는 버튼을 숨김)
-      if (HG.haptic.supported) {
-        const ui = HG.ui;
-        const b = ui.roundButton(this.pauseLayer, HG.haptic.on ? 'vibeOn' : 'vibeOff', 272, 204, (el) => {
-          const on = HG.haptic.toggle(); el.innerHTML = ui.ICON[on ? 'vibeOn' : 'vibeOff'];
-          HG.sfx.play('button'); HG.haptic.play('tool');
+      const T = HG.text.pause, ui = HG.ui, TK = ui.T;
+      const L = this.pauseLayer = ui.win(45, {
+        x: 40, y: 150, w: 280, h: 350, ribbon: T.ribbon,
+        buttons: [
+          { label: T.resume, fn: () => { L.close(); this.paused = false; }, kind: 'primary', y: 196, h: 54 },
+          { label: T.retry, fn: () => this.opt.onRetry(), kind: 'secondary', y: 262, h: 50 },
+          { label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 322, h: 50 },
+        ],
+      });
+      ui.el('div', 'abs', { left: '60px', top: '390px', width: '240px', height: '1px', background: TK.color.brassDark }, L.box);
+      const vibe = HG.haptic.supported; // 진동을 지원하지 않으면 진동 버튼을 숨기고 소리 버튼을 가운데로
+      ui.soundButton(L.box, vibe ? 140 : 180, 436, 48, { lamp: true });
+      if (vibe) {
+        ui.roundButton(L.box, 'vibe', 220, 436, 48, (b) => { HG.haptic.toggle(); HG.haptic.play('tool'); b.refresh(); }, {
+          off: () => !HG.haptic.on, lamp: () => HG.haptic.on,
+          aria: () => (HG.haptic.on ? HG.text.aria.vibeOff : HG.text.aria.vibeOn),
         });
-        b.style.zIndex = 2;
       }
     }
 
@@ -4112,6 +4662,7 @@ html, body {
         this.scene.update(dt, this.rules.running && !this.holdTime);
       }
       this.updateHud();
+      for (let i = 0; i < this.lampFlash.length; i++) if (this.lampFlash[i] > 0) this.lampFlash[i] = Math.max(0, this.lampFlash[i] - dt / HG.ui.T.lamp.flashT);
     }
     // 컷신이 이 화면을 뒤에 그릴 때 (시간은 흐르지 않음)
     idle(dt) {
@@ -4124,8 +4675,9 @@ html, body {
     updateHud() {
       const n = this.board.locksLeft();
       if (n !== this.locksShown) {
+        // 램프가 하나 켜질 때마다 0.2초 하얀 번쩍 (딸깍 소리는 잠금이 풀릴 때 이미 남)
+        for (let i = this.lampN - this.locksShown; i < this.lampN - n; i++) if (i >= 0 && i < this.lampN) this.lampFlash[i] = 1;
         this.locksShown = n;
-        this.goalBounce.v = 1; this.tw.to(this.goalBounce, { v: 0 }, 0.3, { ease: 'outQuad' });
       }
       if (this.devStat) {
         const r = this.rules;
@@ -4140,9 +4692,10 @@ html, body {
       this.view.drawFrame(ctx);
       this.view.draw(ctx, this.t);
       if (sc.boardDim.a > 0) { ctx.fillStyle = 'rgba(0,0,0,' + sc.boardDim.a + ')'; ctx.fillRect(B.x - 10, B.y - 10, B.cell * B.cols + 20, B.cell * B.rows + 20); }
-      D().hudBand(ctx, this.rules.time, this.board.locksLeft(), this.goalBounce.v, this.t);
       if (this.tools) this.tools.drawOnBoard(ctx);
       sc.drawFront(ctx, this.tools ? (c) => this.tools.draw(c) : null); // 도구 버튼은 팔·인물·경보빛 위
+      // 위쪽 정보 띠는 경보빛 위 (지시서 5: 띠는 불투명한 계기판)
+      D().hudBand(ctx, this.rules.time, this.totalTime, this.lampN, Math.max(0, this.lampN - this.board.locksLeft()), this.lampFlash, this.t);
     }
     draw(ctx) {
       this.drawWorld(ctx);
@@ -4174,7 +4727,7 @@ html, body {
   const ctx = canvas.getContext('2d');
   let scale = 1, dpr = 1;
 
-  // 기기 화면에 맞춰 비율 지키며 키우고, 남는 여백은 #141a33. 픽셀 밀도만큼 해상도를 올린다.
+  // 기기 화면에 맞춰 비율 지키며 키우고, 남는 여백은 어두운 남색(HG.layout.margin). 픽셀 밀도만큼 해상도를 올린다.
   function resize() {
     const vw = window.innerWidth, vh = window.innerHeight;
     scale = Math.min(vw / W, vh / H);
@@ -4184,6 +4737,7 @@ html, body {
     canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
     uiEl.style.transform = 'scale(' + scale + ')';
+    HG.ui.pxRatio = scale * dpr; // HTML 부품 그림 해상도
   }
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
@@ -4191,12 +4745,16 @@ html, body {
   resize();
   setTimeout(resize, 300); // 일부 휴대폰은 처음 화면 크기를 늦게 알려 준다
 
+  HG.ui.applyTokens();
+  document.body.style.background = HG.layout.margin;
+
   // ---------- 화면 전환 ----------
   let screen = null;
   function go(next) {
     if (screen && screen.exit) screen.exit();
     screen = HG.screen = next;
-    HG.sfx.music.want(!!next.music); // 타이틀 음악은 타이틀·스테이지 선택에서만 (나가면 1.5초 동안 줄어듦)
+    // 음악: true → 타이틀 곡, 'play' → 플레이 곡, 없음 → 끔 (2026-12-05 사용자 요청으로 오프닝·장면도 타이틀 곡)
+    HG.sfx.music.want(next.music === true ? 'title' : (next.music || null));
     if (screen.enter) screen.enter();
   }
   HG.go = go;
@@ -4240,7 +4798,8 @@ html, body {
     if (dt > 0) HG.fps = HG.fps * 0.95 + (1 / dt) * 0.05;
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.fillStyle = '#141a33'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = HG.layout.margin; ctx.fillRect(0, 0, W, H);
+    HG.ui.tick(dt); // HTML 부품 (버튼 누르기·빛)
     if (screen) {
       screen.update && screen.update(dt);
       screen.draw && screen.draw(ctx);
@@ -4262,33 +4821,52 @@ html, body {
     return t;
   }
 
-  // 스테이지 목록: 둥근 버튼 6개. 지금은 1만 누를 수 있다.
+  // 스테이지 선택 (지시서 5): 배경 bg_title, 동그라미(지름 56) 안에 번호, 아래 장소 이름표.
+  // 깬 스테이지는 버튼 아래 초록 램프, 아직 열리지 않은 스테이지는 50% 어둡게 + 자물쇠. 6개를 구름고래 항로처럼 점선으로 잇는다.
+  const SEL = {
+    pts: [[104, 142], [256, 214], [104, 290], [256, 366], [104, 442], [256, 518]], // 버튼 가운데 (항로 모양 배치)
+    d: 56, tagY: 36, tagH: 26, dash: [5, 6], dashA: 0.6, back: { cx: 30, cy: 30, d: 40 },
+  };
   function StageList() {
+    const cleared = HG.save.cleared();
+    const open = (id) => id === 1; // 지금은 스테이지 1만
     return {
       music: true,
       enter() {
-        const ui = HG.ui; ui.clear();
+        const ui = HG.ui, A = HG.text.aria; ui.clear();
         const L = ui.layer(5);
-        ui.roundButton(L, 'back', 10, 10, () => { HG.sfx.play('button'); go(Title()); });
-        for (let i = 0; i < 6; i++) {
-          const id = i + 1, cx = 90 + (i % 3) * 90, cy = 250 + Math.floor(i / 3) * 110;
-          const b = ui.el('button', 'btn abs', { left: cx - 34 + 'px', top: cy - 34 + 'px', width: '68px', height: '68px', borderRadius: '50%', fontSize: '26px' }, L, String(id));
-          if (id === 1) b.addEventListener('click', (e) => { e.stopPropagation(); HG.sfx.play('button'); HG.flow.stageIntro(1); });
-          else {
-            b.disabled = true;
-            const lk = ui.el('img', 'abs', { left: cx - 18 + 'px', top: cy - 6 + 'px', width: '36px', pointerEvents: 'none' }, L);
-            lk.src = HG.assets.src('lock');
-          }
-        }
+        ui.roundButton(L, 'back', SEL.back.cx, SEL.back.cy, SEL.back.d, () => go(Title()), { aria: A.back });
+        SEL.pts.forEach(([cx, cy], i) => {
+          const id = i + 1, ok = open(id);
+          ui.roundButton(L, null, cx, cy, SEL.d, () => { if (ok) HG.flow.stageIntro(1); }, {
+            label: String(id), dim: ok ? 0 : 0.5, lock: !ok, done: cleared.indexOf(id) >= 0,
+            aria: A.stage(id) + (ok ? '' : ' ' + A.locked),
+          });
+        });
+        this.L = L;
       },
-      draw(c) { HG.scene.drawCover(c, HG.img('bg_title')); c.fillStyle = 'rgba(10,12,30,0.55)'; c.fillRect(0, 0, W, H); },
+      update() {},
+      draw(c) {
+        const d = HG.ui.draw, TK = HG.ui.T, K = TK.color;
+        HG.scene.drawCover(c, HG.img('bg_title'));
+        c.fillStyle = d.rgba(K.dim, 0.35); c.fillRect(0, 0, W, H);
+        // 항로 점선
+        c.save(); c.setLineDash(SEL.dash); c.lineWidth = 2.5; c.strokeStyle = d.rgba(K.brassLight, SEL.dashA);
+        c.beginPath(); SEL.pts.forEach(([x, y], i) => { if (i) { const [px, py] = SEL.pts[i - 1]; c.bezierCurveTo(px, (py + y) / 2, x, (py + y) / 2, x, y); } else c.moveTo(x, y); });
+        c.stroke(); c.restore();
+        SEL.pts.forEach(([cx, cy], i) => {
+          const id = i + 1, place = HG.text.places6[i];
+          const tw = d.measure(c, place, 'label') + 20;
+          d.nameTag(c, cx - tw / 2, cy + SEL.tagY, SEL.tagH, place, null);
+        });
+      },
     };
   }
 
   // ---------- 흐름 ----------
   // 타이틀 → 오프닝 → 스테이지 1 시작 컷신 → 튜토리얼(처음만) → 플레이 → 성공 컷신 → 임시 끝 / 실패 화면
   let tutorialShown = false; // 스테이지 1을 아직 못 깼으면 앱을 열 때마다 한 번 (다시 하기에서는 안 나옴)
-  const cut = (name, director, then) => go(new HG.CutsceneScreen(HG.cutscenes[name], director, then));
+  const cut = (name, director, then) => { const s = new HG.CutsceneScreen(HG.cutscenes[name], director, then); s.music = true; go(s); };
   HG.flow = {
     start() { cut('opening', new HG.directors.OpeningDirector(), () => HG.flow.stageIntro(1)); },
     // 스테이지 시작 컷신 → 플레이
@@ -4316,7 +4894,18 @@ html, body {
     tempEnd() {
       const T = HG.text.tempEnd;
       go({
-        enter() { HG.ui.clear(); HG.ui.modal(40, T.msg, [[T.retry, () => HG.flow.playStage(1)], [T.title, () => go(Title())]]); },
+        music: true,
+        // 성공 결과 창 (지시서 5): 실패 창과 같은 판 + 리본 제목 + 램프가 모두 초록으로 켜지는 연출. 문구는 지금 것 그대로
+        enter() {
+          HG.ui.clear();
+          HG.ui.win(40, {
+            x: 40, y: 190, w: 280, h: 260, ribbon: T.ribbon, msg: T.msg, msgY: 246, lamps: 8, lampsY: 214,
+            buttons: [
+              { label: T.retry, fn: () => HG.flow.playStage(1), kind: 'primary', y: 296 },
+              { label: T.title, fn: () => go(Title()), kind: 'secondary', y: 364 },
+            ],
+          });
+        },
         draw(c) { HG.scene.drawCover(c, HG.img('bg_s1_side_3')); },
       });
     },
