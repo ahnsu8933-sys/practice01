@@ -8324,7 +8324,14 @@ html, body {
   // ---------- 매 프레임 ----------
   let last = performance.now();
   HG.fps = 60;
-  const showFps = /[?&]fps/.test(location.search); // 개발용: 주소 끝에 ?fps → 왼쪽 아래에 프레임 수
+  // 개발용: 주소 끝에 ?fps (또는 #fps) → 화면 왼쪽 위에 프레임 수. 휴대폰에서 잘 보이게 HTML 상자로 맨 위에 (예전: 캔버스 왼쪽 아래 10px 글자)
+  const showFps = /[?&#]fps/.test(location.search + location.hash);
+  let fpsBox = null, fpsT = 0;
+  if (showFps) {
+    fpsBox = document.createElement('div');
+    fpsBox.style.cssText = 'position:fixed;left:4px;top:calc(env(safe-area-inset-top, 0px) + 4px);z-index:99999;padding:3px 7px;border-radius:4px;background:rgba(0,0,0,0.7);color:#7dff7d;font:bold 14px monospace;pointer-events:none';
+    document.body.appendChild(fpsBox);
+  }
   // 자동 조절: 판(PlayScreen) 안에서 2초 평균 프레임이 40 아래면 밀도를 한 단계 내린다. 한 판에 한 번만.
   const auto = { t: 0, n: 0, skip: 1, screen: null, stepped: null };
   function autoDensity(raw) {
@@ -8355,13 +8362,7 @@ html, body {
       screen.update && screen.update(dt);
       screen.draw && screen.draw(ctx);
     }
-    if (showFps) {
-      ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
-      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-      const txt = Math.round(HG.fps) + ' fps · ×' + dpr;
-      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(2, H - 15, ctx.measureText(txt).width + 8, 13);
-      ctx.fillStyle = '#fff'; ctx.fillText(txt, 6, H - 3);
-    }
+    if (fpsBox) { fpsT -= raw; if (fpsT <= 0) { fpsT = 0.5; fpsBox.textContent = Math.round(HG.fps) + ' fps · ×' + dpr; } }
     requestAnimationFrame(frame);
   }
 
