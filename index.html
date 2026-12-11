@@ -919,6 +919,7 @@ html, body {
   // kind: build 짓기 · judge 판단(잔해 치우기) · rescue 구하기(블록 per개마다 한 명) · rest 여유
   // bg: [시작, 50%, 100%] 그림 (null = 바꾸지 않음), fx: 장면 덮개 효과 (raid 공습 · drones 무인기만 · blackout 정전 · evening 저녁)
   HG.tuning.p2 = {
+    moveFx: { popT: 0.15, floatT: 0.5, warn: 3 }, // 수정 지시서 10: 숫자 1.15배로 0.15초, "−1" 0.5초 동안 12px 떠오름, 남은 3 이하 빨강
     stageT: 0.6,                         // 50%·100%에서 다음 그림으로 서서히 바뀌는 시간 (초)
     spark: { n: [8, 12], t: 0.8, rise: 26, size: [2, 4] }, // 새로 생긴 자리의 빛 조각 (개수, 시간, 떠오르는 거리 px, 크기)
     workT: 0.25,                         // 블록이 터질 때 일하는 동작: 두 그림을 0.25초씩 번갈아 (한 번 = 두 장)
@@ -944,34 +945,40 @@ html, body {
     }, o);
   };
   // 짓기 (임시: 좌우 30개·이동 22, 상하 28개·이동 20)
-  HG.stages[7] = p2(7, 'daon', 'build', { S: { need: 30, moves: 22 }, bg: ['bg2_daon_site_calm', 'build_daon_1', 'build_daon_2'] });
-  HG.stages[8] = p2(8, 'neoul', 'build', { S: { need: 28, moves: 20 }, bg: ['bg2_neoul_shop_calm', 'build_neoul_1', 'build_neoul_2'] });
-  HG.stages[9] = p2(9, 'nuri', 'build', { S: { need: 30, moves: 22 }, bg: ['bg2_nuri_ward_calm', 'build_nuri_1', 'build_nuri_2'] });
-  HG.stages[10] = p2(10, 'sol', 'build', { S: { need: 28, moves: 20 }, bg: ['bg2_sol_park_calm', 'build_sol_1', 'build_sol_2'] });
-  HG.stages[11] = p2(11, 'daon', 'build', { S: { need: 30, moves: 22 }, bg: ['build_daon_2', 'build_daon_3', 'build_daon_4'], omen: 'dots' });
-  HG.stages[12] = p2(12, 'neoul', 'build', { S: { need: 28, moves: 20 }, bg: ['build_neoul_2', 'build_neoul_3', 'build_neoul_4'], omen: 'static' });
-  HG.stages[13] = p2(13, 'nuri', 'build', { S: { need: 30, moves: 22 }, bg: ['build_nuri_2', 'build_nuri_3', 'build_nuri_4'], omen: 'quiet' });
-  HG.stages[14] = p2(14, 'sol', 'build', { S: { need: 28, moves: 20 }, bg: ['build_sol_2', 'build_sol_3', 'build_sol_4'], omen: 'signal' });
+  HG.stages[7] = p2(7, 'daon', 'build', { S: { need: 45, moves: 33 }, bg: ['bg2_daon_site_calm', 'build_daon_1', 'build_daon_2'] }); // 수정 지시서 9: 판 길이 늘림 (예전 need: 30, moves: 22)
+  HG.stages[8] = p2(8, 'neoul', 'build', { S: { need: 42, moves: 30 }, bg: ['bg2_neoul_shop_calm', 'build_neoul_1', 'build_neoul_2'] }); // 수정 지시서 9: 판 길이 늘림 (예전 need: 28, moves: 20)
+  HG.stages[9] = p2(9, 'nuri', 'build', { S: { need: 45, moves: 33 }, bg: ['bg2_nuri_ward_calm', 'build_nuri_1', 'build_nuri_2'] }); // 수정 지시서 9: 판 길이 늘림 (예전 need: 30, moves: 22)
+  HG.stages[10] = p2(10, 'sol', 'build', { S: { need: 42, moves: 30 }, bg: ['bg2_sol_park_calm', 'build_sol_1', 'build_sol_2'] }); // 수정 지시서 9: 판 길이 늘림 (예전 need: 28, moves: 20)
+  HG.stages[11] = p2(11, 'daon', 'build', { S: { need: 45, moves: 33 }, bg: ['build_daon_2', 'build_daon_3', 'build_daon_4'], omen: 'dots' }); // 수정 지시서 9: 판 길이 늘림 (예전 need: 30, moves: 22)
+  HG.stages[12] = p2(12, 'neoul', 'build', { S: { need: 42, moves: 30 }, bg: ['build_neoul_2', 'build_neoul_3', 'build_neoul_4'], omen: 'static' }); // 수정 지시서 9: 판 길이 늘림 (예전 need: 28, moves: 20)
+  HG.stages[13] = p2(13, 'nuri', 'build', { S: { need: 45, moves: 33 }, bg: ['build_nuri_2', 'build_nuri_3', 'build_nuri_4'], omen: 'quiet' }); // 수정 지시서 9: 판 길이 늘림 (예전 need: 30, moves: 22)
+  HG.stages[14] = p2(14, 'sol', 'build', { S: { need: 42, moves: 30 }, bg: ['build_sol_2', 'build_sol_3', 'build_sol_4'], omen: 'signal' }); // 수정 지시서 9: 판 길이 늘림 (예전 need: 28, moves: 20)
   // 공습 (임시: 프롤로그 1~2판 정도. 각 인물의 마지막 공습 판 17·20·22·24가 가장 어려움)
   //  judge: debris = 처음 깔리는 잔해 수 (1단계, 한 번 맞히면 부서짐), hard = 그중 2단계 수
   //  rescue: people = 구할 사람(무리) 수, per = 한 명당 모을 인물 블록 수
-  HG.stages[15] = p2(15, 'daon', 'judge', { S: { debris: 8, hard: 0, moves: 18 }, bg: ['build_daon_4', null, 'build_daon_raid'], fx: 'raid' });
-  HG.stages[16] = p2(16, 'daon', 'judge', { S: { debris: 10, hard: 2, moves: 18 }, bg: ['build_daon_raid', null, null], fx: 'drones' });
-  HG.stages[17] = p2(17, 'daon', 'rescue', { S: { people: 6, per: 5, moves: 20 }, bg: ['build_daon_raid', null, null], fx: 'drones' });
-  HG.stages[18] = p2(18, 'nuri', 'judge', { S: { debris: 8, hard: 0, moves: 18 }, bg: ['build_nuri_4', null, null], fx: 'raid' });
-  HG.stages[19] = p2(19, 'nuri', 'judge', { S: { debris: 10, hard: 2, moves: 18 }, bg: ['build_nuri_raid', null, null], fx: 'drones' });
-  HG.stages[20] = p2(20, 'nuri', 'rescue', { S: { people: 6, per: 5, moves: 20 }, bg: ['build_nuri_raid', null, null], fx: 'drones' });
-  HG.stages[21] = p2(21, 'sol', 'judge', { S: { debris: 8, hard: 1, moves: 17 }, bg: ['build_sol_4', null, 'build_sol_raid'], fx: 'raid' });
-  HG.stages[22] = p2(22, 'sol', 'rescue', { S: { people: 6, per: 5, moves: 19 }, bg: ['build_sol_raid', null, null], fx: 'drones' });
-  HG.stages[23] = p2(23, 'neoul', 'judge', { S: { debris: 9, hard: 1, moves: 17 }, bg: ['build_neoul_4', null, null], fx: 'blackout' });
-  HG.stages[24] = p2(24, 'neoul', 'rescue', { S: { people: 6, per: 5, moves: 19 }, bg: ['build_neoul_4', null, 'build_neoul_raid'], fx: 'blackout' });
+  HG.stages[15] = p2(15, 'daon', 'judge', { S: { debris: 12, hard: 0, moves: 27 }, bg: ['build_daon_4', null, 'build_daon_raid'], fx: 'raid' }); // 수정 지시서 9: 판 길이 늘림 (예전 debris: 8, hard: 0, moves: 18)
+  HG.stages[16] = p2(16, 'daon', 'judge', { S: { debris: 15, hard: 3, moves: 27 }, bg: ['build_daon_raid', null, null], fx: 'drones' }); // 수정 지시서 9: 판 길이 늘림 (예전 debris: 10, hard: 2, moves: 18)
+  HG.stages[17] = p2(17, 'daon', 'rescue', { S: { people: 6, per: 7, moves: 28 }, bg: ['build_daon_raid', null, null], fx: 'drones' }); // 수정 지시서 9: 판 길이 늘림 (예전 people: 6, per: 5, moves: 20)
+  HG.stages[18] = p2(18, 'nuri', 'judge', { S: { debris: 12, hard: 0, moves: 27 }, bg: ['build_nuri_4', null, null], fx: 'raid' }); // 수정 지시서 9: 판 길이 늘림 (예전 debris: 8, hard: 0, moves: 18)
+  HG.stages[19] = p2(19, 'nuri', 'judge', { S: { debris: 15, hard: 3, moves: 27 }, bg: ['build_nuri_raid', null, null], fx: 'drones' }); // 수정 지시서 9: 판 길이 늘림 (예전 debris: 10, hard: 2, moves: 18)
+  HG.stages[20] = p2(20, 'nuri', 'rescue', { S: { people: 6, per: 7, moves: 28 }, bg: ['build_nuri_raid', null, null], fx: 'drones' }); // 수정 지시서 9: 판 길이 늘림 (예전 people: 6, per: 5, moves: 20)
+  HG.stages[21] = p2(21, 'sol', 'judge', { S: { debris: 12, hard: 2, moves: 26 }, bg: ['build_sol_4', null, 'build_sol_raid'], fx: 'raid' }); // 수정 지시서 9: 판 길이 늘림 (예전 debris: 8, hard: 1, moves: 17)
+  HG.stages[22] = p2(22, 'sol', 'rescue', { S: { people: 6, per: 7, moves: 27 }, bg: ['build_sol_raid', null, null], fx: 'drones' }); // 수정 지시서 9: 판 길이 늘림 (예전 people: 6, per: 5, moves: 19)
+  HG.stages[23] = p2(23, 'neoul', 'judge', { S: { debris: 14, hard: 2, moves: 26 }, bg: ['build_neoul_4', null, null], fx: 'blackout' }); // 수정 지시서 9: 판 길이 늘림 (예전 debris: 9, hard: 1, moves: 17)
+  HG.stages[24] = p2(24, 'neoul', 'rescue', { S: { people: 6, per: 7, moves: 27 }, bg: ['build_neoul_4', null, 'build_neoul_raid'], fx: 'blackout' }); // 수정 지시서 9: 판 길이 늘림 (예전 people: 6, per: 5, moves: 19)
   // 여유 (짓기의 절반 정도, 위험 없음)
-  HG.stages[25] = p2(25, 'daon', 'rest', { S: { need: 15, moves: 16 }, bg: ['build_daon_raid', null, null], fx: 'evening' });
-  HG.stages[26] = p2(26, 'sol', 'rest', { S: { need: 14, moves: 15 }, bg: ['build_sol_raid', null, null], fx: 'evening' });
+  HG.stages[25] = p2(25, 'daon', 'rest', { S: { need: 20, moves: 21 }, bg: ['build_daon_raid', null, null], fx: 'evening' }); // 수정 지시서 9: 판 길이 늘림 (예전 need: 15, moves: 16)
+  HG.stages[26] = p2(26, 'sol', 'rest', { S: { need: 18, moves: 20 }, bg: ['build_sol_raid', null, null], fx: 'evening' }); // 수정 지시서 9: 판 길이 늘림 (예전 need: 14, moves: 15)
   HG.stages.last = 26;
 
   // 2부 판단 판의 잔해 자리: 맨 위 두 줄은 비우고, 한 줄에 최대 (열 수 − 2)개, 서로 위아래로 붙지 않게. 그중 hard개는 2단계
+  // 수정 지시서 9: 잔해가 15개로 늘면 무작위로 하나씩 고르다 가끔(약 1%) 자리가 막혀 덜 놓임 → 규칙은 그대로 두고 다 놓일 때까지 처음부터 다시 (최대 50번)
   function debrisCells(st) {
+    let best = [];
+    for (let tryN = 0; tryN < 50; tryN++) { const o = debrisOnce(st); if (o.length > best.length) best = o; if (best.length >= st.S.debris) break; }
+    return best;
+  }
+  function debrisOnce(st) {
     const S = st.S, out = [], used = {}, perRow = {};
     for (let guard = 0; out.length < S.debris && guard < 500; guard++) {
       const r = 2 + Math.floor(Math.random() * (st.rows - 2)), c = Math.floor(Math.random() * st.cols);
@@ -1169,6 +1176,7 @@ html, body {
       21: '숨을 곳 찾기', 22: '친구 숨기기', 23: '길 열기', 24: '셔터 내리기', 25: '저장고 열기', 26: '무전 듣기',
     },
     rule7: '블록을 모으면 집이 올라가요.',                    // 임시 문구 — 7판 시작 때 짓기 규칙 한 줄 (지시서)
+    rule7moves: '2부부터는 시간 대신 이동 횟수예요. 블록을 옮길 때마다 1씩 줄어요.', // 임시 문구 — 7판 규칙 안내 다음 이동 수 안내 (수정 지시서 10)
     // 판 대사 — 모두 임시 문구 (지시서 "판 대사" 표 그대로)
     talk: {
       7: { start: ['다온', 2, '터부터 단단히 다지자.'], end: ['다온', 1, '기둥이 섰다. 다음은 벽이다.'] },
@@ -1205,14 +1213,14 @@ html, body {
       solRadio: '(지직) …새벽 편대, 출격한다.',
       daon: { who: '다온', face: 'daon2_face_5', text: '…나래야.' },
     },
-    // 임무 카드와 실패 창 글 — 작업 지시서3 (모두 임시 문구, 12월 11일 추가). {블록} 자재·부품·의료·에너지, {n} 목표 수, {a} 지금까지 모은 수
+    // 임무 카드와 실패 창 글 — 작업 지시서3 (모두 임시 문구, 12월 11일 추가). 수정 지시서 10: '남은 수' → '남은 이동', '수가 줄수록' → '이동이 줄수록'. {블록} 자재·부품·의료·에너지, {n} 목표 수, {a} 지금까지 모은 수
     // 목표 강조 말풍선(bubble)은 그 종류의 첫 판(7, 15, 17, 25)에만
     mission: {
       kind: {
-        build: { goalSub: '{블록} 블록을 모을수록 건물이 한 단계씩 올라가요. {n}개를 모으면 완성이에요.', fail: '남은 수가 0이 되면 실패', failSub: '남은 수 안에 다 모아요.', label: '{블록} {a} / {n}', bubble: '{블록} 블록을 모아요!', tip: '팁: 특수 블록을 만들면 한 번에 많이 모여요', near: '{블록}을 {a} / {n} 모았어요!' },
-        judge: { goalSub: '잔해 바로 옆에서 블록을 맞추면 잔해가 부서져요. {n}개를 모두 치우면 길이 열려요.', fail: '남은 수가 0이 되면 실패', failSub: '수가 줄수록 무인기가 가까이 와요.', label: '잔해 {a} / {n}', bubble: '잔해 옆에서 맞춰요!', tip: '팁: 잔해 바로 옆에서 맞추면 더 빨라요', near: '잔해를 {a} / {n} 치웠어요!' },
-        rescue: { goalSub: '{블록} 블록을 모을 때마다 한 명씩 안전한 곳으로 옮겨요. {n}명을 모두 구하면 성공이에요.', fail: '남은 수가 0이 되면 실패', failSub: '수가 줄수록 무인기가 가까이 와요.', label: '구한 사람 {a} / {n}', bubble: '{블록} 블록으로 사람들을 구해요!', tip: '팁: {블록} 블록이 많은 줄부터 맞춰요', near: '{a} / {n}명을 구했어요!' },
-        rest: { goalSub: '{블록} 블록 {n}개를 모으면 돼요. 천천히 해도 괜찮아요.', fail: '남은 수가 0이 되면 실패', failSub: '서두르지 않아도 돼요.', label: '{블록} {a} / {n}', bubble: '{블록} 블록을 모아요!', tip: '팁: 특수 블록을 만들면 한 번에 많이 모여요', near: '{블록}을 {a} / {n} 모았어요!' },
+        build: { goalSub: '{블록} 블록을 모을수록 건물이 한 단계씩 올라가요. {n}개를 모으면 완성이에요.', fail: '남은 이동이 0이 되면 실패', failSub: '남은 이동 안에 다 모아요.', label: '{블록} {a} / {n}', bubble: '{블록} 블록을 모아요!', tip: '팁: 특수 블록을 만들면 한 번에 많이 모여요', near: '{블록}을 {a} / {n} 모았어요!' },
+        judge: { goalSub: '잔해 바로 옆에서 블록을 맞추면 잔해가 부서져요. {n}개를 모두 치우면 길이 열려요.', fail: '남은 이동이 0이 되면 실패', failSub: '이동이 줄수록 무인기가 가까이 와요.', label: '잔해 {a} / {n}', bubble: '잔해 옆에서 맞춰요!', tip: '팁: 잔해 바로 옆에서 맞추면 더 빨라요', near: '잔해를 {a} / {n} 치웠어요!' },
+        rescue: { goalSub: '{블록} 블록을 모을 때마다 한 명씩 안전한 곳으로 옮겨요. {n}명을 모두 구하면 성공이에요.', fail: '남은 이동이 0이 되면 실패', failSub: '이동이 줄수록 무인기가 가까이 와요.', label: '구한 사람 {a} / {n}', bubble: '{블록} 블록으로 사람들을 구해요!', tip: '팁: {블록} 블록이 많은 줄부터 맞춰요', near: '{a} / {n}명을 구했어요!' },
+        rest: { goalSub: '{블록} 블록 {n}개를 모으면 돼요. 천천히 해도 괜찮아요.', fail: '남은 이동이 0이 되면 실패', failSub: '서두르지 않아도 돼요.', label: '{블록} {a} / {n}', bubble: '{블록} 블록을 모아요!', tip: '팁: 특수 블록을 만들면 한 번에 많이 모여요', near: '{블록}을 {a} / {n} 모았어요!' },
       },
       bubbleAt: [7, 15, 17, 25],
       goal: {
@@ -1224,7 +1232,8 @@ html, body {
         25: '저장고 문을 열어요', 26: '무전 신호를 잡아요',
       },
     },
-    nextChapter: '2장 — 새벽 편대 출격',                     // 임시 문구 — 1장 끝 표시 (지시서)
+    nextChapter: '2장 — 새벽 편대 출격',
+    listTitle: '2부 1장 · 3년 후의 삶',                       // 임시 문구 — 스테이지 목록 2쪽 맨 위 장 제목 (작업 지시서4 추가 결정)                     // 임시 문구 — 1장 끝 표시 (지시서)
   };
 
   HG.characters = {
@@ -2370,6 +2379,44 @@ html, body {
     text(ctx, String(Math.ceil(left)), 0, 0, 'number', col, 'left');
     ctx.restore();
   }
+  // 2부 이동 수 (수정 지시서 10): 계기판 자리에 엇갈린 두 화살표(위 →, 아래 ←) + 남은 이동 숫자.
+  // 놋쇠 테두리·유리색 바탕·크림 화살표(진한 놋쇠 가장자리). warn(남은 3 이하)이면 화살표·숫자·"−1" 모두 빨강.
+  // pop 0~1: 숫자가 커졌다 돌아오는 정도, minus: [{k 0~1}] 떠오르는 "−1"
+  function moveArrows(ctx, cx, cy, d, col) {
+    const c = K(), R = d / 2;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = c.brass; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.line; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R - 3, 0, Math.PI * 2); ctx.fillStyle = c.glass; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = c.line; ctx.stroke();
+    const w = R * 1.05, th = R * 0.17, hw = R * 0.3, hl = R * 0.36, dy = R * 0.3; // 화살표 길이 반·굵기 반·머리 반폭·머리 길이·위아래 간격 (정함)
+    const arrow = (y, dir) => { // dir 1 = 오른쪽
+      const x0 = cx - dir * w / 2 * 1.0, x1 = cx + dir * w / 2 * 1.0, xb = x1 - dir * hl;
+      ctx.beginPath();
+      ctx.moveTo(x0, y - th); ctx.lineTo(xb, y - th); ctx.lineTo(xb, y - hw); ctx.lineTo(x1, y); ctx.lineTo(xb, y + hw); ctx.lineTo(xb, y + th); ctx.lineTo(x0, y + th); ctx.closePath();
+      ctx.lineJoin = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = c.brassDark; ctx.stroke(); ctx.fillStyle = col; ctx.fill();
+    };
+    arrow(cy - dy, 1); arrow(cy + dy, -1);
+    ctx.restore();
+  }
+  function hudMoves(ctx, left, t, warn, pop, minus) {
+    const cfg = HG.ui.cfg, c = K(), G = cfg.gauge, TM = cfg.time, col = warn ? c.red : c.cream;
+    ctx.save();
+    if (warn) ctx.translate(Math.sin(t * 60) * 1.2, 0); // 남은 3 이하: 시간 계기판과 같은 흔들림
+    moveArrows(ctx, G.cx, G.cy, TK().gauge.d, col);
+    ctx.restore();
+    const NF = TK().font.number, s = 1 + 0.15 * Math.sin(Math.PI * Math.max(0, Math.min(1, pop || 0))), str = String(left);
+    ctx.save(); ctx.translate(TM.x, TM.cy); ctx.scale(s, s);
+    text(ctx, str, 0, 0, 'number', col, 'left');
+    ctx.restore();
+    if (minus && minus.length) {
+      ctx.save(); ctx.font = NF[1] + ' ' + NF[0] + 'px ' + HG.ui.font;
+      const nw = ctx.measureText(str).width; ctx.restore();
+      for (const m of minus) {
+        ctx.save(); ctx.globalAlpha = 1 - m.k;
+        text(ctx, '−1', TM.x + nw + 3, TM.cy - NF[0] * 0.45 - 12 * m.k, [Math.round(NF[0] * 0.6), NF[1]], col, 'left');
+        ctx.restore();
+      }
+    }
+  }
   // 가로 막대 (어두운 램프 판 안에 색 막대). frac 0~1, col 채움 색, ic 왼쪽 아이콘 이름
   function bar(ctx, x, y, w, h, frac, col, ic, o) {
     o = o || {};
@@ -2508,7 +2555,7 @@ html, body {
     rr, rgba, brassFrame, hourglass, outlinedText, text, measure, debrisWarn, finger, loadingBar,
     rivet, brassBorder, panel, button, icon, offSlash, badge, roundButton, nameTag, ribbon, gauge, lamps,
     hudBand, dialogBox, nextMark, bubble,
-    hudBase, hudTime, bar, iconDial, levelTube, claw, edgeWarn, bigNumber,
+    hudBase, hudTime, hudMoves, moveArrows, bar, iconDial, levelTube, claw, edgeWarn, bigNumber,
   };
 })();
 
@@ -3924,12 +3971,12 @@ html, body {
     await Promise.all([this.tw.to(a, { x: c2, y: r2 }, T.swapTime), this.tw.to(b, { x: c1, y: r1 }, T.swapTime)]);
     let combo = 0, valid = true;
     if (a.sp || b.sp) {
-      hap('swap'); this.played = true;
+      hap('swap'); this.played = true; this.ev('swapOk', {}); // 되는 수로 정해진 순간 (수정 지시서 10: 2부 이동 수가 바로 줄도록. 프롤로그는 이 신호를 쓰지 않음)
       await this.swapSpecial(a, b, r2, c2, r1, c1);
       await this.gravity();
       combo = await this.cascade(0);
     } else if (this.findGroups().length) {
-      hap('swap'); this.played = true;
+      hap('swap'); this.played = true; this.ev('swapOk', {});
       combo = await this.cascade(0, [[r2, c2], [r1, c1]]);
     } else {
       valid = false;
@@ -8033,7 +8080,7 @@ html, body {
       const st = this.st, S = this.S;
       this.who = st.who; this.kind = st.kind; this.lr = st.lay === 'LR';
       this.P = HG.tuning.p2;
-      this.used = 0; this.got = 0;                    // 둔 수 · 모은 블록(또는 부순 잔해)
+      this.used = 0; this.got = 0; this.movePop = 0; this.minus = [];                    // 둔 수 · 모은 블록(또는 부순 잔해)
       this.total = this.kind === 'judge' ? (st.debrisStart || []).length : this.kind === 'rescue' ? S.people : S.need;
       this.saved = 0;                                 // 구하기: 옮겨 간 사람(무리) 수
       this.bgCur = st.bg[0]; this.bgNext = null; this.mix = { v: 0 }; this.stageNo = 0;
@@ -8148,7 +8195,7 @@ html, body {
     onBoard(name, d) {
       if (this.frozen) return;
       const st = this.st;
-      if (name === 'moved') this.used++;
+      if (name === 'swapOk') { this.used++; this.movePop = 1; this.minus.push({ k: 0 }); } // 수정 지시서 10: 숫자 커짐 + "−1" (이동 수가 실제로 줄 때만)
       if (name === 'match') this.work();
       if (name === 'clear' && this.kind !== 'judge' && d.color === st.block) this.collect();
       if (name === 'debrisBreak' && this.kind === 'judge') {
@@ -8243,6 +8290,7 @@ html, body {
       if (this.st.id === 7 && !this.play.opt.retry) { // 2부 첫 판: 짓기 규칙 한 줄 (판 위 말풍선, 누르면 다음)
         const s = this.scene;
         await this.play.tip(T.rule7, { x: s.x + 4, y: s.y + s.h * 0.3, w: s.w - 8, h: s.h * 0.29 }); // 공사 터를 비춤 (정함)
+        await this.play.tip(T.rule7moves, { x: 8, y: 8, w: 102, h: 44 }); // 수정 지시서 10: 바로 이어서 왼쪽 위 이동 수 아이콘과 숫자를 비춤 (x 8~110, y 8~52)
       }
       if (tk && tk.start) this.say2(tk.start, this.P.talk.startT, false);
       if (this.raid) this.spawnSmallDrones();
@@ -8315,6 +8363,10 @@ html, body {
 
     // ---------- 매 프레임 ----------
     step(dt, active) {
+      const MV = this.P.moveFx; // "−1" 떠오르기·숫자 커짐 (수정 지시서 10)
+      if (this.movePop > 0) this.movePop = Math.max(0, this.movePop - dt / MV.popT);
+      for (const m of this.minus) m.k += dt / MV.floatT;
+      this.minus = this.minus.filter((m) => m.k < 1);
       const h = this.hero;
       if (h.anim) {
         const A = h.anim; A.t += dt;
@@ -8479,7 +8531,8 @@ html, body {
     // 위쪽 정보 띠: 왼쪽 압력계 + 남은 이동 수
     drawHud(ctx, t) {
       const left = this.movesLeft();
-      HG.ui.draw.hudTime(ctx, left, this.S.moves, t, left <= 3 && !this.frozen);
+      // 수정 지시서 10: 2부는 계기판 대신 엇갈린 두 화살표 + 남은 이동. 남은 3 이하 빨강 (예전: hudTime — 시간 기준이라 10 이하 빨강·30 이하 주황이었음)
+      HG.ui.draw.hudMoves(ctx, left, t, left <= this.P.moveFx.warn && !this.frozen, 1 - this.movePop, this.minus);
     }
     devText() { return ['이동 ' + this.movesLeft() + '/' + this.S.moves, '목표 ' + this.done() + '/' + this.total, '블록 ' + this.got]; }
     devWin() { if (this.kind === 'rescue') { this.got = this.total * this.S.per; while (this.saved < this.total) { this.saved++; this.rescueOne(); } } else this.got = this.total; this.checkStage(); }
@@ -10102,7 +10155,10 @@ html, body {
     d: 56, tagY: 36, tagH: 26, dash: [5, 6], dashA: 0.6, back: { cx: 30, cy: 30, d: 40 },
   };
   // 2부 1장 쪽 (스테이지 7~26): 20개를 4개씩 5줄, 줄마다 방향을 바꿔 항로처럼 잇는다 (글 없이 번호만) — 배치 정함
-  const SEL2 = { xs: [62, 140, 218, 296], ys: [128, 222, 316, 410, 504], d: 52, next: { cx: 318, cy: 600, d: 44 } };
+  // 지시서4 추가 결정: 장 제목을 뒤로 버튼 오른쪽에 두고 판 묶음을 그 아래로 내림 (예전 ys [128, 222, 316, 410, 504])
+  // bg: news_formation 가로 그림. h = 화면에 그릴 높이, x0 = 원본에서 보일 왼쪽 끝(원본 픽셀) — 정함
+  const SEL2 = { xs: [62, 140, 218, 296], ys: [150, 250, 350, 450, 550], d: 52, next: { cx: 318, cy: 600, d: 44 },
+    title: { x: 62, y: 30 }, bg: { h: 640, x0: 560, dim: 0.45 } }; // 화면 높이에 맞춤. 기체 2~3대만 보임 — 사용자 결정 2026-12-11: 이대로 (네 대가 다 보이게 줄이는 안 h 300 · x0 410 · y 60은 쓰지 않음)
   const pts2 = () => { const out = []; SEL2.ys.forEach((y, r) => { const xs = r % 2 ? SEL2.xs.slice().reverse() : SEL2.xs; xs.forEach((x) => out.push([x, y])); }); return out; };
   // page 0 = 프롤로그 (1~6), page 1 = 2부 1장 (7~26). 프롤로그 쪽 오른쪽 아래 ▶ 로 넘기고, 1장 쪽 ← 는 프롤로그 쪽으로
   function StageList(page) {
@@ -10163,8 +10219,12 @@ html, body {
       update() {},
       draw(c) {
         const d = HG.ui.draw, K = HG.ui.T.color;
-        HG.scene.drawCover(c, HG.img('bg_title'));
-        c.fillStyle = d.rgba(K.dim, 0.45); c.fillRect(0, 0, W, H);
+        // 배경: 새벽 편대 (지시서4). 예전: HG.scene.drawCover(c, HG.img('bg_title'))
+        const im = HG.img('news_formation'), G = SEL2.bg;
+        c.fillStyle = '#0b0d1c'; c.fillRect(0, 0, W, H);
+        if (im) { const k = G.h / im.height, w = im.width * k, cv = HG.scene.small(im, w); c.drawImage(cv, -G.x0 * k, G.y == null ? (H - G.h) / 2 : G.y, w, G.h); }
+        c.fillStyle = d.rgba(K.dim, G.dim); c.fillRect(0, 0, W, H);
+        d.text(c, HG.text.p2.listTitle, SEL2.title.x, SEL2.title.y, 'title', K.cream, 'left'); // 장 제목 (크림색)
         c.save(); c.setLineDash(SEL.dash); c.lineWidth = 2.5; c.strokeStyle = d.rgba(K.brassLight, SEL.dashA);
         c.beginPath(); P.forEach(([x, y], i) => { if (i) { const [px, py] = P[i - 1]; if (py === y) c.lineTo(x, y); else c.bezierCurveTo(px + (px > 180 ? 40 : -40), (py + y) / 2, x + (x > 180 ? 40 : -40), (py + y) / 2, x, y); } else c.moveTo(x, y); });
         c.stroke(); c.restore();
