@@ -1024,14 +1024,23 @@ html, body {
     // 수정 지시서 13: 공습 판(15~24) 위험 연출 — 지시서 시작 값. 해 보고 바꾼 것은 '정함'
     raid: {
       ids: [15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
-      aim: { first: 3, gap: 4, n: { 15: 4, 16: 4, 17: 4 }, n0: 3, popT: 0.2, pop: 1.15, dodgeT: 0.3, dodgeTextT: 0.8, dodgeRise: 22 }, // 3번째 이동 뒤 첫 조준, 끝난 뒤 4번 이동마다 (떠오르는 거리는 정함)
+      aim: { gap: 4, n: { 15: 4, 16: 4, 17: 4 }, n0: 3, popT: 0.2, pop: 1.15, dodgeT: 0.3, dodgeTextT: 0.8, dodgeRise: 22 }, // 조준이 끝나고 4번 이동 뒤 작은 공습 (떠오르는 거리는 정함). 수정 지시서 14: 첫 조준은 큰 공습 ④ (예전 13: first: 3 = 3번째 이동 뒤 저절로)
       bomb: { flashT: 0.15, shake: [4, 0.3], bangT: 0.6, dustT: 0.5 },
-      cutin: { t: 0.8, inT: 0.15, slow: 0.35 },   // 판마다 첫 폭격 때만 0.8초 (그동안 장면은 0.35배로 느려짐 — 정함)
+      cutin: { inT: 0.15, slow: 0.35 },           // 컷인 동안 장면은 0.35배로 느려짐 (정함). 수정 지시서 14: 길이는 big.cutT (예전 13: t: 0.8, 첫 폭격 직전)
       edge: { w: 18, lo: 0.25, hi: 0.55, period: 1.2, cutin: 0.8 }, // 화면 가장자리 붉은 빛 (컷인 때 0.8 — 정함)
       lamp: { d: 14, inset: 15, every: 0.6 },     // 장면 위쪽 양 끝 경보등
       siren: [0, 1.0],                            // 판 시작 사이렌: 두 번 울림 = 약 2초 (정함)
       warn: 5,                                    // 남은 이동 5 이하: 빨강 · 심장 박동
-      fire: { ids: [18, 19, 20, 23, 24], first: 2, every: 2, max: 6, rows: 4, wobble: 0.4, steamT: 0.5 }, // 2번째 이동 뒤 첫 불, 2번 이동마다 번짐
+      fire: { ids: [18, 19, 20, 23, 24], every: 2, max: 6, rows: 4, wobble: 0.4, steamT: 0.5 }, // 2번 이동마다 번짐. 수정 지시서 14: 첫 불은 큰 공습 폭탄 자리 (예전 13: first: 2 = 2번째 이동 뒤 저절로, rows: 저절로 붙는 아래 4줄 — 이제 안 씀)
+      // 수정 지시서 14: 공습 — 큰 공습 ① 예고 0.5 → ② 적기 통과 0.8 (첫 공습만 컷인 0.6) → ③ 폭탄 0.5 → ④ 드론 추락 0.8 / 작은 공습 = ④만
+      big: {
+        first: 2, warnT: 0.5, passT: 0.8, cutT: 0.6, bombT: 0.5, dropT: 0.8, // 첫 큰 공습 = 2번째 이동 뒤, 두 번째 = 남은 이동이 처음의 절반(내림) 이하가 된 다음 이동 뒤 (지시서)
+        droneT: 0.35, release: 0.2, fallT: 0.25, hitT: 0.15,                // ③ 폭탄 적기 0.2초 보인 뒤 폭탄 0.25초 낙하 · 섬광 0.15초 (지시서. 적기가 사라지는 0.35초는 정함)
+        cells: { 15: 2, 16: 2, 17: 2, 18: 2, 19: 2, 20: 2, 21: 2, 22: 2, 23: 2, 24: 2 }, rows: 8, // 큰 공습 한 번에 폭탄 칸 수 (실외 잔해 2, 실내 불 1 + 잔해 1) · 판 아래 8줄 안
+        passShake: [3, 0.3], hitShake: [2, 0.15], landShake: [2, 0.15],     // 흔들림 px·초 (②는 지시서, ③·④ 작은 흔들림은 정함)
+        smokeT: 0.6, lampEvery: 0.25, fast: 4,                              // 연기 0.6초 · ① 경보등 0.25초 간격 (지시서) · 누르면 4배 빠르게 (정함)
+      },
+      small: { skip: 2 },                         // 작은 공습: 다음 2번 이동 안에 큰 공습이 오면 건너뜀
       rubble: { 15: 'town', 16: 'town', 17: 'town', 18: 'indoor', 19: 'indoor', 20: 'indoor', 21: 'town', 22: 'town', 23: 'indoor', 24: 'indoor' },
     },
     smallDrones: { n: [3, 5], frame: 0.1, speed: [22, 40] }, // 하늘을 좌우로 나는 작은 무인기 (0.1초씩 두 그림)
@@ -1291,7 +1300,10 @@ html, body {
     bang: '쾅!',
     dodge: '피했다!',
     name: { daon: '다온', neoul: '너울', nuri: '누리', sol: '솔' },
-    shout: { daon: ['모두', '엎드려!'], neoul: ['머리', '숙여!'], nuri: ['창가에서', '떨어져요!'], sol: ['다들', '숙여!'] },
+    shout: { daon: ['모두', '엎드려!'], neoul: ['머리', '숙여!'], nuri: ['창가에서', '떨어져요!'], sol: ['다들', '숙여!'] }, // 수정 지시서 14: ② 말풍선도 이 외침을 한 줄로
+    warn: { daon: '…무슨 소리야?', neoul: '이 소리… 설마.', nuri: '…무슨 소리지?', sol: '저게… 뭐야?' }, // (임시) 수정 지시서 14 ① 예고 말풍선
+    wing: '위이이잉…',   // (임시) ① 하늘 그림자 소리 글자
+    bang2: '쾅! 쾅!',    // (임시) ③ 폭탄
   };
   HG.text.p2 = {
     goal: '목표',                                           // 목표 띠 첫 낱말 (지시서 예: "목표  집 짓기  자재 0 / 30")
@@ -1654,6 +1666,8 @@ html, body {
     heart: () => { tone(60, 0.12, 'sine', 0.6, 0.7); tone(55, 0.12, 'sine', 0.45, 0.7, 0.18); },
     alarm: () => tone(880, 0.25, 'square', 0.06, 0.8),
     // 스테이지 1 빨간 경보음: 짧게 올라갔다 내려오는 두 음 (다른 효과음의 절반 크기)
+    sirenBig: () => { tone(620, 0.25, 'triangle', 0.18, 1.35); tone(840, 0.25, 'triangle', 0.16, 0.74, 0.25); }, // 수정 지시서 14: 큰 공습 ① 사이렌을 크게 (약 0.5초)
+    sirenShort: () => tone(700, 0.3, 'triangle', 0.1, 1.25), // 작은 공습: 0.3초 짧게
     siren: () => { tone(620, 0.22, 'triangle', 0.09, 1.35); tone(840, 0.22, 'triangle', 0.08, 0.74, 0.22); },
     button: () => tone(520, 0.06, 'triangle', 0.18),
     // 스테이지 2~6 (작업 지시서 — 스테이지 2~6)
@@ -8236,7 +8250,22 @@ html, body {
       bang: { size: 34, color: '#fff3d6', line: '#8b1a12', lineW: 3, dy: -0.55 }, // 조준 자리 위쪽 (정함)
       rubbleCell: { bg: '#3c322e', border: '#c8362c', borderW: 1.5, img: 0.9 },  // 테두리 색·두께 (정함)
       fire: { dark: 'rgba(60,8,4,0.6)', outer: '#ff5a14', mid: '#ffaa28', inner: '#fff096', border: '#ff9628', borderW: 2, arrow: '#ff9628' },
-      drone: { h: 24, fy: 0.16, in: 0.6, leave: 0.7, dive: 0.35 },       // 조준할 때 장면 위쪽에 떠서 맴도는 무인기 (크기·높이·시간 — 정함)
+      // 수정 지시서 14: 조준하며 맴도는 무인기는 없앰 (예전 drone: { h: 24, fy: 0.16, in: 0.6, leave: 0.7, dive: 0.35 })
+      warn: { y: [0.2, 0.3], shadow: { w: 130, h: 34, a: 0.8 }, far: { h: 40, a: 0.35 }, wing: { size: 11, color: '#ff9c8c', dy: -24 } }, // ① 하늘 그림자·먼 적기 (지시서). 「위이이잉…」은 그림자 위 24px (정함)
+      pass: { h: 150, tilt: 14, from: [340, 130], to: [-80, 330], tb: { from: [340, 210], to: [-80, 480] }, // 위아래 배치(21~24)는 판이 y 300부터라 길을 내림 (정함)
+              shadow: { w: 200, h: 70, a: 0.6, dy: 95 }, lines: [7, 9], lineLen: [40, 90], lineA: 0.75 }, // ② 큰 적기 (지시서). 그림자는 적기 아래 95px · 속도선 길이 (정함). 다온 판은 좌우를 뒤집은 길 (정함)
+      bombDrone: { h: 100, from: [0.55, 0.06], to: [-0.25, -0.12] },  // ③ 폭탄 적기: 판 너비·높이 비율, 판 위쪽 → 왼쪽 위 밖 (정함)
+      bomb: { w: 10, h: 16, line: '#ff8a1e', trail: 'rgba(255,175,95,0.55)', hitD: 60, bang2: { size: 26 } }, // 폭탄 캡슐 · 길 · 작은 섬광 · 「쾅! 쾅!」 (지시서. 길 색은 정함)
+      drop: { h: 62, wob: 12, hang: 12, from: [-24, 40], arc: 50, smoke: { every: 0.045, r: [4, 13], a: 0.55, col: '#8c8a88' } }, // ④ 작은 드론 (지시서). 시작 = 장면 오른쪽 위에서 (−24, +40) · 곡선 높이 · 연기 크기 (정함)
+      explode: { small: 40, big: 90, smallT: 0.3, bigT: 0.5 },          // 드론 터짐: 피함 작게 · 0이면 크게 (시간 정함)
+      bubble: { font: 13, padX: 9, padY: 6, maxW: 130, gap: 10 },       // 장면 속 주인공 말풍선 (정함)
+      sceneFire: { w: 20, h: 28, pop: 1.35, small: 0.55, popT: 0.25, settleT: 0.6, outT: 0.3 }, // 장면 불꽃 크기 · 실외는 크게 피었다가 작게 남음 (줄 때 0.3초는 지시서, 나머지 정함)
+      fireSpots: { // 배경마다 장면 불 자리 3곳 (그림 비율 x, 불꽃 밑 y) — 정함 (그림을 보고). 앞에서부터 차례로 핌
+        build_daon_4: [[0.36, 0.37], [0.66, 0.31], [0.55, 0.37]], build_daon_raid: [[0.36, 0.37], [0.66, 0.31], [0.55, 0.37]],     // 다온 공사장: 지붕 왼쪽 · 굴뚝 · 지붕 가운데
+        build_nuri_4: [[0.79, 0.34], [0.70, 0.79], [0.43, 0.33]], build_nuri_raid: [[0.79, 0.34], [0.70, 0.79], [0.43, 0.33]],     // 누리 병원: 2층 병동 창 오른쪽 · 1층 문 창 · 2층 병동 창 왼쪽
+        build_sol_4: [[0.25, 0.37], [0.73, 0.37], [0.53, 0.42]], build_sol_raid: [[0.25, 0.37], [0.73, 0.37], [0.53, 0.42]],       // 솔 놀이터: 아지트 천막 지붕 · 그네 틀 · 미끄럼틀 위
+        build_neoul_4: [[0.89, 0.33], [0.30, 0.19], [0.66, 0.17]], build_neoul_raid: [[0.89, 0.33], [0.30, 0.19], [0.66, 0.17]], // 너울 창고: 오른쪽 창 · 천장 들보 왼쪽 · 오른쪽
+      },
       lampOn: '#ff3b2e', lampOff: '#5a1410',
       cutin: { dim: 0.5, band: { l: [250, 430], r: [200, 380], fill: 'rgba(20,24,50,0.6)', line: 3 }, faceH: 190, faceR: 8, faceBottom: 404, name: { x: 24, y: 300, size: 14 }, shout: { x: 24, y: 336, size: 26, lineH: 36 } }, // 얼굴 오른쪽 여백·아래 자리, 글 자리 (정함)
       heart: { x: 100, y: 22, w: 64, h: 9 },                             // 이동 숫자 오른쪽 심장 박동 선 (자리 — 정함)
@@ -8375,8 +8404,9 @@ html, body {
       // 수정 지시서 13: 공습 판 위험 연출 — 조준 · 폭격 컷인 · 경보 · 번지는 불
       const RD = this.P.raid;
       this.hz = RD.ids.indexOf(st.id) >= 0 ? {
-        moveNo: 0, aim: null, aimAt: RD.aim.first, prev: [], bombs: 0, cut: null, drone: null, fx: [], heart: 0, ended: false,
-        fire: RD.fire.ids.indexOf(st.id) >= 0, fireAt: RD.fire.first, fireNext: null,
+        moveNo: 0, aim: null, aimAt: Infinity, prev: [], bombs: 0, cut: null, hang: null, fx: [], heart: 0, ended: false, // 수정 지시서 14: 조준은 큰 공습 ④부터 (예전 13: aimAt 3번째 이동)
+        fire: RD.fire.ids.indexOf(st.id) >= 0, fireAt: Infinity, fireNext: null, // 불은 폭탄 자리에서만 시작 (예전 13: fireAt 2번째 이동)
+        bigN: 0, seq: null, rub: 0, sf: [0, 1, 2].map(() => ({ v: 0, on: false, age: 0 })), // 큰 공습 수 · 공습 진행 · 잔해 그림 번호 · 장면 불 3곳
       } : null;
       if (this.hz) this.bd.cellLook = (ctx, k, x, y, cs, t) => this.drawCellLook(ctx, k, x, y, cs, t);
       this.setupScene();
@@ -8714,92 +8744,195 @@ html, body {
       }
       if (this.movesLeft() <= this.P.raid.warn) { H.heart = 1; HG.sfx.play('heart'); }
     }
-    // 판이 쉬는 때에: 폭격 · 새 조준 · 불 붙이기/번지기
+    // 판이 쉬는 때에: 폭격 · 공습(큰/작은) · 불 번지기
+    // 수정 지시서 14: 조준·불·잔해는 공습으로만 생김 (예전 13: 3번째 이동 뒤 저절로 조준, 2번째 이동 뒤 저절로 불)
     hzStep(dt, active) {
       const H = this.hz, RD = this.P.raid;
       if (H.heart > 0) H.heart = Math.max(0, H.heart - dt / 0.45);
       if (H.aim && H.aim.pop > 0) H.aim.pop = Math.max(0, H.aim.pop - dt / RD.aim.popT);
       for (const f of H.fx) f.t += dt;
       H.fx = H.fx.filter((f) => f.t < f.T);
-      const d = H.drone; if (d) { d.ph += dt; d.fi = Math.floor(d.ph / this.P.smallDrones.frame) % 2; }
-      if (!active || H.cut || H.ended || this.bd.busy || this.goalDone()) return;
+      this.sceneFireStep(dt);
+      if (!active || H.seq || H.cut || H.ended || this.bd.busy || this.goalDone()) return;
       const a = H.aim;
       if (a && a.fire && !a.done) {
-        if (this.movesLeft() <= 0) { a.done = true; this.droneLeave(); H.aim = null; return; } // 마지막 이동이면 폭격 없이 끝 (판 결과가 먼저)
+        if (this.movesLeft() <= 0) { a.done = true; this.hangGone(false, a); H.aim = null; return; } // 마지막 이동이면 폭격 없이 끝 (판 결과가 먼저)
         this.bomb(); return;
       }
-      if (!a && H.moveNo >= H.aimAt) {
-        const n = RD.aim.n[this.st.id] || RD.aim.n0;
-        if (this.movesLeft() >= n) this.makeAim(n); // 남은 이동이 조준 숫자보다 적으면 만들지 않음
-      }
+      if (this.movesLeft() <= 0) return;
+      if (this.bigDue()) { this.startRaid('big'); return; }
+      // 작은 공습: 조준이 끝나고 4번 이동 뒤. 다음 2번 이동 안에 큰 공습이 오면 건너뜀. 남은 이동이 조준 숫자보다 적으면 하지 않음
+      if (!a && H.moveNo >= H.aimAt && this.untilBig() > RD.small.skip && this.movesLeft() >= this.aimN()) { this.startRaid('small'); return; }
       if (H.fire && H.moveNo >= H.fireAt) this.fireTick();
     }
-    makeAim(n) {
+    aimN() { const A = this.P.raid.aim; return A.n[this.st.id] || A.n0; }
+    // 큰 공습: 2번째 이동 뒤 · 남은 이동이 처음 이동 수의 절반(내림) 이하가 된 다음 이동 뒤
+    halfLeft() { return Math.floor(this.S.moves / 2) - 1; }
+    bigDue() { const H = this.hz; return H.bigN === 0 ? H.moveNo >= this.P.raid.big.first : H.bigN === 1 && this.movesLeft() <= this.halfLeft(); }
+    untilBig() { const H = this.hz; return H.bigN === 0 ? this.P.raid.big.first - H.moveNo : H.bigN === 1 ? this.movesLeft() - this.halfLeft() : Infinity; }
+    outdoor() { return this.P.raid.rubble[this.st.id] !== 'indoor'; }
+    // 판이 장면 오른쪽에 있으면(다온) 적기 길을 좌우로 뒤집음 (정함)
+    mirror() { return this.lr && L2.LR[this.who].col > L2.LR[this.who].scene.x; }
+    boardBox() { const b = HG.layout.board; return { x: b.x, y: b.y, w: this.bd.C * b.cell, h: this.bd.R * b.cell, cs: b.cell }; }
+    // 공습 시작: 판을 잠금 (블록이 움직이지 않고 이동 수도 줄지 않음)
+    startRaid(kind) {
+      const H = this.hz, bd = this.bd;
+      bd.busy = true; bd.setSel(null); bd.clearHint();
+      const first = kind === 'big' && H.bigN === 0;
+      const drop = !H.aim && this.movesLeft() >= this.aimN(); // 이미 조준이 있거나 남은 이동이 모자라면 ④ 건너뜀
+      if (kind === 'big') H.bigN++;
+      const ph = kind === 'big' ? ['warn', 'pass'].concat(first ? ['cut'] : [], ['bomb'], drop ? ['drop'] : []) : ['drop'];
+      H.seq = { kind, ph, i: -1, t: 0, T: 0, fast: 1, say: null, sayT: 0, hit: false, smokeT: 0 };
+      if (kind === 'small') HG.sfx.play('sirenShort');
+      this.seqNext();
+    }
+    seqNext() {
+      const H = this.hz, S = H.seq, B = this.P.raid.big, Z = L2.hz, T = HG.text.p2raid, who = this.who;
+      if (!S) return;
+      S.i++; S.t = 0;
+      const ph = S.ph[S.i];
+      if (!ph) { this.seqEnd(); return; }
+      if (ph === 'warn') { S.T = B.warnT; HG.sfx.play('sirenBig'); S.say = T.warn[who]; S.sayT = 0; }
+      if (ph === 'pass') {
+        S.T = B.passT; HG.sfx.play('rumble'); this.shake(B.passShake[0], B.passShake[1]); S.say = T.shout[who].join(' '); S.sayT = 0;
+        const P = Z.pass, n = Math.round(rnd(P.lines[0], P.lines[1] + 0.99));
+        S.lines = []; for (let i = 0; i < n; i++) S.lines.push({ off: rnd(-48, 48), back: rnd(20, 70), len: rnd(P.lineLen[0], P.lineLen[1]) });
+      }
+      if (ph === 'cut') { S.T = Infinity; this.raidCutin(B.cutT).then(() => { if (this.hz.seq === S) this.seqNext(); }); }
+      if (ph === 'bomb') { S.T = B.bombT; S.targets = this.bombTargets(); S.hit = false; HG.sfx.play('swish'); }
+      if (ph === 'drop') {
+        S.T = B.dropT; S.say = null; S.spot = this.pickAim(); S.smokeT = 0;
+        if (!S.spot) S.T = 0; else HG.sfx.play('drone');
+      }
+    }
+    seqStep(dt) {
+      const H = this.hz, S = H.seq, B = this.P.raid.big;
+      if (!S || S.T === Infinity) return;
+      S.t += dt * S.fast; S.sayT += dt;
+      const ph = S.ph[S.i];
+      if (ph === 'bomb' && !S.hit && S.t >= B.release + B.fallT) this.bombHit();
+      if (ph === 'drop' && S.spot) { // 지나간 길에 회색 연기
+        const D = L2.hz.drop.smoke; S.smokeT += dt * S.fast;
+        while (S.smokeT >= D.every) { S.smokeT -= D.every; const p = this.dropPos(Math.min(1, S.t / S.T)); H.fx.push({ kind: 'smoke', x: p.x, y: p.y, t: 0, T: B.smokeT }); }
+      }
+      if (S.t >= S.T) { if (ph === 'drop') this.dropLand(); if (ph === 'bomb' && !S.hit) this.bombHit(); this.seqNext(); }
+    }
+    seqEnd() {
+      const H = this.hz, bd = this.bd;
+      H.seq = null;
+      if (!H.aim && H.aimAt === Infinity) H.aimAt = H.moveNo + this.P.raid.aim.gap; // ④ 없이 끝난 첫 공습: 그 뒤부터 작은 공습을 셈 (정함)
+      bd.afterMove().then(() => { bd.busy = false; }); // 맞출 수가 없으면 섞기
+    }
+    // ③ 폭탄 목표 칸: 판 아래 8줄 안, 조준 칸·잔해·불·잠금·특수 블록은 피함. 칸끼리 붙지 않게 (정함)
+    bombTargets() {
+      const bd = this.bd, B = this.P.raid.big, n = B.cells[this.st.id] || 2, cand = [], out = [];
+      for (let r = Math.max(0, bd.R - B.rows); r < bd.R; r++) for (let c = 0; c < bd.C; c++) {
+        const k = bd.grid[r][c];
+        if (k && k.b && !k.b.sp && !k.debris && !k.fire && !k.lock && !this.inAim(r, c)) cand.push([r, c]);
+      }
+      for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+      for (const p of cand) { if (out.length >= n) break; if (out.every((q) => Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]) > 1)) out.push(p); }
+      for (const p of cand) { if (out.length >= n) break; if (out.indexOf(p) < 0) out.push(p); }
+      const indoor = !this.outdoor();
+      return out.map(([r, c], i) => ({ r, c, type: indoor && i % 2 === 0 ? 'fire' : 'rubble' })); // 실내: 불 1 + 잔해 1, 실외: 잔해 2 (지시서 표)
+    }
+    // 폭탄이 닿음: 칸마다 작은 섬광 · 흔들림 · 「쾅! 쾅!」 → 불 또는 잔해. 장면에도 불
+    bombHit() {
+      const H = this.hz, S = H.seq, bd = this.bd, RD = this.P.raid, B = RD.big, Z = L2.hz, bb = this.boardBox();
+      S.hit = true;
+      const set = RD.rubble[this.st.id] || 'town', had = this.fireCells().length;
+      let n = 0, lit = false, sx = 0, sy = 0;
+      for (const t of S.targets) {
+        const k = bd.grid[t.r][t.c], x = bb.x + (t.c + 0.5) * bb.cs, y = bb.y + (t.r + 0.5) * bb.cs; sx += x; sy += y;
+        H.fx.push({ kind: 'flash', x, y, d: Z.bomb.hitD, t: 0, T: B.hitT });
+        if (k.debris || k.lock) continue;
+        if (t.type === 'fire') { if (k.b && !k.fire) { k.fire = 1; lit = true; } }
+        else { this.toRubble(k, set); n++; }
+      }
+      if (S.targets.length) H.fx.push({ kind: 'bang2', x: sx / S.targets.length, y: sy / S.targets.length - bb.cs * 0.85, t: 0, T: RD.bomb.bangT });
+      this.shake(B.hitShake[0], B.hitShake[1]);
+      HG.sfx.play('slam'); HG.sfx.play('boom'); HG.haptic.play('debris');
+      if (this.kind === 'judge') { this.total += n; if (this.pile) for (let i = 0; i < n; i++) this.addPiece(); } // 13과 같음: 판단 판은 목표·장면 더미가 늘어남
+      if (lit && !had) H.fireAt = H.moveNo + RD.fire.every; // 불은 폭탄 자리에서만 시작 → 2번 이동마다 번짐
+      if (lit || H.fireNext) this.pickFireNext();
+      if (this.outdoor()) this.lightOutFire();
+      if (bd.sel) bd.setSel(null);
+    }
+    toRubble(k, set) {
+      const bd = this.bd, H = this.hz, old = k.b;
+      k.b = null; k.fire = 0; k.debris = k.debrisMax = 1;
+      k.look = 'rubble_' + set + '_' + (((H.rub++) * 5 % 6) + 1);
+      if (old) { bd.fx.push(old._ghost = { ghost: old }); bd.tw.to(old, { a: 0, s: 0.4 }, 0.2).then(() => { const j = bd.fx.indexOf(old._ghost); if (j >= 0) bd.fx.splice(j, 1); }); }
+    }
+    // ④ 조준 자리 고르기 (앞 조준 자리 · 불 · 번질 칸은 피함)
+    pickAim() {
       const H = this.hz, bd = this.bd, prev = new Set(H.prev.map(([r, c]) => r * 100 + c)), out = [];
       const nf = H.fireNext ? H.fireNext.to[0] * 100 + H.fireNext.to[1] : -1;
       for (let r = 0; r < bd.R - 1; r++) for (let c = 0; c < bd.C - 1; c++) {
-        const cells = this.aimCells({ r, c });
-        if (cells.every(([rr, cc]) => this.hzCellOk(rr, cc) && !prev.has(rr * 100 + cc) && rr * 100 + cc !== nf)) out.push({ r, c });
+        if (this.aimCells({ r, c }).every(([rr, cc]) => this.hzCellOk(rr, cc) && !prev.has(rr * 100 + cc) && rr * 100 + cc !== nf)) out.push({ r, c });
       }
-      if (!out.length) return;
-      const p = out[Math.floor(Math.random() * out.length)];
-      H.aim = { r: p.r, c: p.c, n, pop: 0, fire: false, done: false, green: 0, fade: 1 };
-      const s = this.scene, h = this.hero, D = L2.hz.drone;
-      H.drone = { x: s.x + s.w + 30, y: s.y + s.h * D.fy, img: null, ph: 0, fi: 0, a: 1 };
-      this.tw.to(H.drone, { x: clamp(h.x, s.x + 24, s.x + s.w - 24) }, D.in, { ease: 'outCubic' });
-      HG.sfx.play('drone');
+      return out.length ? out[Math.floor(Math.random() * out.length)] : null;
+    }
+    // ④ 작은 드론 길: 장면 칸 오른쪽 위 → 곡선으로 조준 2×2 가운데
+    dropPos(k) {
+      const S = this.hz.seq, D = L2.hz.drop, s = this.scene, bb = this.boardBox(), p = S.spot;
+      const top = Math.max(s.y, HG.ui.cfg.hud.h + HG.ui.cfg.hud.line);
+      const x0 = s.x + s.w + D.from[0], y0 = top + D.from[1], x2 = bb.x + (p.c + 1) * bb.cs, y2 = bb.y + (p.r + 1) * bb.cs;
+      const x1 = (x0 + x2) / 2 + (x0 - x2) * 0.15, y1 = Math.min(y0, y2) - D.arc, e = k * k * (3 - 2 * k);
+      return { x: (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * x1 + e * e * x2, y: (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * y1 + e * e * y2 };
+    }
+    dropLand() {
+      const H = this.hz, S = H.seq, B = this.P.raid.big;
+      let p = S.spot; if (!p || H.aim) return;
+      if (!this.aimCells(p).every(([r, c]) => this.hzCellOk(r, c))) { p = this.pickAim(); if (!p) return; }
+      H.aim = { r: p.r, c: p.c, n: this.aimN(), pop: 0, fire: false, done: false, green: 0, fade: 1 };
+      H.hang = { t: 0 };
+      this.shake(B.landShake[0], B.landShake[1]); HG.sfx.play('droneHit');
+    }
+    // 걸려 있던 드론이 터짐: 피했으면 작게 펑, 0이면 크게
+    hangGone(big, a) {
+      const H = this.hz, X = L2.hz.explode; if (!H.hang) return;
+      H.hang = null;
+      if (!a) return;
+      const bb = this.boardBox();
+      H.fx.push({ kind: 'boomImg', x: bb.x + (a.c + 1) * bb.cs, y: bb.y + (a.r + 1) * bb.cs, h: big ? X.big : X.small, t: 0, T: big ? X.bigT : X.smallT });
+      HG.sfx.play(big ? 'boom' : 'crack');
     }
     // 블록이 터짐: 조준 칸이면 피함
     hzClear(r, c) {
       const H = this.hz;
-      if (!this.inAim(r, c)) return; // 0이 된 뒤라도 폭격 전(같은 이동의 연쇄)에 터지면 피한 것으로 (정함)
+      if (!this.inAim(r, c)) return; // 0이 된 뒤라도 폭격 전(같은 이동의 연쇄)에 터지면 피한 것으로 (13에서 정함)
       const a = H.aim, RD = this.P.raid, b = HG.layout.board;
       a.done = true; H.prev = this.aimCells(a); H.aimAt = H.moveNo + RD.aim.gap;
+      this.hangGone(false, a); // 수정 지시서 14: 드론이 작게 펑 (예전 13: 맴돌던 무인기가 옆으로 빗나감)
       this.tw.to(a, { green: 1 }, 0.06); this.tw.to(a, { fade: 0 }, RD.aim.dodgeT).then(() => { if (H.aim === a) H.aim = null; });
       H.fx.push({ kind: 'dodge', x: b.x + (a.c + 1) * b.cell, y: b.y + (a.r + 1) * b.cell, t: 0, T: RD.aim.dodgeTextT });
       HG.sfx.play('chime');
-      this.droneLeave();
     }
-    droneLeave() { // 무인기가 옆으로 빗나가 화면 밖으로
-      const d = this.hz.drone; if (!d || d.leaving) return;
-      d.leaving = true; const s = this.scene, dir = d.x < s.x + s.w / 2 ? -1 : 1;
-      HG.sfx.play('swish');
-      this.tw.to(d, { x: d.x + dir * (s.w + 80), y: d.y - 30 }, L2.hz.drone.leave, { ease: 'inQuad' }).then(() => { if (this.hz.drone === d) this.hz.drone = null; });
-    }
-    // 0이 됨: (판마다 첫 폭격이면 컷인) → 섬광 · 흔들림 · 쾅 · 먼지 → 2×2 칸이 잔해
+    // 0이 됨: 드론이 크게 터지고 → 섬광 · 흔들림 · 쾅 · 먼지 → 2×2 칸이 잔해 (수정 지시서 14: 컷인은 큰 공습 ②로 옮김)
     async bomb() {
       const H = this.hz, a = H.aim, bd = this.bd, RD = this.P.raid, b = HG.layout.board;
       a.done = true; bd.busy = true; bd.setSel(null); bd.clearHint();
-      if (H.drone) H.drone.img = 'drone_s_dive';
-      if (H.bombs++ === 0) await this.raidCutin();
-      if (this.frozen || H.ended) { bd.busy = false; H.aim = null; return; }
-      const d = H.drone; if (d) this.tw.to(d, { y: d.y + 40, a: 0 }, L2.hz.drone.dive, { ease: 'inQuad' }).then(() => { if (H.drone === d) H.drone = null; });
+      H.bombs++;
+      this.hangGone(true, a);
       const cx = b.x + (a.c + 1) * b.cell, cy = b.y + (a.r + 1) * b.cell;
       H.fx.push({ kind: 'flash', x: cx, y: cy, t: 0, T: RD.bomb.flashT });
       H.fx.push({ kind: 'bang', x: cx, y: cy + L2.hz.bang.dy * b.cell * 2, t: 0, T: RD.bomb.bangT });
       this.shake(RD.bomb.shake[0], RD.bomb.shake[1]);
-      HG.sfx.play('slam'); HG.sfx.play('boom'); HG.haptic.play('debris');
+      HG.sfx.play('slam'); HG.haptic.play('debris');
       [1, 2, 3].forEach((i) => this.tw.wait((i - 1) * RD.bomb.dustT / 3).then(() => bd.addFx('rubble_dust_' + i, a.c + 1, a.r + 1, 2.3, RD.bomb.dustT / 3 + 0.12, { s0: 0.8, s1: 1.15, fit: true })));
       const set = RD.rubble[this.st.id] || 'town';
       let n = 0;
-      this.aimCells(a).forEach(([r, c], i) => {
-        const k = bd.grid[r][c];
-        if (k.debris || k.lock) return;
-        const old = k.b; k.b = null; k.fire = 0; k.debris = k.debrisMax = 1;
-        k.look = 'rubble_' + set + '_' + (((H.bombs * 3 + i * 2) % 6) + 1);
-        if (old) { bd.fx.push(old._ghost = { ghost: old }); bd.tw.to(old, { a: 0, s: 0.4 }, 0.2).then(() => { const j = bd.fx.indexOf(old._ghost); if (j >= 0) bd.fx.splice(j, 1); }); }
-        n++;
-      });
+      this.aimCells(a).forEach(([r, c]) => { const k = bd.grid[r][c]; if (k.debris || k.lock) return; this.toRubble(k, set); n++; });
       if (this.kind === 'judge') { this.total += n; if (this.pile) for (let i = 0; i < n; i++) this.addPiece(); } // 수정 지시서 11 4단계 규칙: 판단 판은 목표·장면 더미가 늘어남
       H.prev = this.aimCells(a); H.aimAt = H.moveNo + RD.aim.gap; H.aim = null;
       if (H.fireNext && this.bd.grid[H.fireNext.to[0]][H.fireNext.to[1]].debris) this.pickFireNext();
       await bd.afterMove(); // 맞출 수가 없으면 섞기
       bd.busy = false;
     }
-    // 폭격 직전 컷인 0.8초 (누르면 넘어감)
-    raidCutin() {
-      const RD = this.P.raid;
-      return new Promise((done) => { this.hz.cut = { t: 0, T: RD.cutin.t, done }; HG.sfx.play('alarm'); });
+    // 컷인 (누르면 넘어감). 수정 지시서 14: 판의 첫 큰 공습 ② 바로 뒤 0.6초 (예전 13: 첫 폭격 직전 0.8초)
+    raidCutin(T) {
+      return new Promise((done) => { this.hz.cut = { t: 0, T, done }; HG.sfx.play('alarm'); });
     }
     update(dt, active) {
       const H = this.hz;
@@ -8807,8 +8940,17 @@ html, body {
         const C = H.cut; C.t += dt;
         if (C.t >= C.T) { H.cut = null; C.done(); }
         dt *= this.P.raid.cutin.slow;
-      }
+      } else if (H && H.seq) this.seqStep(dt);
       super.update(dt, active);
+    }
+    // ---------- 장면 불 (수정 지시서 14) ----------
+    // 실내: 판의 불 칸 수만큼(최대 3) 핌, 줄면 0.3초 동안 작아지며 사라짐. 실외: 큰 공습 ③마다 한 곳 피웠다가 작게 남음
+    lightOutFire() { const H = this.hz, f = H.sf.find((q) => !q.on); if (f) { f.on = true; f.age = 0; } }
+    sceneFireStep(dt) {
+      const H = this.hz, F = L2.hz.sceneFire;
+      if (this.outdoor()) { for (const f of H.sf) if (f.on) { f.age += dt; const k = f.age; f.v = k < F.popT ? F.pop * k / F.popT : F.small + (F.pop - F.small) * Math.max(0, 1 - (k - F.popT) / F.settleT); } return; }
+      const n = H.ended ? 0 : Math.min(H.sf.length, this.fireCells().length);
+      H.sf.forEach((f, i) => { f.v = i < n ? Math.min(1, f.v + dt / F.popT) : Math.max(0, f.v - dt / F.outT); });
     }
     // ---------- 번지는 불 ----------
     fireCells() { const out = []; const g = this.bd.grid; for (let r = 0; r < this.bd.R; r++) for (let c = 0; c < this.bd.C; c++) if (g[r][c].fire) out.push([r, c]); return out; }
@@ -8819,16 +8961,13 @@ html, body {
       for (const [r, c] of this.fireCells()) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.fireOk(r + dr, c + dc)) out.push({ from: [r, c], to: [r + dr, c + dc] });
       H.fireNext = out.length ? out[Math.floor(Math.random() * out.length)] : null;
     }
-    // 2번 이동마다: 처음(또는 다 꺼진 뒤)은 아래 4줄 안 한 칸에 불 → 그 뒤 미리 보여 준 칸으로 번짐
+    // 2번 이동마다 미리 보여 준 칸으로 번짐 (수정 지시서 14: 첫 불은 큰 공습 폭탄 자리)
     fireTick() {
       const H = this.hz, F = this.P.raid.fire, bd = this.bd;
       H.fireAt = H.moveNo + F.every;
       let to = null;
-      if (!this.fireCells().length) { // 다 꺼졌으면 아래 4줄에서 다시 (정함)
-        const out = [];
-        for (let r = Math.max(0, bd.R - F.rows); r < bd.R; r++) for (let c = 0; c < bd.C; c++) if (this.fireOk(r, c)) out.push([r, c]);
-        if (out.length) to = out[Math.floor(Math.random() * out.length)];
-      } else {
+      if (!this.fireCells().length) { H.fireNext = null; return; } // 수정 지시서 14: 저절로 붙지 않음 (예전 13: 다 꺼지면 아래 4줄에서 다시 붙음 — 정함이었음)
+      {
         const N = H.fireNext;
         if (N && this.fireOk(N.to[0], N.to[1]) && bd.grid[N.from[0]][N.from[1]].fire) to = N.to;
         else { this.pickFireNext(); if (H.fireNext) to = H.fireNext.to; }
@@ -8845,7 +8984,7 @@ html, body {
     hzEnd() { // 판을 깸: 불은 모두 꺼지고 조준은 거둠
       const H = this.hz; H.ended = true;
       for (const [r, c] of this.fireCells()) { this.bd.grid[r][c].fire = 0; this.hzSteam(r, c); }
-      H.fireNext = null; if (H.aim) { H.aim.done = true; H.aim = null; } this.droneLeave();
+      H.fireNext = null; if (H.aim) { H.aim.done = true; this.hangGone(false, H.aim); H.aim = null; } H.seq = null; // 수정 지시서 14: 걸린 드론은 작게 펑
     }
     // ---------- 그리기 ----------
     // 판 칸: 폭격 잔해 (어두운 회갈색 · 빨간 테두리 · 잔해 그림 90%) / 불 (검붉은 막 · 불꽃 세 겹 · 주황 테두리)
@@ -8897,8 +9036,9 @@ html, body {
         ctx.lineWidth = A.w; ctx.beginPath();
         for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(ux * (R - A.tick[0]), uy * (R - A.tick[0])); ctx.lineTo(ux * (R + A.tick[1]), uy * (R + A.tick[1])); }
         ctx.stroke();
+        if (H.hang) this.drawRot(ctx, 'drone_s_hit', 0, 0, Z.drop.h, Z.drop.hang * Math.PI / 180, false, 1); // 수정 지시서 14: 조준 원 가운데 12° 기운 채 걸린 드론
         if (!a.green) {
-          const Nn = A.num;
+          const Nn = A.num; ctx.translate(0, R); // 수정 지시서 14: 숫자는 드론에 가리지 않게 조준 원 아래쪽 가운데 (예전 13: 원 가운데)
           ctx.beginPath(); ctx.arc(0, 0, Nn.d / 2, 0, Math.PI * 2); ctx.fillStyle = Z.red; ctx.fill();
           ctx.lineWidth = Nn.border; ctx.strokeStyle = HG.ui.T.color.cream; ctx.stroke();
           HG.ui.draw.text(ctx, String(a.n), 0, 0, [Nn.size, 900], '#ffffff', 'center');
@@ -8907,13 +9047,15 @@ html, body {
       }
       for (const f of H.fx) {
         const k = f.t / f.T;
+        if (f.kind === 'smoke') { const D = Z.drop.smoke, r = D.r[0] + (D.r[1] - D.r[0]) * Math.sqrt(k); ctx.save(); ctx.globalAlpha = D.a * (1 - k); ctx.fillStyle = D.col; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); continue; }
+        if (f.kind === 'boomImg') { this.drawRot(ctx, 'drone_s_explode', f.x, f.y, f.h * (0.8 + 0.4 * k), 0, false, 1 - k * k); continue; }
         if (f.kind === 'flash') {
-          const r = cs * (0.6 + 2.2 * k), g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+          const r = f.d ? f.d / 2 * (0.6 + 0.4 * k) : cs * (0.6 + 2.2 * k), g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
           g.addColorStop(0, 'rgba(255,255,255,' + (1 - k) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
           ctx.fillStyle = g; ctx.fillRect(f.x - r, f.y - r, r * 2, r * 2);
-        } else if (f.kind === 'bang' || f.kind === 'dodge') {
-          const B = f.kind === 'bang' ? Z.bang : Z.dodge, str = f.kind === 'bang' ? HG.text.p2raid.bang : HG.text.p2raid.dodge;
-          const sc = f.kind === 'bang' ? 1 + 0.3 * Math.max(0, 1 - k * 5) : 1, y = f.kind === 'dodge' ? f.y - RD.aim.dodgeRise * k : f.y;
+        } else if (f.kind === 'bang' || f.kind === 'bang2' || f.kind === 'dodge') {
+          const B = f.kind === 'bang' ? Z.bang : f.kind === 'bang2' ? Object.assign({}, Z.bang, { size: Z.bomb.bang2.size }) : Z.dodge, str = HG.text.p2raid[f.kind];
+          const sc = f.kind !== 'dodge' ? 1 + 0.3 * Math.max(0, 1 - k * 5) : 1, y = f.kind === 'dodge' ? f.y - RD.aim.dodgeRise * k : f.y;
           ctx.save(); ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1; ctx.translate(f.x, y); ctx.scale(sc, sc);
           ctx.font = '900 ' + B.size + 'px ' + HG.ui.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
           ctx.lineWidth = B.lineW * 2; ctx.strokeStyle = B.line; ctx.strokeText(str, 0, 1);
@@ -8926,17 +9068,102 @@ html, body {
         }
       }
     }
-    // 장면: 조준하는 무인기 (떠서 맴돎 → 빗나감 / 급강하)
-    drawAimDrone(ctx) {
-      const d = this.hz.drone; if (!d) return;
-      const im = HG.img(d.img || (d.fi ? 'drone_s_fly_2' : 'drone_s_fly_1')); if (!im) return;
-      const h = L2.hz.drone.h, w = h * im.width / im.height, y = d.y + (d.img ? 0 : Math.sin(d.ph * 2.4) * 3), x = d.x + (d.img || d.leaving ? 0 : Math.sin(d.ph * 1.3) * 8);
-      ctx.save(); ctx.globalAlpha = d.a; ctx.drawImage(HG.scene.small(im, w), x - w / 2, y - h / 2, w, h); ctx.restore();
+    // 그림 한 장을 가운데 기준으로 돌리거나 뒤집어 그림
+    drawRot(ctx, name, x, y, h, rot, flip, a) {
+      const im = HG.img(name); if (!im || a <= 0) return;
+      const w = h * im.width / im.height;
+      ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot || 0); if (flip) ctx.scale(-1, 1);
+      ctx.drawImage(HG.scene.small(im, w), -w / 2, -h / 2, w, h); ctx.restore();
+    }
+    // 흐린 타원 그림자
+    blurOval(ctx, x, y, w, h, a) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(w / 2, h / 2);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(10,6,8,' + a + ')'); g.addColorStop(0.55, 'rgba(10,6,8,' + a * 0.6 + ')'); g.addColorStop(1, 'rgba(10,6,8,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    // 장면 칸 안 (잘림): 장면 불꽃 · ① 하늘을 지나가는 그림자와 먼 적기 · 「위이이잉…」
+    drawRaidScene(ctx) {
+      const H = this.hz, Z = L2.hz, s = this.scene;
+      const spots = Z.fireSpots[this.bgCur] || [];
+      H.sf.forEach((f, i) => { if (f.v > 0.01 && spots[i]) { const p = this.toScreen(spots[i][0], spots[i][1]); this.drawFlame(ctx, p.x, p.y, Z.sceneFire.w * f.v, Z.sceneFire.h * f.v, i); } });
+      const S = H.seq; if (!S || S.ph[S.i] !== 'warn') return;
+      const W = Z.warn, k = Math.min(1, S.t / S.T), mir = this.mirror();
+      const x0 = s.x + s.w + 70, x1 = s.x - 70, x = mir ? x1 + x0 - (x0 + (x1 - x0) * k) : x0 + (x1 - x0) * k;
+      const y = s.y + s.h * (W.y[0] + (W.y[1] - W.y[0]) * k);
+      const a = Math.min(1, k * 5, (1 - k) * 5);
+      this.blurOval(ctx, x, y, W.shadow.w, W.shadow.h, W.shadow.a * a);
+      this.drawRot(ctx, 'drone_l_fly', x, y - 4, W.far.h, 0, !mir, W.far.a * a);
+      ctx.save(); ctx.globalAlpha = a;
+      HG.ui.draw.text(ctx, HG.text.p2raid.wing, clamp(x, s.x + 34, s.x + s.w - 34), y + W.wing.dy, [W.wing.size, 800], W.wing.color, 'center');
+      ctx.restore();
+    }
+    // 코드로 그리는 불꽃 (판 불 칸과 같은 세 겹 모양, 흔들림)
+    drawFlame(ctx, cx, by, fw, fh, seed) {
+      const F = L2.hz.fire, w = 1 + 0.08 * Math.sin(this.t * Math.PI * 2 / this.P.raid.fire.wobble + seed * 1.7);
+      const flame = (ww, hh, col) => {
+        ctx.beginPath(); ctx.moveTo(cx, by - hh * w);
+        ctx.bezierCurveTo(cx + ww * 0.15, by - hh * 0.62 * w, cx + ww * 0.62, by - hh * 0.5, cx + ww * 0.5, by - hh * 0.2);
+        ctx.quadraticCurveTo(cx + ww * 0.42, by, cx, by);
+        ctx.quadraticCurveTo(cx - ww * 0.42, by, cx - ww * 0.5, by - hh * 0.2);
+        ctx.bezierCurveTo(cx - ww * 0.62, by - hh * 0.5, cx - ww * 0.15, by - hh * 0.62 * w, cx, by - hh * w);
+        ctx.fillStyle = col; ctx.fill();
+      };
+      ctx.save();
+      const g = ctx.createRadialGradient(cx, by - fh * 0.4, 0, cx, by - fh * 0.4, fh * 1.1); g.addColorStop(0, 'rgba(255,150,40,0.45)'); g.addColorStop(1, 'rgba(255,150,40,0)');
+      ctx.fillStyle = g; ctx.fillRect(cx - fh * 1.1, by - fh * 1.5, fh * 2.2, fh * 2.2);
+      flame(fw, fh, F.outer); flame(fw * 0.66, fh * 0.7, F.mid); flame(fw * 0.36, fh * 0.4, F.inner);
+      ctx.restore();
+    }
+    // 판과 장면 위: ② 큰 적기 통과 · ③ 폭탄 · ④ 드론 추락 · 주인공 말풍선
+    drawRaidOver(ctx) {
+      const H = this.hz, S = H.seq, Z = L2.hz, B = this.P.raid.big; if (!S) return;
+      const ph = S.ph[S.i], mir = this.mirror(), mx = (x) => mir ? 360 - x : x, bb = this.boardBox();
+      if (ph === 'pass') {
+        const P = Z.pass, G = this.lr ? P : P.tb, k = Math.min(1, S.t / S.T), x0 = mx(G.from[0]), x1 = mx(G.to[0]), x = x0 + (x1 - x0) * k, y = G.from[1] + (G.to[1] - G.from[1]) * k;
+        this.blurOval(ctx, x, y + P.shadow.dy, P.shadow.w, P.shadow.h, P.shadow.a);
+        const vx = x1 - x0, vy = G.to[1] - G.from[1], L = Math.hypot(vx, vy), ux = vx / L, uy = vy / L; // 속도선: 적기 뒤쪽
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,' + P.lineA + ')'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        for (const l of S.lines) { const bx = x - ux * l.back - uy * l.off, by = y - uy * l.back + ux * l.off; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - ux * l.len, by - uy * l.len); ctx.stroke(); }
+        ctx.restore();
+        this.drawRot(ctx, 'drone_l_fly', x, y, P.h, (mir ? 1 : -1) * P.tilt * Math.PI / 180, !mir, 1);
+      }
+      if (ph === 'bomb') {
+        const D = Z.bombDrone, k = Math.min(1, S.t / B.droneT), fx0 = mir ? 1 - D.from[0] : D.from[0], fx1 = mir ? 1 - D.to[0] : D.to[0];
+        const dp = (kk) => ({ x: bb.x + bb.w * (fx0 + (fx1 - fx0) * kk), y: bb.y + (D.from[1] + (D.to[1] - D.from[1]) * kk) * bb.h });
+        const p = dp(k);
+        if (S.t < B.droneT) this.drawRot(ctx, 'drone_l_bomb', p.x, p.y, D.h, 0, !mir, Math.min(1, (1 - k) * 4));
+        const r0 = dp(Math.min(1, B.release / B.droneT)), Bm = Z.bomb;
+        if (S.t >= B.release) for (const t of S.targets) {
+          const e = Math.min(1, (S.t - B.release) / B.fallT), q = e * e, tx = bb.x + (t.c + 0.5) * bb.cs, ty = bb.y + (t.r + 0.5) * bb.cs;
+          const bx = r0.x + (tx - r0.x) * q, by = r0.y + 20 + (ty - r0.y - 20) * q;
+          ctx.save(); ctx.strokeStyle = Bm.trail; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r0.x, r0.y + 20); ctx.lineTo(bx, by); ctx.stroke();
+          if (e < 1) { ctx.translate(bx, by); ctx.rotate(Math.atan2(ty - r0.y, tx - r0.x) - Math.PI / 2); HG.ui.draw.rr(ctx, -Bm.w / 2, -Bm.h / 2, Bm.w, Bm.h, Bm.w / 2); ctx.fillStyle = '#16120f'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = Bm.line; ctx.stroke(); }
+          ctx.restore();
+        }
+      }
+      if (ph === 'drop' && S.spot) {
+        const D = Z.drop, k = Math.min(1, S.t / S.T), p = this.dropPos(k);
+        this.drawRot(ctx, 'drone_s_hit', p.x, p.y, D.h, Math.sin(S.t * 22) * D.wob * Math.PI / 180, false, 1);
+      }
+      if (S.say) this.drawRaidBubble(ctx, S.say, Math.min(1, S.sayT * 8));
+    }
+    // 장면 속 주인공 옆 말풍선 (머리 오른쪽 옆, 칸 안에 맞춤 — 정함. ① 하늘 그림자와 겹치지 않게 머리 높이)
+    drawRaidBubble(ctx, str, a) {
+      const Bu = L2.hz.bubble, h = this.hero, s = this.scene, lh = Bu.font + 4;
+      ctx.save(); ctx.globalAlpha = a; ctx.font = '800 ' + Bu.font + 'px ' + HG.ui.font;
+      const lines = wrap(ctx, str, Bu.maxW), w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + Bu.padX * 2, hh = lines.length * lh + Bu.padY * 2;
+      const tipX = h.x + 8, tipY = h.foot - this.figH(h.img, this.heroScale) * 0.86;
+      const bx = clamp(tipX + Bu.gap, s.x + 4, s.x + s.w - 4 - w), by = clamp(tipY - hh / 2 + 10, Math.max(s.y, HG.ui.cfg.hud.h + HG.ui.cfg.hud.line) + 30, s.y + s.h - hh - 4);
+      sideBubble(ctx, bx, by, w, hh, Math.min(tipX, bx + 4), tipY);
+      ctx.fillStyle = HG.ui.T.color.line; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      lines.forEach((l, i) => ctx.fillText(l, bx + Bu.padX, by + Bu.padY + lh * (i + 0.5) + 1));
+      ctx.restore();
     }
     // 장면 칸 위쪽 양 끝 경보등 (0.6초마다 켜졌다 꺼짐)
     drawLamps(ctx, s) {
       if (!this.alarmOn || this.frozen) return;
-      const Lp = this.P.raid.lamp, on = Math.floor(this.t / Lp.every) % 2 === 0, Z = L2.hz;
+      const Lp = this.P.raid.lamp, S = this.hz.seq, every = S && S.ph[S.i] === 'warn' ? this.P.raid.big.lampEvery : Lp.every; // 수정 지시서 14: ① 예고 때 0.25초 간격
+      const on = Math.floor(this.t / every) % 2 === 0, Z = L2.hz;
       for (const x of [s.x + Lp.inset, s.x + s.w - Lp.inset]) {
         const y = Math.max(s.y, HG.ui.cfg.hud.h + HG.ui.cfg.hud.line) + Lp.inset; // 위아래 배치는 장면이 정보 띠 밑(y 0)부터라 띠 아래에서 15px (정함)
         if (on) { const g = ctx.createRadialGradient(x, y, 0, x, y, Lp.d * 1.3); g.addColorStop(0, 'rgba(255,70,50,0.55)'); g.addColorStop(1, 'rgba(255,70,50,0)'); ctx.fillStyle = g; ctx.fillRect(x - Lp.d * 1.3, y - Lp.d * 1.3, Lp.d * 2.6, Lp.d * 2.6); }
@@ -9020,6 +9247,7 @@ html, body {
     }
     pointer(type) {
       if (this.hz && this.hz.cut) { if (type === 'up') this.hz.cut.t = this.hz.cut.T; return true; } // 수정 지시서 13: 컷인은 누르면 바로 넘어감
+      if (this.hz && this.hz.seq) { if (type === 'up') this.hz.seq.fast = this.P.raid.big.fast; return true; } // 수정 지시서 14: 공습 중 누르면 남은 연출을 빨리 (결과는 같음)
       const cv = this.cv;
       if (cv) { if (type === 'up' && !cv.ended && !cv.dlg.advance()) cv.next(); return true; } // 상반신 대화 중: 누르면 다음 줄
       const tn = this.talkNow;
@@ -9106,6 +9334,7 @@ html, body {
     }
     updateDanger() {
       if (!this.raid || this.dz.gone || !this.play.rules.running) return;
+      if (this.hz) return; // 수정 지시서 14: 급강하 무인기 · 멈춰 서는 큰 무인기 장면 꾸밈은 뺌 (큰 공습·드론 추락과 겹침). 하늘 멀리 작은 무인기 떼만 남김
       const P = this.P.danger, f = this.movesLeft() / this.S.moves, dz = this.dz, s = this.scene;
       if (f <= P.dive && dz.lv < 1) { // 무인기 한 대가 급강하다 멀리서 터진다
         dz.lv = 1;
@@ -9217,7 +9446,7 @@ html, body {
       if (this.people) this.drawPeople(ctx, 'front'); // 뛰는 사람 · 웅크린 사람
       this.drawFx(ctx);
       this.drawDrones(ctx);
-      if (this.hz) this.drawAimDrone(ctx); // 수정 지시서 13: 조준하는 무인기 (예전: 장면 칸 안 붉은 깜빡임 drawRedLights — 화면 가장자리 붉은 빛으로 바뀜)
+      if (this.hz) this.drawRaidScene(ctx); // 수정 지시서 14: 장면 불꽃 · ① 하늘 그림자 (예전 13: 조준하며 맴도는 무인기 drawAimDrone · 그 전: 장면 칸 안 붉은 깜빡임 drawRedLights)
       this.drawSparks(ctx);
       ctx.restore();
       if (this.hz && z === 0) this.drawLamps(ctx, s0);
@@ -9318,7 +9547,7 @@ html, body {
       ctx.restore();
     }
     drawOver(ctx) {
-      if (this.hz) this.drawHazards(ctx); // 수정 지시서 13: 번질 곳 화살표 · 조준 · 섬광 · 쾅 · 피했다 · 김
+      if (this.hz) { this.drawHazards(ctx); this.drawRaidOver(ctx); } // 수정 지시서 13: 번질 곳 화살표 · 조준 · 섬광 · 쾅 · 피했다 · 김 / 14: 공습 연출
       this.drawFlies(ctx);
       const tn = this.talkNow;
       if (tn) {
