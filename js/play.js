@@ -1,0 +1,370 @@
+// 스테이지 플레이 화면: 옆 단면 장면 + 판 + 상단 정보 띠 + 일시정지 + ?dev (수정 지시서 2)
+(function () {
+  const HG = (window.HG = window.HG || {});
+  const { Tweener } = HG.util;
+  const D = () => HG.ui.draw;
+
+  class PlayScreen {
+    // opt: { stageId, tutorial: bool, onWin, onFail, onTitle, onRetry, onList }
+    constructor(opt) {
+      this.opt = opt;
+      this.music = 'play';                 // 플레이 곡 (2026-12-05 사용자 요청)
+      this.st = HG.stages.make(opt.stageId, opt.helpLv || 0); // 실패 도움 단계를 넣은 사본 (수정 지시서 6)
+      // 판 자리: 프롤로그 값(HG.layout.board0)에 모드가 정한 값을 덮어씀 (2부 좌우 배치 4×12 판). 프롤로그는 그대로
+      const M0 = this.st.mode && HG.modes && HG.modes[this.st.mode];
+      if (!HG.layout.board0) HG.layout.board0 = HG.layout.board;
+      HG.layout.board = Object.assign({}, HG.layout.board0, M0 && M0.boardAt ? M0.boardAt(this.st) : null);
+      if (M0 && M0.prepare) M0.prepare(this.st);
+      this.tw = new Tweener();            // 판 시간 (일시정지 때 멈춤)
+      this.board = new HG.Board(this.st, this.tw, (n, d) => this.onBoard(n, d));
+      this.view = new HG.BoardView(this.board);
+      this.rules = new HG.Rules(this.st, this.board, (n, d) => this.onRules(n, d));
+      // 스테이지 2~6: 모드 하나가 장면 + 규칙 + 상단 정보를 맡는다 (js/modes/). 스테이지 1은 SideScene + 잠금 규칙
+      const M = this.st.mode && HG.modes && HG.modes[this.st.mode];
+      this.mode = M ? new M(this) : null;
+      this.scene = this.mode || new HG.scene.SideScene(this.st);
+      if (this.mode) {
+        if (this.mode.judge) this.rules.judge = () => this.mode.judge();
+        if (this.mode.hintPref) this.board.hintPref = (cells, colors) => this.mode.hintPref(cells, colors);
+      }
+      this.paused = false;
+      this.holdTime = false;               // 튜토리얼·대화 중 시간 멈춤
+      this.locksShown = this.board.locksLeft();
+      // 위쪽 정보 띠 (수정 지시서 5): 압력계 = 남은 시간 비율, 램프 = 처음 잠금 수 (풀린 만큼 초록)
+      this.totalTime = this.rules.time;
+      this.lampN = this.locksShown;
+      this.lampFlash = new Array(this.lampN).fill(0);
+      this.t = 0;
+      this.scene.setTime(this.rules.time);
+      this.tools = this.st.tools ? new HG.ToolBar(this) : null; // 도구 3종 (수정 지시서 4)
+      this.mission = new HG.Mission(this);                        // 미션 안내 (수정 지시서 6)
+      this.cutin = new HG.CutIn(this);                            // 아이템 컷인 (수정 지시서 7)
+      this.tension = new HG.Tension(this);                        // 공통 긴장 연출 (수정 지시서 7)
+      // 스테이지 1 힌트: 잠금 바로 옆에서 맞추는 수를 가장 먼저 (수정 지시서 6)
+      if (!this.mode) this.board.hintPref = (cells) => cells.some(([r, c]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dr, dc]) => { const k = this.board.cell(r + dr, c + dc); return k && k.lock > 0; }));
+    }
+
+    enter() {
+      const ui = HG.ui, cfg = ui.cfg;
+      ui.clear();
+      this.hud = ui.layer(10);
+      // 수정 지시서 27 (3-3): 소리 버튼 왼쪽에 둥근 "?" 규칙 버튼 (지름 28, roundButton이 40×40 터치 영역 자동 보장)
+      if (HG.ruleUI) {
+        const qx = cfg.soundBtn.cx - 38, qy = cfg.soundBtn.cy;
+        this.helpBtn = ui.roundButton(this.hud, null, qx, qy, 28, () => {
+          if (this.paused || this.rules.ending) return;
+          this.paused = true;
+          HG.ruleUI.showModal(this.st.id, () => { this.paused = false; });
+        }, { label: '?', aria: HG.text.ruleUi.modalTitle });
+        this.helpBtn.style.display = 'none';
+      }
+      ui.soundButton(this.hud, cfg.soundBtn.cx, cfg.soundBtn.cy, cfg.soundBtn.d);
+      ui.roundButton(this.hud, 'pause', cfg.pauseBtn.cx, cfg.pauseBtn.cy, cfg.pauseBtn.d, () => this.pause(), { aria: HG.text.aria.pause });
+      if (this.tools) this.tools.makeAria(this.hud);
+      if (HG.dev) this.makeDev();
+      this.updateHud();
+      // 시작 장면에서 넘어오면: 퍼즐판이 0.4초 동안 밝아진 뒤 시간이 흐르기 시작한다
+      const dim = this.scene.boardDim;
+      const ready = dim.a > 0 ? this.scene.tw.to(dim, { a: 0 }, 0.4) : Promise.resolve();
+      // 수정 지시서 27: 새 장치 자동 카드(처음만) → 임무 카드 → 튜토리얼(처음만) → 판 처음 대화 → 시작
+      ready.then(() => (!this.opt.retry && HG.ruleUI ? HG.ruleUI.showAuto(this.st.id) : null))
+        .then(() => this.mission.card(!!this.opt.retry))
+        .then(() => (this.opt.tutorial ? this.runTutorial() : null))
+        .then(() => (this.mode && this.mode.preStart ? this.mode.preStart() : null)) // 2부: 판 처음 상반신 대화 (수정 지시서 11). 프롤로그 모드에는 없음
+        .then(() => {
+          if (this.helpBtn) this.helpBtn.style.display = '';
+          this.start();
+          this.mission.begin();
+        });
+    }
+    start() { this.rules.start(); if (this.mode && this.mode.onStart) this.mode.onStart(); }
+
+    // ---------- 튜토리얼 (처음 할 때만) ----------
+    // 판 위에 말풍선으로 하나씩, 화면을 누르면 다음. 안내 중에는 시간이 멈춘다.
+    runTutorial() {
+      if (this.mode) { // 스테이지 2~6: 모드가 정한 말풍선 (없으면 건너뜀)
+        const steps = this.mode.tutorialSteps ? this.mode.tutorialSteps() : null;
+        return steps && steps.length ? this.runBubbles(steps) : null;
+      }
+      const B = HG.layout.board, cs = B.cell, T = HG.text.tutorial;
+      const mv = this.board.findMoves()[0];
+      const ctr = ([r, c]) => ({ x: B.x + (c + 0.5) * cs, y: B.y + (r + 0.5) * cs });
+      const steps = [];
+      if (mv) {
+        const a = ctr(mv[0]), b = ctr(mv[1]);
+        const x0 = Math.min(a.x, b.x) - cs / 2, y0 = Math.min(a.y, b.y) - cs / 2;
+        const hole = { x: x0, y: y0, w: Math.abs(a.x - b.x) + cs, h: Math.abs(a.y - b.y) + cs };
+        steps.push({ text: T[0], hole, finger: [a, b] });
+      } else steps.push({ text: T[0], hole: { x: B.x, y: B.y, w: cs * 7, h: cs * 7 } });
+      const locks = this.st.locks;
+      const rs = locks.map((l) => l[0]), cs2 = locks.map((l) => l[1]);
+      steps.push({ text: T[1], hole: { x: B.x + Math.min(...cs2) * cs, y: B.y + Math.min(...rs) * cs, w: (Math.max(...cs2) - Math.min(...cs2) + 1) * cs, h: (Math.max(...rs) - Math.min(...rs) + 1) * cs } });
+      steps.push({ text: T[2], hole: { x: 4, y: 3, w: 78, h: 38 } }); // 상단 왼쪽 남은 시간 (압력계 + 숫자)
+      return this.runBubbles(steps);
+    }
+    // 판 도중 말풍선 (스테이지 3 첫 내리치기 등): 시간이 멈추고, 누르면 이어짐
+    tip(text, hole) {
+      if (this.tut || this.rules.ending) return Promise.resolve();
+      return this.runBubbles([{ text, hole }]);
+    }
+    // 말풍선 여러 개를 차례로 (판 위에 구멍 + 말풍선). 안내 중에는 시간이 멈춘다
+    runBubbles(steps) {
+      this.holdTime = true; this.board.enabled = false;
+      // 말풍선 글자: 크림 바탕 위 진한 갈색 (수정 지시서 2 — 16px 굵게, 줄 간격 22px, 안쪽 여백 12px, 최대 폭 300px)
+      const Bc = HG.ui.cfg.bubble, C = HG.colors;
+      const box = HG.ui.el('div', 'abs', { width: 'max-content', maxWidth: Bc.maxW + 'px', padding: Bc.pad + 'px', zIndex: 15, wordBreak: 'keep-all' }, this.hud);
+      // 글자는 캔버스에 그림 (2026-12-06 삼성 인터넷 다크 모드가 HTML 글자색을 바꿔 안 보이던 문제. 예전: div 글자)
+      const tc = HG.ui.textCanvas(box), F = (px) => '700 ' + px + 'px ' + HG.ui.font;
+      const txt = { set textContent(v) {
+        tc.set([{ text: v, font: F(Bc.font), color: C.line, lineH: Bc.lineH }, { text: HG.text.tutorialMore, font: F(Bc.more), color: C.brassDark, lineH: 16, align: 'right', top: 2 }], Bc.maxW - Bc.pad * 2);
+      } };
+      return new Promise((done) => {
+        let i = 0;
+        const show = () => {
+          const st = steps[i];
+          txt.textContent = st.text;
+          // 글자 크기에 맞춰 말풍선 크기를 정하고, 대상 아래 공간이 넉넉하면 아래, 아니면 위
+          const bw = box.offsetWidth, bh = box.offsetHeight;
+          const below = st.hole.y + st.hole.h + 18 + bh < 630;
+          const by = below ? st.hole.y + st.hole.h + 18 : st.hole.y - 18 - bh;
+          const bx = Math.max(10, Math.min(350 - bw, st.hole.x + st.hole.w / 2 - bw / 2));
+          st.bubble = { x: bx, y: by, w: bw, h: bh, tx: st.hole.x + st.hole.w / 2, ty: below ? st.hole.y + st.hole.h + 2 : st.hole.y - 2 };
+          Object.assign(box.style, { left: bx + 'px', top: by + 'px' });
+          this.tut = st; this.tutT = 0;
+        };
+        this.tutNext = () => {
+          if (this.tutT < 0.3) return; // 실수로 두 번 넘기지 않게
+          HG.sfx.play('tap');
+          i++;
+          if (i >= steps.length) { this.tut = null; this.tutNext = null; box.remove(); this.holdTime = false; if (this.rules.running) this.board.enabled = true; done(); }
+          else show();
+        };
+        show();
+      });
+    }
+    drawTutorial(ctx) {
+      const st = this.tut, h = st.hole, d = D();
+      ctx.save();
+      d.rr(ctx, h.x, h.y, h.w, h.h, 10); // rr이 새 경로를 시작하므로 바깥 사각형은 그다음에 더한다
+      ctx.rect(0, 0, 360, 640);
+      ctx.fillStyle = 'rgba(8,10,25,0.55)'; ctx.fill('evenodd');
+      d.rr(ctx, h.x, h.y, h.w, h.h, 10); ctx.lineWidth = 3; ctx.strokeStyle = HG.colors.text; ctx.stroke();
+      ctx.restore();
+      const b = st.bubble;
+      d.bubble(ctx, b.x, b.y, b.w, b.h, b.tx, b.ty);
+      if (st.finger) {
+        const [p, q] = st.finger, k = 0.5 - 0.5 * Math.cos(this.tutT * 3); // 두 블록 사이 왕복
+        d.finger(ctx, p.x + (q.x - p.x) * k, p.y + (q.y - p.y) * k + 6);
+      }
+    }
+    exit() { HG.ui.clear(); }
+
+    // ---------- 판·규칙 신호 → 장면 (보여 주기만 — 남은 시간과 팔 위치는 바꾸지 않는다) ----------
+    onBoard(name, d) {
+      const sc = this.scene;
+      if (this.tools) this.tools.onBoard(name, d);
+      this.mission.onBoard(name, d);
+      if (this.mode) { if (this.mode.onBoard) this.mode.onBoard(name, d); return; }
+      if (name === 'match') sc.onMatch(d);
+      if (name === 'unlock') sc.onUnlock(d.index);
+      if (name === 'special') sc.onSpecial(d);
+      if (name === 'combo') sc.onCombo(d);
+    }
+    onRules(name, d) {
+      const sc = this.scene;
+      if (name === 'debrisWarn' && sc.onDebrisWarn) sc.onDebrisWarn(d);
+      if (name === 'debrisIn' && sc.onDebrisIn) sc.onDebrisIn(d);
+      if (name === 'win' || name === 'fail') HG.sfx.music.want(null, 0.8); // 판이 끝나면 플레이 곡을 줄임
+      if (name === 'win') this.win();
+      if (name === 'fail') this.fail();
+    }
+    // 퍼즐을 다 풀면 시간과 팔이 그 자리에서 멈추고 성공 장면으로
+    async win() {
+      this.scene.freeze();
+      HG.haptic.play('win');
+      await this.scene.tw.wait(0.5);
+      if (this.mode && this.mode.winTalk) await this.mode.winTalk(); // 2부: 판 끝 대사 (+ 징조)
+      HG.save.markCleared(this.st.id);
+      HG.sfx.play('win');
+      this.opt.onWin && this.opt.onWin();
+    }
+    async fail() {
+      HG.sfx.play('fail'); HG.haptic.play('fail');
+      this.helpUp = HG.flow && HG.flow.failed ? HG.flow.failed(this.st.id) : false; // 다음 판이 쉬워지는지
+      await this.scene.failSequence();
+      this.showFail();
+    }
+    // 실패 결과 창 (지시서 5): panel x 40–320, y 190–450, 리본 제목, 판 테두리 red 번짐 1초. 주 = 다시 하기, 보조 = 스테이지 목록
+    showFail() {
+      // 수정 지시서 27·29 (화면 ④): 2·3부 실패 창 (넓은 다시 하기 + 나란히 규칙 보기·스테이지 목록)
+      const T = HG.text.fail, id = this.st.id;
+      if (HG.text.stageHelp && HG.text.stageHelp[id] && HG.ruleUI) {
+        const RU = HG.text.ruleUi;
+        const L = HG.ui.win(40, {
+          x: 24, y: 122, w: 312, h: 404, ribbon: HG.text.failRibbon(id), glow: 'red',
+          buttons: [
+            { label: T.retry, fn: () => this.opt.onRetry(), kind: 'primary', y: 392, w: 264, h: 48 },
+          ],
+        });
+        HG.ui.button(L.box, RU.btnRules, 48 + 63, 452, () => HG.ruleUI.showModal(id), 126, { kind: 'secondary', h: 44 });
+        HG.ui.button(L.box, T.list, 186 + 63, 452, () => this.opt.onList(), 126, { kind: 'secondary', h: 44 });
+        this.mission.failContent(L.box, this.helpUp, 148);
+        return;
+      }
+      // 수정 지시서 6: 실패 아이콘 + 이유를 크게, 얼마나 가까웠는지, 한 줄 팁 (다음 판 알림 문구는 사용자 요청으로 뺌)
+      const L = HG.ui.win(40, {
+        x: 40, y: 160, w: 280, h: 330, ribbon: HG.text.failRibbon(id), glow: 'red',
+        buttons: [
+          { label: T.retry, fn: () => this.opt.onRetry(), kind: 'primary', y: 340 },
+          { label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 410 },
+        ],
+      });
+      this.mission.failContent(L.box, this.helpUp, 178);
+    }
+
+    // ---------- 일시정지 (지시서 5) ----------
+    // 뒤 화면을 검은 남색 60%로 덮고, panel x 40–320, y 150–500 + 리본 「잠시 멈춤」.
+    // 버튼: ▶ 계속하기(주, y 196) → 다시 하기(보조, y 262) → 스테이지 목록(보조, y 322).
+    // 가는 줄(y 390) 아래 소리·진동 동그라미 지름 48, 중심 (140, 436) / (220, 436), 오른쪽 아래 켜짐/꺼짐 불.
+    pause() {
+      if (this.paused || this.rules.ending) return;
+      this.paused = true;
+      const T = HG.text.pause, ui = HG.ui, TK = ui.T;
+      // 수정 지시서 27: 잠시 멈춤 창에 "규칙 보기" 버튼 추가 (계속하기와 다시 하기 사이)
+      const hasRules = !!HG.ruleUI;
+      const dy = hasRules ? 58 : 54;
+      const buttons = [
+        { label: T.resume, fn: () => { L.close(); this.paused = false; }, kind: 'primary', y: 196 - 24 + dy, h: 48 },
+      ];
+      if (hasRules) {
+        buttons.push({ label: HG.text.ruleUi.btnRules, fn: () => HG.ruleUI.showModal(this.st.id), kind: 'secondary', y: 252 - 24 + dy, h: 44 });
+        buttons.push({ label: T.retry, fn: () => this.opt.onRetry(), kind: 'secondary', y: 304 - 24 + dy, h: 44 });
+        buttons.push({ label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 356 - 24 + dy, h: 44 });
+      } else {
+        buttons.push({ label: T.retry, fn: () => this.opt.onRetry(), kind: 'secondary', y: 262 - 24 + dy, h: 50 });
+        buttons.push({ label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 322 - 24 + dy, h: 50 });
+      }
+      const lineY = (hasRules ? 412 : 390) - 24 + dy;
+      const L = this.pauseLayer = ui.win(45, {
+        x: 40, y: 150 - 30, w: 280, h: (hasRules ? 396 : 350) + dy, ribbon: T.ribbon,
+        buttons,
+      });
+      if (this.mission.hasCard()) this.mission.rows(L.box, 62, 142, 236, this.mission.cardText(), 0.75);
+      ui.el('div', 'abs', { left: '60px', top: lineY + 'px', width: '240px', height: '1px', background: TK.color.brassDark }, L.box);
+      const vibe = HG.haptic.supported; // 진동을 지원하지 않으면 진동 버튼을 숨기고 소리 버튼을 가운데로
+      ui.soundButton(L.box, vibe ? 140 : 180, lineY + 38, 44, { lamp: true });
+      if (vibe) {
+        ui.roundButton(L.box, 'vibe', 220, lineY + 38, 44, (b) => { HG.haptic.toggle(); HG.haptic.play('tool'); b.refresh(); }, {
+          off: () => !HG.haptic.on, lamp: () => HG.haptic.on,
+          aria: () => (HG.haptic.on ? HG.text.aria.vibeOff : HG.text.aria.vibeOn),
+        });
+      }
+    }
+
+    // ---------- ?dev ----------
+    makeDev() {
+      const box = HG.ui.el('div', 'dev', null, this.hud);
+      const btn = (label, fn) => { const b = HG.ui.el('button', null, null, box, label); b.onclick = (e) => { e.stopPropagation(); fn(); }; };
+      btn('즉시 성공', () => {
+        if (this.mode) return this.mode.devWin();
+        for (const row of this.board.grid) for (const k of row) k.lock = 0;
+        this.scene.lamps.forEach((_, i) => this.scene.onUnlock(i));
+      });
+      btn('즉시 실패', () => { if (this.mode) return this.mode.devFail(); this.rules.time = 0.01; });
+      btn('시간 +10', () => { this.rules.time += 10; });
+      btn('시간 -10', () => { this.rules.time = Math.max(0.5, this.rules.time - 10); });
+      this.devStat = HG.ui.el('div', 'stat', null, box, '');
+    }
+
+    // 시간을 멈출 까닭이 지금 남아 있는가: 컷인 · 튜토리얼 · 소총 발사 장면
+    holdReason() { return !!(this.cutin.active || this.tut || (this.mode && this.mode.rifle)); }
+
+    // ---------- 매 프레임 ----------
+    update(dt) {
+      this.t += dt;
+      if (!this.paused) {
+        this.tw.update(dt);
+        this.board.update(dt);
+        this.view.update(dt); // 누른 블록 크기·따라오기, 기억해 둔 밀기 실행
+        if (this.tut) this.tutT += dt;
+        if (!this.holdTime) this.rules.update(dt);
+        if (this.tools) this.tools.update(dt);
+        this.cutin.update(dt);
+        this.tension.update(dt);
+        this.scene.setTime(this.rules.time);
+        this.scene.update(dt, this.rules.running && !this.holdTime);
+      }
+      this.updateHud();
+      this.mission.update(dt);
+      for (let i = 0; i < this.lampFlash.length; i++) if (this.lampFlash[i] > 0) this.lampFlash[i] = Math.max(0, this.lampFlash[i] - dt / HG.ui.T.lamp.flashT);
+    }
+    // 컷신이 이 화면을 뒤에 그릴 때 (시간은 흐르지 않음)
+    idle(dt) {
+      this.t += dt;
+      this.tw.update(dt);
+      this.board.update(dt);
+      this.scene.setTime(this.rules.time);
+      this.scene.update(dt, false);
+    }
+    updateHud() {
+      const n = this.board.locksLeft();
+      if (n !== this.locksShown) {
+        // 램프가 하나 켜질 때마다 0.2초 하얀 번쩍 (딸깍 소리는 잠금이 풀릴 때 이미 남)
+        for (let i = this.lampN - this.locksShown; i < this.lampN - n; i++) if (i >= 0 && i < this.lampN) this.lampFlash[i] = 1;
+        this.locksShown = n;
+      }
+      if (this.devStat) {
+        const r = this.rules;
+        this.devStat.textContent = ['fps ' + (HG.fps | 0), '시간 ' + r.time.toFixed(1), '잠금 ' + n, '잔해시계 ' + r.debrisClock.toFixed(1), 'busy ' + this.board.busy].concat(this.mode && this.mode.devText ? this.mode.devText() : []).join('\n');
+      }
+    }
+
+    // 장면 + 판 + 상단 정보 띠 (컷신에서도 이것을 그린다)
+    drawWorld(ctx) {
+      const sc = this.scene, B = HG.layout.board;
+      sc.drawBack(ctx);
+      if (this.tension) this.tension.drawScene(ctx); // 램프 불빛 흔들림 · 천장 먼지
+      const bd = this.board, kick = bd.kx || bd.ky; // 특수 블록 판 흔들림
+      const off = this.mode && this.mode.boardOff; // 2부: 판을 깨면 판·도구·목표 띠가 화면 밖으로 밀려남 (수정 지시서 11). 프롤로그는 없음
+      if (off) { ctx.save(); ctx.translate(off.x, off.y); }
+      if (kick) { ctx.save(); ctx.translate(bd.kx, bd.ky); }
+      this.view.drawFrame(ctx);
+      this.view.draw(ctx, this.t);
+      if (kick) ctx.restore();
+      if (sc.boardDim.a > 0) { ctx.fillStyle = 'rgba(0,0,0,' + sc.boardDim.a + ')'; ctx.fillRect(B.x - 10, B.y - 10, B.cell * B.cols + 20, B.cell * B.rows + 20); }
+      if (this.tools) this.tools.drawOnBoard(ctx);
+      if (off) ctx.restore();
+      const tools = this.tools ? (c) => { if (off) { c.save(); c.translate(off.x, off.y); } this.tools.draw(c); if (off) c.restore(); } : null;
+      sc.drawFront(ctx, tools); // 도구 버튼은 팔·인물·경보빛 위
+      // 위쪽 정보 띠는 경보빛 위 (지시서 5: 띠는 불투명한 계기판)
+      if (this.mode) { D().hudBase(ctx); this.mode.drawHud(ctx, this.t); }
+      else D().hudBand(ctx, this.rules.time, this.totalTime, this.lampN, Math.max(0, this.lampN - this.board.locksLeft()), this.lampFlash, this.t);
+      if (this.mode && this.mode.drawTop) this.mode.drawTop(ctx); // 띠 위 (무기 바뀜·용품 받기·방송 창)
+    }
+    draw(ctx) {
+      this.drawWorld(ctx);
+      this.tension.drawOver(ctx);       // 가장자리 어둠(심장 박동) · 외침 말풍선
+      const off = this.mode && this.mode.boardOff;
+      if (off) { ctx.save(); ctx.translate(off.x, off.y); }
+      this.mission.drawLabel(ctx);     // 목표 이름표 (상단 정보 아래, 플레이 화면에만)
+      if (!this.cutin.active) this.mission.drawOver(ctx, this.t); // 시작 직후 강조·위험 표시·말풍선 (컷인 중에는 쉼)
+      if (off) ctx.restore();
+      this.cutin.draw(ctx);              // 아이템 컷인 (장면 칸 안)
+      if (this.tut) this.drawTutorial(ctx);
+      if (this.mode && this.mode.drawConvo) this.mode.drawConvo(ctx); // 2부 상반신 대화 (맨 위)
+    }
+
+    pointer(type, x, y) {
+      if (this.paused) return;
+      if (this.mode && this.mode.pointer && this.mode.pointer(type, x, y)) return; // 2부 판 끝 대사: 누르면 넘김
+      if (this.tut) { if (type === 'up' && this.tutNext) this.tutNext(); return; }
+      if (this.cutin.pointer(type)) return; // 컷인 중: 누르면 넘어감
+      if (this.tools && this.tools.pointer(type, x, y)) return;
+      if (type === 'down') this.view.pointerDown(x, y);
+      else if (type === 'move') this.view.pointerMove(x, y);
+      else this.view.pointerUp(x, y);
+    }
+  }
+
+  HG.PlayScreen = PlayScreen;
+})();
