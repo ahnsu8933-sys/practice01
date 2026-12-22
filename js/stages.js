@@ -774,7 +774,103 @@
   pairGoal(150, { material: 40, parts: 40 });
   pairGoal(152, { material: 37, energy: 41 });
   pairGoal(154, { material: 40, medical: 68 });
-  HG.stages.last = 155;
+
+  // 5부 2장 · 집을 짓는 실 (스테이지 156~162). 시작 값(실제 게임 100회로 조정).
+  function part5ch2(id, who, block, need, moves, bg, extra = {}) {
+    const S = { need, moves, ...extra };
+    const kind = S.any ? 'rest' : 'build';
+    HG.stages[id] = p2(id, who, kind, {
+      mode: 'p5ch2', part: 5, block, rows: 7, cols: 7, lay: 'TB', colors: P2_LR.slice(),
+      fixedGoal: true, S, bg: [bg, null, null],
+    });
+  }
+  part5ch2(156, 'neoul', 'parts', 51, 22, 'p5c2_hangar_site', { buildBar: 'frame' });
+  part5ch2(157, 'neoul', 'parts', 96, 24, 'p5c2_hangar_frame', { buildBar: 'roof' });
+  part5ch2(158, 'neoul', 'parts', 56, 24, 'p5c2_hangar_roof', {
+    web: { every: 3, len: 3, max: 16, start: [] },
+  });
+  part5ch2(159, 'neoul', 'parts', 106, 26, 'p5c2_hangar_roof', {
+    web: { every: 3, len: 4, max: 16, start: [[[3, 1], [3, 2], [3, 3], [3, 4]]] },
+  });
+  part5ch2(160, 'neoul', 'parts', 248, 24, 'p5c2_hangar_roof', {
+    partsAny: { parts: 48, any: 200 },
+    web: {
+      every: 0, len: 4, max: 16,
+      start: [
+        [[1, 1], [2, 1], [3, 1], [4, 1]],
+        [[3, 3], [3, 4], [3, 5], [3, 6]],
+        [[5, 2], [5, 3], [5, 4], [5, 5]],
+      ],
+    },
+  });
+  part5ch2(161, 'neoul', 'parts', 117, 28, 'p5c2_hangar_done', {
+    buildBar: 'door',
+    web: {
+      every: 2, len: 4, max: 20,
+      start: [
+        [[1, 0], [1, 1], [1, 2], [1, 3]],
+        [[2, 5], [3, 5], [4, 5], [5, 5]],
+      ],
+    },
+  });
+  part5ch2(162, 'neoul', 'parts', 205, 22, 'p5c2_hangar_night', { any: true });
+  pairGoal(157, { parts: 48, material: 48 });
+  pairGoal(159, { parts: 53, medical: 53 });
+  pairGoal(161, { parts: 55, energy: 62 });
+
+  // 5부 3장 · 퍼지는 씨앗 (스테이지 163~169). 시작 값(실제 게임 100회로 조정).
+  function part5ch3(id, who, block, need, moves, bg, extra = {}) {
+    const S = { need, moves, ...extra };
+    const kind = S.any ? 'rest' : 'build';
+    HG.stages[id] = p2(id, who, kind, {
+      mode: 'p5ch3', part: 5, block, rows: 7, cols: 7, lay: 'TB', colors: P2_LR.slice(),
+      fixedGoal: true, S, bg: [bg, null, null],
+    });
+  }
+  part5ch3(163, 'nuri', 'medical', 92, 22, 'p5c3_clinic_tent', { buildBar: 'floor' });
+  part5ch3(164, 'nuri', 'material', 56, 24, 'p5c3_clinic_floor', { buildBar: 'clinic' });
+  part5ch3(165, 'nuri', 'medical', 56, 24, 'p5c3_clinic_built', {
+    seed: { every: 3, n: 1, max: 14, start: [] },
+  });
+  part5ch3(166, 'nuri', 'medical', 124, 26, 'p5c3_clinic_built', {
+    seed: { every: 4, n: 2, max: 16, start: [[4, 2], [2, 4]] },
+  });
+  part5ch3(167, 'nuri', 'medical', 248, 24, 'p5c3_clinic_built', {
+    medAny: { medical: 48, any: 200 },
+    seed: { every: 0, n: 0, max: 16, start: [[1, 1], [2, 4], [4, 2], [4, 5], [5, 1], [6, 4]] },
+  });
+  part5ch3(168, 'nuri', 'medical', 130, 28, 'p5c3_clinic_built', {
+    seed: { every: 3, n: 2, max: 18, start: [[5, 2], [4, 5], [2, 1], [1, 4]] },
+  });
+  part5ch3(169, 'nuri', 'medical', 205, 22, 'p5c3_clinic_evening', { any: true });
+  pairGoal(163, { medical: 46, material: 46 });
+  pairGoal(166, { medical: 62, energy: 62 });
+  pairGoal(168, { medical: 64, parts: 66 });
+
+  // 5부 4장 · 우리라고 부르는 목소리 (스테이지 170~177). 시작 값은 지시서 5장, 실제 게임 100회로 조정.
+  // fake: every 차례마다 예고된 블록 n개가 가짜로 (0이면 새로 생기지 않음), max 판에 있을 수 있는 가짜 수, start 처음 가짜 수, dead 처음부터 굳은 돌 [줄, 열]
+  function part5ch4(id, block, need, moves, bg, extra = {}) {
+    HG.stages[id] = p2(id, 'sol', extra.any ? 'rest' : 'build', {
+      mode: 'p5ch4', part: 5, block, rows: 7, cols: 7, lay: 'TB', colors: P2_LR.slice(),
+      fixedGoal: true, S: { need, moves, ...extra }, bg: [bg, null, null],
+    });
+  }
+  part5ch4(170, 'energy', 48, 22, 'p4c2_park_morning', { buildBar: 'tower' });
+  part5ch4(171, 'energy', 96, 24, 'p5c4_station_tower', { buildBar: 'radio' });
+  part5ch4(172, 'energy', 63, 24, 'p5c4_station_built', { fake: { every: 3, n: 4, max: 12, start: 0 } });
+  part5ch4(173, 'energy', 148, 26, 'p5c4_station_built', { fake: { every: 3, n: 5, max: 14, start: 4 } });
+  part5ch4(174, 'energy', 254, 24, 'p5c4_station_built', {
+    energyAny: { energy: 54, any: 200 },
+    fake: { every: 0, n: 0, max: 14, start: 14, dead: [[2, 2], [4, 4], [5, 1]] },
+  });
+  part5ch4(175, 'energy', 100, 24, 'p5c4_station_built', { buildBar: 'speaker' });
+  part5ch4(176, 'energy', 168, 28, 'p5c4_station_built', { buildBar: 'route', fake: { every: 2, n: 8, max: 20, start: 8 } });
+  part5ch4(177, 'energy', 205, 22, 'p5c4_station_sunset', { any: true });
+  pairGoal(171, { energy: 48, parts: 48 });
+  pairGoal(173, { energy: 74, medical: 74 });
+  pairGoal(175, { energy: 50, material: 50 });
+  pairGoal(176, { energy: 84, parts: 84 });
+  HG.stages.last = 177;
 
   // 2부 판단 판의 잔해 자리: 맨 위 두 줄은 비우고, 한 줄에 최대 (열 수 − 2)개, 서로 위아래로 붙지 않게. 그중 hard개는 2단계
   // 수정 지시서 9: 잔해가 15개로 늘면 무작위로 하나씩 고르다 가끔(약 1%) 자리가 막혀 덜 놓임 → 규칙은 그대로 두고 다 놓일 때까지 처음부터 다시 (최대 50번)

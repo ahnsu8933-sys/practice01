@@ -157,6 +157,11 @@
     wreck: { name: '밀려오는 잔해', what: '오른쪽 물에서 공장 조각이 밀려와 판 오른쪽 줄로 들어와요. 파란 테두리는 다음에 들어올 칸이에요.', how: '조각 바로 옆에서 블록을 맞추면 부서져요.', why: '조각이 쌓이면 맞출 곳이 줄어 이동이 모자라요.', pic: 'wreck' }, // 임시
     // ---- 5부 1장 (모두 임시) ----
     octo: { name: '문어 다리', what: '문어 다리가 판 아래 줄부터 한 줄씩 덮어요. 다리가 덮은 칸은 쓸 수 없어요. 점선은 다음에 덮을 줄이에요.', how: '다리 바로 위나 옆에서 블록을 맞추면, 맞춘 블록 수만큼 다리가 풀려요. 자재 블록이면 두 배로 풀려요. 저절로 이어서 터진 블록은 세지 않아요.', why: '다리 {legFail}개가 판을 덮으면 실패예요.', pic: 'octo', gauge: 'octo' }, // 임시
+    // ---- 5부 2·3장 (모두 임시) ----
+    web: { name: '거미줄', what: '하얀 실이 블록 여러 개를 한 줄로 묶어요. 묶인 블록은 움직일 수 없어요. 흰 테두리는 다음에 묶일 자리예요.', how: '묶인 칸 바로 옆에서 블록을 맞추면 실이 풀려요. 부품 블록으로 맞추면 한 칸 더 풀려요.', why: '실이 많아지면 맞출 곳이 줄어 이동이 모자라요.', pic: 'web' }, // 임시
+    seed: { name: '씨앗과 새싹', what: '씨앗이 앉은 블록은 움직일 수 없어요. 그냥 두면 새싹이 되고, 옆 칸에 씨앗을 하나 더 퍼뜨려요.', how: '바로 옆에서 맞춰요. 노란 씨앗은 한 번, 초록 새싹은 두 번이에요. 의료 블록으로 맞추면 새싹도 한 번에 없어져요.', why: '새싹이 퍼지면 맞출 곳이 줄어 이동이 모자라요.', pic: 'seed' }, // 임시
+    // ---- 5부 4장 (모두 임시) ----
+    fake: { name: '가짜 블록', what: '보라 테두리와 달 표시가 있으면 가짜예요. 점선과 숫자가 있는 블록은 곧 가짜가 돼요.', how: '가짜 바로 옆에서 진짜끼리 맞추면 들통나서 진짜로 돌아와요. 에너지 블록으로 맞추면 둘레의 가짜가 한꺼번에 들통나요. 곧 가짜가 될 블록은 먼저 맞춰 없애도 돼요.', why: '가짜를 섞어서 맞추면 회색 돌로 굳어서 길을 막아요.', pic: 'fake' }, // 임시
   };
 
   // 이동 소진 공통 문구 (임시)
@@ -165,6 +170,9 @@
     ['special', '4개·5개를 맞춰 특수 블록 만들기'], // 임시
     ['target', '목표 블록부터 먼저 맞추기'], // 임시
   ];
+  const WEB_TIPS = [...MOVE_TIPS, ['web', '묶인 칸 바로 옆에서 맞추기']]; // 임시 (5부 2장)
+  const SEED_TIPS = [...MOVE_TIPS, ['seed', '씨앗일 때 바로 없애기']]; // 임시 (5부 3장)
+  const FAKE_TIPS = [...MOVE_TIPS, ['fake', '가짜 옆에서 진짜끼리 맞추기']]; // 임시 (5부 4장)
   T.ruleUi = {
     newPrefix: '새 장치 · ', // 임시
     modalTitle: '이 판의 규칙', // 임시
@@ -354,6 +362,31 @@
     153: { name: '남은 다리 풀기', todo: ['① 자재 블록과 아무 블록을 모아요.', '② 새 다리는 오지 않아요. 남은 다리를 풀어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
     154: { name: '지붕 올리기', todo: ['① 자재 블록으로 지붕을 올리고, 의료 블록으로 이웃을 피하게 해요.', '② 꿰맨 다리가 {legEvery}차례마다 와요. 다리 {legFail}개면 실패예요.'], fail: '문어 다리에 판이 잡혔어요', reason: '문어 다리 {legFail}개가 판을 덮었어요.', tips: [['octo', '다리 바로 위에서 맞추기'], ['octo', '자재 블록은 두 배로 풀려요']] },
     155: { name: '첫 불 켜기', todo: ['① 아무 블록이나 천천히 맞춰요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    // ---- 5부 2장 (156~162판, 모두 임시) ----
+    156: { name: '철골 세우기', todo: ['① 부품 블록을 모으면 철골이 올라가요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    157: { name: '유리 지붕 얹기', todo: ['① 부품과 자재 블록을 모으면 유리 지붕이 덮여요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    158: { name: '하얀 실 끊기', todo: ['① 부품 블록을 모아요.', '② {webEvery}차례마다 실이 블록 {webLen}개를 묶어요. 바로 옆에서 맞추면 풀려요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: WEB_TIPS },
+    159: { name: '실에 감긴 정비사', todo: ['① 부품 블록을 모으고, 의료 블록으로 정비사를 구해요.', '② 실이 {webEvery}차례마다 블록 {webLen}개를 묶어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: WEB_TIPS },
+    160: { name: '남은 실 걷기', todo: ['① 부품 블록과 아무 블록을 모아요.', '② 새 실은 오지 않아요. 남은 실을 풀어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: WEB_TIPS },
+    161: { name: '큰 문 닫기', todo: ['① 부품 블록으로 큰 문을 닫고, 에너지 블록으로 등불 고리를 지켜요.', '② 실이 {webEvery}차례마다 와요. 부품으로 풀면 한 칸 더 풀려요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: WEB_TIPS },
+    162: { name: '옛 등불 달기', todo: ['① 아무 블록이나 천천히 맞춰요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    // ---- 5부 3장 (163~169판, 모두 임시) ----
+    163: { name: '나무 바닥 깔기', todo: ['① 의료와 자재 블록을 모으면 나무 바닥이 깔려요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    164: { name: '벽과 침대', todo: ['① 자재 블록을 모으면 벽이 서고 침대가 들어와요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    165: { name: '첫 씨앗', todo: ['① 의료 블록을 모아요.', '② {seedEvery}차례마다 씨앗이 앉아요. 새싹이 되기 전에 옆에서 맞춰요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: SEED_TIPS },
+    166: { name: '아이들 데려오기', todo: ['① 의료 블록을 모으고, 에너지 블록으로 아이들을 데려와요.', '② {seedEvery}차례마다 씨앗이 {seedN}개씩 와요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: SEED_TIPS },
+    167: { name: '남은 새싹 뽑기', todo: ['① 의료 블록과 아무 블록을 모아요.', '② 새 씨앗은 오지 않아요. 남은 새싹을 뽑아요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: SEED_TIPS },
+    168: { name: '이웃 셋 구하기', todo: ['① 의료 블록으로 이웃 셋을 구하고, 부품 블록도 모아요.', '② {seedEvery}차례마다 씨앗이 {seedN}개씩 와요. 새싹은 의료 블록으로 맞춰요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: SEED_TIPS },
+    169: { name: '간판 달기', todo: ['① 아무 블록이나 천천히 맞춰요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    // ---- 5부 4장 (170~177판, 모두 임시) ----
+    170: { name: '안테나 탑 세우기', todo: ['① 에너지 블록을 모으면 탑이 올라가요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    171: { name: '무전실 꾸미기', todo: ['① 에너지와 부품 블록을 모으면 무전실이 생겨요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    172: { name: '이상한 목소리', todo: ['① 에너지 블록을 모아요.', '② {fakeEvery}차례마다 블록 {fakeN}개가 가짜로 바뀌어요. 달 표시가 있는 블록은 섞어서 맞추지 마세요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: FAKE_TIPS },
+    173: { name: '사람들 다시 부르기', todo: ['① 에너지 블록을 모으고, 의료 블록으로 사람들을 데려와요.', '② 에너지 블록으로 맞추면 둘레의 가짜가 한꺼번에 들통나요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: FAKE_TIPS },
+    174: { name: '남은 가짜 찾기', todo: ['① 에너지 블록과 아무 블록을 모아요.', '② 새 가짜는 생기지 않아요. 가짜 옆에서 맞춰 들통내요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: FAKE_TIPS },
+    175: { name: '확성기 달기', todo: ['① 에너지와 자재 블록을 모으면 확성기와 신호등이 달려요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    176: { name: '편대에게 길 알리기', todo: ['① 에너지와 부품 블록을 모아 편대에게 길을 알려 줘요.', '② {fakeEvery}차례마다 블록 {fakeN}개가 가짜로 바뀌어요. 숫자가 보이는 블록부터 맞춰요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: FAKE_TIPS },
+    177: { name: '첫 방송', todo: ['① 아무 블록이나 천천히 맞춰요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
   };
 
   // 판별 등장 장치 목록 (첫 번째가 가장 중요한 장치)
@@ -422,6 +455,11 @@
     // 5부 1장
     149: ['match'], 150: ['match'], 151: ['octo'], 152: ['octo'],
     153: ['octo'], 154: ['octo'], 155: ['match'],
+    // 5부 2·3장
+    156: ['match'], 157: ['match'], 158: ['web'], 159: ['web'], 160: ['web'], 161: ['web'], 162: ['match'],
+    163: ['match'], 164: ['match'], 165: ['seed'], 166: ['seed'], 167: ['seed'], 168: ['seed'], 169: ['match'],
+    // 5부 4장
+    170: ['match'], 171: ['match'], 172: ['fake'], 173: ['fake'], 174: ['fake'], 175: ['match'], 176: ['fake'], 177: ['match'],
   };
 
   // 장치가 처음 등장하는 판 (자동 카드 대상)
@@ -453,6 +491,10 @@
     146: ['wreck'],
     // 5부 1장
     151: ['octo'],
+    // 5부 2·3장
+    158: ['web'], 165: ['seed'],
+    // 5부 4장
+    172: ['fake'],
   };
 
   T.stageDevices = (id) => (STAGE_DEVICES[id] ? STAGE_DEVICES[id].slice() : ['match']);

@@ -223,7 +223,9 @@
   // ---------- 도구 ----------
   // 렌치: 고른 칸 1개 — 보통 블록 지움, 잠금 1단계, 잔해 1단계, 특수 블록 터짐
   B.toolOk = function (tool, r, c) {
-    const k = this.cell(r, c); if (!k || k.wet || this.lightLocked?.(c)) return false;
+    const k = this.cell(r, c); if (!k || this.lightLocked?.(c)) return false;
+    if (tool === 'wrench' && this.wrenchBoundOk && this.wrenchBoundOk(r, c)) return true;
+    if (k.wet) return false;
     if (tool === 'wrench') return !!(k.b || k.lock || k.debris || k.fire);
     if (tool === 'pump') return true;
     return false;
@@ -238,7 +240,9 @@
       await this.tw.wait(HG.tuning && this.st.tools ? this.st.tools.wrenchT : 0.3); // 렌치가 내려찍는 동안
       this.addFx('fx_shockwave', c + 0.5, r + 0.5, 1.2, 0.3, { s0: 0.3, s1: 1.1 });
       HG.sfx && HG.sfx.play('crack');
-      await this.hit(r, c);
+      if (!(this.wrenchBoundHit && this.wrenchBoundHit(r, c))) {
+        await this.hit(r, c);
+      }
     } else if (tool === 'pump') {
       // 증기 캡슐처럼 가로 한 줄
       this.addFx('fx_steam_blast_h', this.C / 2, r + 0.5, this.C, 0.4, { s0: 0.9, s1: 1.05, aspect: 0.35, fit: true });

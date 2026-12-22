@@ -7,8 +7,9 @@
 
   // 바꾸기(trySwap)와 연쇄(cascade)는 수정 지시서 4에서 assist.js로 옮김 (연쇄 보너스·진동·첫 수 표시)
 
-  // 움직임이 끝난 뒤: 수가 없으면 섞기
+  // 움직임이 끝난 뒤: 수가 없으면 막힌 칸 풀기 후 섞기
   B.afterMove = async function () {
+    if (this.beforeShuffle) this.beforeShuffle();
     let guard = 0;
     while (!this.findMoves(1).length && guard++ < 5) await this.shuffle();
   };

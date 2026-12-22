@@ -319,6 +319,21 @@
       c.fillStyle = '#1d6b5e'; c.fill(); c.strokeStyle = '#8cffdc'; c.lineWidth = 1.6; c.stroke(); c.restore();
       return;
     }
+    if (key === 'web') { // 5부 2장: 실에 묶인 블록
+      drawIcon(c, 'energy', cx, cy, s * 0.92);
+      const pic = im('web52_bound_a'); if (pic) H.drawFit(c, pic, cx, cy, s, s);
+      return;
+    }
+    if (key === 'seed') { // 5부 3장: 씨앗이 앉은 블록 (판 위 씨앗 칸과 같은 그림)
+      drawIcon(c, 'energy', cx, cy, s * 0.92);
+      if (H.p5seedArt) H.p5seedArt.drawSeedCell(c, 'seed', cx, cy, s);
+      return;
+    }
+    if (key === 'fake') { // 5부 4장: 가짜 에너지 블록 (판 위와 같은 표시)
+      drawIcon(c, 'energy', cx, cy, s * 0.92);
+      if (H.p5fakeArt) H.p5fakeArt.drawFake(c, cx, cy, s * 1.1, 0);
+      return;
+    }
     drawIcon(c, 'target', cx, cy, s);
   }
 
@@ -474,6 +489,24 @@
       di(c, 'material', 134, cy, 32); cap('위에서 맞춤', 134, cy + 25);
       drawArrow(c, 164, 192, cy);
       cap('다리 풀림!', 240, cy, '#8cffdc');
+      return;
+    }
+    if (picKey === 'fake') { // 5부 4장
+      di(c, 'fake', 46, cy, 36); cap('가짜 블록', 46, cy + 27);
+      drawArrow(c, 74, 98, cy);
+      for (let i = 0; i < 3; i++) di(c, 'energy', 114 + i * 23, cy, 22);
+      cap('옆에서 맞춤', 137, cy + 25);
+      drawArrow(c, 176, 200, cy);
+      cap('들통!', 240, cy, '#7dffa0');
+      return;
+    }
+    if (picKey === 'web' || picKey === 'seed') { // 5부 2·3장
+      const web = picKey === 'web';
+      di(c, picKey, 46, cy, 36); cap(web ? '거미줄' : '씨앗', 46, cy + 25);
+      drawArrow(c, 74, 102, cy);
+      di(c, web ? 'parts' : 'medical', 134, cy, 32); cap('옆에서 맞춤', 134, cy + 25);
+      drawArrow(c, 164, 192, cy);
+      cap(web ? '실이 풀림!' : '날아감!', 240, cy, '#ffe69a');
       return;
     }
     if (picKey === 'rain') {
@@ -777,7 +810,7 @@
     'lock', 'arm', 'tilt', 'life', 'drill', 'flash', 'debris', 'aimbox', 'fire', 'slide',
     'ceiling', 'beds', 'dark', 'oxygen', 'signal', 'shutter', 'noise', 'light', 'alert',
     'window', 'water', 'bolt', 'wind', 'flying', 'current', 'guard', 'door', 'roof87',
-    'typhoon', 'doorhold', 'replica', 'wreck', 'octo',
+    'typhoon', 'doorhold', 'replica', 'wreck', 'octo', 'web', 'seed', 'fake',
   ]);
   const KNOWN_PICS = new Set([
     'match', 'aim', 'barrier', 'wall', 'shield', 'rescue', 'lamp', 'lure', 'truelight',
@@ -785,7 +818,7 @@
     'lock', 'arm', 'tilt', 'life', 'drill', 'flash', 'debris', 'aimbox', 'fire', 'slide',
     'ceiling', 'beds', 'dark', 'oxygen', 'signal', 'shutter', 'noise', 'light', 'alert',
     'window', 'water', 'bolt', 'wind', 'flying', 'current', 'guard', 'door', 'roof87',
-    'typhoon', 'doorhold', 'replica', 'wreck', 'octo',
+    'typhoon', 'doorhold', 'replica', 'wreck', 'octo', 'web', 'seed', 'fake',
   ]);
   function goalLines(play) {
     const st = play.st, S = st.S || {};
@@ -809,9 +842,15 @@
     if (S.matAny) {
       out.push({ icon: 'material', text: `자재 블록 ${S.matAny.material}개 모으기` });
       out.push({ icon: 'any', text: `아무 블록 ${S.matAny.any}개 맞추기` });
+    } else if (S.partsAny) {
+      out.push({ icon: 'parts', text: `부품 블록 ${S.partsAny.parts}개 모으기` });
+      out.push({ icon: 'any', text: `아무 블록 ${S.partsAny.any}개 맞추기` });
     } else if (S.medAny) {
       out.push({ icon: 'medical', text: `의료 블록 ${S.medAny.medical}개 모으기` });
       out.push({ icon: 'any', text: `아무 블록 ${S.medAny.any}개 맞추기` });
+    } else if (S.energyAny) {
+      out.push({ icon: 'energy', text: `에너지 블록 ${S.energyAny.energy}개 모으기` });
+      out.push({ icon: 'any', text: `아무 블록 ${S.energyAny.any}개 맞추기` });
     } else if (S.pair) {
       for (const k of Object.keys(S.pair)) {
         out.push({ icon: k, text: `${BLOCK_NAME[k] || k} 블록 ${S.pair[k]}개 모으기` });
@@ -847,6 +886,12 @@
       reduceAt: S.wreck && S.wreck.reduceAt,
       slowAt: S.wreck && S.wreck.slowAt,
       legEvery: S.leg && S.leg.every,
+      webEvery: S.web && S.web.every,
+      webLen: S.web && S.web.len,
+      seedEvery: S.seed && S.seed.every,
+      seedN: S.seed && S.seed.n,
+      fakeEvery: S.fake && S.fake.every,
+      fakeN: S.fake && S.fake.n,
       legFail: (H.ruleConst && H.ruleConst.LEG_FAIL) || 5,
     };
     return str.replace(/\{(\w+)\}/g, (m, k) => (vals[k] != null ? String(vals[k]) : m));

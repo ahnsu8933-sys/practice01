@@ -150,17 +150,17 @@
     title: { x: 62, y: 30 }, bg: { fx: 0.45, dim: 0.45 }, face: { d: 22, dx: -19, dy: -19 },
     people: { x: 290, y: 17, w: 58, h: 26, size: 13 } }; // 수정 지시서 12: 「인물」 버튼 — 장 제목 오른쪽, 같은 높이 (정함)
   const pts2 = (ys) => { const out = []; ys.forEach((y, r) => { const xs = r % 2 ? SEL2.xs.slice().reverse() : SEL2.xs; xs.forEach((x) => out.push([x, y])); }); return out; };
-  // 수정 38: 쪽별 첫 판 번호·배경 그림·묶음 이름 (0=프롤로그, 1~5=2부, 6~10=3부, 11~13=4부, 14=5부 1장)
-  const PAGE_FIRST = [1, 7, 27, 51, 60, 79, 90, 101, 109, 118, 126, 133, 138, 146, 149];
+  // 수정 38: 쪽별 첫 판 번호·배경 그림·묶음 이름 (0=프롤로그, 1~5=2부, 6~10=3부, 11~13=4부, 14~17=5부)
+  const PAGE_FIRST = [1, 7, 27, 51, 60, 79, 90, 101, 109, 118, 126, 133, 138, 146, 149, 156, 163, 170];
   const PAGE_BG = [
     'bg_title', 'news_daon', 'news_formation', 'news_sol', 'news_cloud', 'news_shield',
     'news_shadow_shield', 'news_two_lights', 'news_shadow_nest', 'news_shadow_dawnstar', 'news_shadow_stormeye',
-    'news_swallow_takeoff', 'news_factory_depths', 'news_formation_return', 'p5c1_hill_lot_morning',
+    'news_swallow_takeoff', 'news_factory_depths', 'news_formation_return', 'p5c1_hill_lot_morning', 'p5c2_hangar_site', 'p5c3_clinic_tent', 'p5c4_station_tower',
   ];
   const PAGE_GROUP = [
     'stage1', 'part2', 'part2', 'part2', 'part2', 'part2',
     'part3ch1', 'part3ch2', 'part3ch3', 'part3ch4', 'part3ch5',
-    'part4ch1', 'part4ch2', 'part4ch3', 'part5ch1',
+    'part4ch1', 'part4ch2', 'part4ch3', 'part5ch1', 'part5ch2', 'part5ch3', 'part5ch4',
   ];
   const PART_FIRST_PAGE = { 2: 1, 3: 6, 4: 11, 5: 14 };
   const firstOfPage = (p) => PAGE_FIRST[Math.max(0, Math.min(PAGE_FIRST.length - 1, p | 0))];
@@ -231,14 +231,14 @@
   }
 
   function StageList2(cleared, open, page) {
-    const ch2 = page === 2, ch3 = page === 3, ch4 = page === 4, ch5 = page === 5, p3c1 = page === 6, p3c2 = page === 7, p3c3 = page === 8, p3c4 = page === 9, p3c5 = page === 10, p4c1 = page === 11, p4c2 = page === 12, p4c3 = page === 13, p5c1 = page === 14;
+    const ch2 = page === 2, ch3 = page === 3, ch4 = page === 4, ch5 = page === 5, p3c1 = page === 6, p3c2 = page === 7, p3c3 = page === 8, p3c4 = page === 9, p3c5 = page === 10, p4c1 = page === 11, p4c2 = page === 12, p4c3 = page === 13, p5 = page >= 14;
     const first = firstOfPage(page);
-    // 정함: 4부 1장 5판(3-2), 4부 2장 8판(3-3-2), 4부 3장 3판(1줄 3개), 5부 1장 7판(3-3-1).
-    const P = p5c1
+    // 정함: 4부 1장 5판(3-2), 4부 2장 8판(3-3-2), 4부 3장 3판(1줄 3개), 5부 1~3장 7판씩(3-3-1), 5부 4장 8판(3-3-2).
+    const P = p5 && page !== 17
       ? [[76, 170], [180, 170], [284, 170], [284, 320], [180, 320], [76, 320], [180, 470]]
       : p4c3
       ? [[76, 260], [180, 260], [284, 260]]
-      : p4c2
+      : p4c2 || page === 17
       ? [[76, 170], [180, 170], [284, 170], [284, 320], [180, 320], [76, 320], [128, 470], [232, 470]]
       : p4c1
       ? [[76, 190], [180, 190], [284, 190], [232, 360], [128, 360]]
@@ -297,8 +297,8 @@
           HG.assets.preload(PAGE_GROUP[page] || 'list');
         }
         c.fillStyle = '#0b0d1c'; c.fillRect(0, 0, W, H);
-        if (p5c1 && hasReal && im) {
-          // 5부 1장 목록 배경: p5c1_hill_lot_morning의 위쪽 장면
+        if (p5 && hasReal && im) {
+          // 5부 목록 배경: 장별 첫 배경의 위쪽 장면
           const srcH = Math.round(im.height * 0.56);
           const sc = Math.max(W / im.width, H / srcH);
           const dw = im.width * sc, dh = srcH * sc;
@@ -313,10 +313,10 @@
           HG.scene.drawCoverAt(c, im, G.fx);
         }
         c.fillStyle = d.rgba(K.dim, G.dim); c.fillRect(0, 0, W, H);
-        if (p5c1) {
+        if (p5) {
           // 5부 묶음 표시 + 장 제목
           d.text(c, HG.text.p5ch1.partTitle, SEL2.title.x, 20, [12, 800], K.brassLight, 'left');
-          d.text(c, HG.text.p5ch1.title, SEL2.title.x, 40, 'title', K.cream, 'left');
+          d.text(c, HG.text['p5ch' + (page - 13)].title, SEL2.title.x, 40, 'title', K.cream, 'left');
           drawPartBadge(c, 350, 20);
         } else if (p4c1 || p4c2 || p4c3) {
           // 4부 묶음 표시 + 장 제목
@@ -376,8 +376,35 @@
   let part4ch2Assets, part4ch2Ready=false;
   let part4ch3Assets, part4ch3Ready=false;
   let part5ch1Assets, part5ch1Ready=false;
+  let part5ch2Assets, part5ch2Ready=false;
+  let part5ch3Assets, part5ch3Ready=false;
+  let part5ch4Assets, part5ch4Ready=false;
   const p3PreCutSeen = {}; // 판 앞 컷신은 처음 한 번만
   function withAssets(id, fn) {
+    if(id>=170){
+      if(part5ch4Ready)return fn();
+      return withAssets(163,()=>{
+        Loading.p=0;go(Loading);
+        part5ch4Assets??=HG.assets.preload('part5ch4',p=>{Loading.p=p}).then(()=>{part5ch4Ready=true});
+        return part5ch4Assets.then(fn);
+      });
+    }
+    if(id>=163){
+      if(part5ch3Ready)return fn();
+      return withAssets(156,()=>{
+        Loading.p=0;go(Loading);
+        part5ch3Assets??=HG.assets.preload('part5ch3',p=>{Loading.p=p}).then(()=>{part5ch3Ready=true});
+        return part5ch3Assets.then(fn);
+      });
+    }
+    if(id>=156){
+      if(part5ch2Ready)return fn();
+      return withAssets(149,()=>{
+        Loading.p=0;go(Loading);
+        part5ch2Assets??=HG.assets.preload('part5ch2',p=>{Loading.p=p}).then(()=>{part5ch2Ready=true});
+        return part5ch2Assets.then(fn);
+      });
+    }
     if(id>=149){
       if(part5ch1Ready)return fn();
       return withAssets(146,()=>{
@@ -508,6 +535,11 @@
       if (id >= 7) return withAssets(id, () => { // 2부: 앞 컷신(있으면) → 플레이. 튜토리얼 없음 (7판 규칙 한 줄은 모드가)
         const run = () => {
           const play = HG.flow.makePlay(id, false);
+          // 5부 2~4장: 판 앞 컷신은 처음 한 번만
+          if ([156,158,161,163,165,168,170,172,176].includes(id) && !p3PreCutSeen[id]) {
+            p3PreCutSeen[id] = true;
+            return go(new (id>=170 ? HG.P5Ch4Screen : id>=163 ? HG.P5Ch3Screen : HG.P5Ch2Screen)('before'+id,()=>go(play)));
+          }
           if (id===149) return go(new HG.P5Ch1Screen('before149',()=>go(play)));
           if (id===151 && !p3PreCutSeen[151]) {
             p3PreCutSeen[151] = true;
@@ -569,6 +601,9 @@
           if (P2_BEFORE[id]) cut2(P2_BEFORE[id], () => go(play)); else go(play);
         };
         // 수정 지시서 12: 2부에 처음 들어갈 때 한 번 — 장 제목 → 인물 소개 카드 4장 → (7판 앞 컷신 → 임무 카드). 목차에서 2부 판을 처음 눌렀을 때도 (정함)
+        if (id === 170) return go(new HG.ChapterEndScreen(run, HG.text.p5ch4.title, 2));
+        if (id === 163) return go(new HG.ChapterEndScreen(run, HG.text.p5ch3.title, 2));
+        if (id === 156) return go(new HG.ChapterEndScreen(run, HG.text.p5ch2.title, 2));
         if (id >= 149) {
           if (id === 149) {
             return go(new HG.ChapterEndScreen(
@@ -665,6 +700,13 @@
     cleared(id, play) {
       fails[id] = 0; // 깨면 도움은 처음으로
       if (id >= 7) { // 2부·3부·4부·5부: 뒤 컷신(있으면) → 결과 창.
+        // 5부 2~4장 끝 장면: 162 → 3장(163판 앞), 169 → 4장(170판 앞), 177 → 목록, 나머지 → 결과 창
+        if (id === 177) return go(new HG.P5Ch4Screen(177, () => go(StageList(17))));
+        if ([174, 176].includes(id)) return go(new HG.P5Ch4Screen(id, () => HG.flow.result(id, play)));
+        if (id === 169) return go(new HG.P5Ch3Screen(169, () => HG.flow.stageIntro(170)));
+        if ([167, 168].includes(id)) return go(new HG.P5Ch3Screen(id, () => HG.flow.result(id, play)));
+        if (id === 162) return go(new HG.P5Ch2Screen(162, () => HG.flow.stageIntro(163)));
+        if ([160, 161].includes(id)) return go(new HG.P5Ch2Screen(id, () => HG.flow.result(id, play)));
         if (id === 155) return go(new HG.P5Ch1Screen(155, () => go(StageList(14))));
         if (id === 153) return go(new HG.P5Ch1Screen(153, () => HG.flow.result(153, play)));
         if (id === 148) return go(new HG.P4Ch3Screen(148, () => go(StageList(13))));

@@ -406,7 +406,7 @@
           font: '600 11.5px ' + f, color: 'rgba(232,224,204,0.85)', lineHeight: '16px', wordBreak: 'keep-all',
         }, box, reason);
         // "다음엔 이렇게 해 봐요" 상자
-        const bx = 42, by = y0 + 102, bw = 276, bh = 88;
+        const nTip = Math.min(3, tips.length), bx = 42, by = y0 + 102, bw = 276, bh = 88 + (nTip > 2 ? 28 : 0); // 5부 2·3장 장치 판은 팁 3개
         ui.el('div', 'abs', {
           left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px',
           borderRadius: '8px', background: 'rgba(12,16,36,0.72)',
@@ -416,7 +416,7 @@
           left: (bx + 12) + 'px', top: (by + 8) + 'px', width: (bw - 24) + 'px',
           font: '800 11px ' + f, color: '#7dffb2', textAlign: 'left',
         }, box, RU.tipsHead);
-        tips.slice(0, 2).forEach(([ic, txt], idx) => {
+        tips.slice(0, nTip).forEach(([ic, txt], idx) => {
           const ty = by + 28 + idx * 28;
           ui.partCanvas(box, bx + 12, ty, 22, 22, 3).paint((ctx) => HG.ruleUI.drawIcon(ctx, ic, 11, 11, 20));
           ui.el('div', 'txt abs', {
