@@ -652,7 +652,7 @@
     braceFixed: 3, mechanicProp: true,
     typhoon: { rings: [2], dirs: [-1], gap: 3, dmg: 17, doorMax: 100, doorStart: 66 },
   });
-  part3ch5(128, 'sol', 'material', 156, 28, 'p3c5_hangar_storm', {
+  part3ch5(128, 'sol', 'material', 172, 28, 'p3c5_hangar_storm', {
     braceFixed: 3, people: 2,
     typhoon: { rings: [1, 3], dirs: [-1, 1], gap: 3, dmg: 19, doorMax: 100, doorStart: 61 },
   });
@@ -670,7 +670,7 @@
     any: true, whaleNight: true,
   });
   pairGoal(127, { parts: 78, medical: 78 });
-  pairGoal(128, { material: 78, energy: 78 });
+  pairGoal(128, { material: 86, energy: 86 });
   pairGoal(129, { parts: 58, energy: 58 });
   pairGoal(131, { material: 54, parts: 54 });
   // 4부 1장 · 제비호의 출격 (스테이지 133~137). 시작 값(자동 풀이로 목표 조정).
@@ -760,20 +760,20 @@
   part5ch1(151, 'daon', 'material', 44, 24, 'p4c3_yard_morning', {
     leg: { every: 3, start: [{ row: 6, from: 2 }] },
   });
-  part5ch1(152, 'daon', 'material', 86, 26, 'p4c3_yard_morning', {
+  part5ch1(152, 'daon', 'material', 78, 26, 'p4c3_yard_morning', {
     leg: { every: 3, start: [{ row: 6, from: 0 }] },
   });
   part5ch1(153, 'daon', 'material', 215, 24, 'p4c3_yard_morning', {
     matAny: { material: 42, any: 173 },
     leg: { every: 0, start: [{ row: 6, from: 3 }, { row: 5, from: 5 }] },
   });
-  part5ch1(154, 'daon', 'material', 84, 28, 'p5c1_hill_lot_morning', {
+  part5ch1(154, 'daon', 'material', 108, 28, 'p5c1_hill_lot_morning', {
     leg: { every: 3, start: [{ row: 6, from: 0 }, { row: 5, from: 5 }], stitched: true },
   });
   part5ch1(155, 'daon', 'material', 180, 22, 'p5c1_hill_lot_evening', { any: true });
   pairGoal(150, { material: 40, parts: 40 });
-  pairGoal(152, { material: 40, energy: 46 });
-  pairGoal(154, { material: 30, medical: 54 });
+  pairGoal(152, { material: 37, energy: 41 });
+  pairGoal(154, { material: 40, medical: 68 });
   HG.stages.last = 155;
 
   // 2부 판단 판의 잔해 자리: 맨 위 두 줄은 비우고, 한 줄에 최대 (열 수 − 2)개, 서로 위아래로 붙지 않게. 그중 hard개는 2단계

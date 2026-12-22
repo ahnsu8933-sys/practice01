@@ -172,6 +172,7 @@
 
   // 바꾸기: 원래 동작 + 연쇄 보너스 + 첫 수 표시
   B.trySwap = async function (r1, c1, r2, c2) {
+    if (this.lockCheck && this.lockCheck()) return;
     if (this.busy || !this.enabled || this.toolSel) return;
     if (this.lightLocked?.(c1) || this.lightLocked?.(c2)) { this.blockLight(); return; }
     if (!this.movable(r1, c1) || !this.movable(r2, c2)) return;

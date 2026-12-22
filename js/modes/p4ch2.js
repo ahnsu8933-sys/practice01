@@ -41,7 +41,7 @@
   class Part4Ch2 extends H.modes.PuzzleChapter {
     static boardAt() { return { x: 15, y: 284, cell: 46, rows: 7, cols: 7 }; }
     static prepare(st) {
-      Object.assign(st.tools, { x: [247, 291, 335], y: 258, d: 32, teach: null, start: [0, 0, 0] });
+      Object.assign(st.tools, { x: [247, 291, 335], y: 258, d: 32, teach: null, start: { wrench: 0, pump: 0, shuffle: 0 } });
       if (H.cutinCfg?.toolFace) H.cutinCfg.toolFace[st.id] = st.who + '2_face_1';
     }
 
@@ -221,8 +221,8 @@
       return { x: 180, y: 96 };
     }
 
-    update(dt) {
-      super.update(dt);
+    update(dt, active) {
+      super.update(dt, active);
       if (this.releaseFxT > 0) this.releaseFxT = Math.max(0, this.releaseFxT - dt);
       if (this.tuneT > 0) this.tuneT = Math.max(0, this.tuneT - dt);
       if (this.lookBackT > 0) this.lookBackT = Math.max(0, this.lookBackT - dt);

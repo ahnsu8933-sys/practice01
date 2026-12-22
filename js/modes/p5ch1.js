@@ -115,7 +115,7 @@
   class Part5Ch1 extends H.modes.PuzzleChapter {
     static boardAt() { return { x: 15, y: 284, cell: 46, rows: 7, cols: 7 }; }
     static prepare(st) {
-      Object.assign(st.tools, { x: [247, 291, 335], y: 258, d: 32, teach: null, start: [0, 0, 0] });
+      Object.assign(st.tools, { x: [247, 291, 335], y: 258, d: 32, teach: null, start: { wrench: 0, pump: 0, shuffle: 0 } });
       if (H.cutinCfg?.toolFace) H.cutinCfg.toolFace[st.id] = st.who + '2_face_1';
     }
 
@@ -271,7 +271,7 @@
       const t = this.flyTarget(d), b = H.layout.board;
       this.flies.push({
         img, x0: b.x + (d.c + 0.5) * b.cell, y0: b.y + (d.r + 0.5) * b.cell,
-        x1: t.x, y1: t.y, t: 0, dur: 0.45,
+        x1: t.x, y1: t.y, k: 0, delay: 0, n: 1,
         matAny: { mat: needMat ? 1 : 0, any: needAny ? 1 : 0 },
       });
     }
@@ -468,8 +468,8 @@
       return super.onTap ? super.onTap(x, y) : false;
     }
 
-    update(dt) {
-      super.update(dt);
+    update(dt, active) {
+      super.update(dt, active);
       if (this.failDelay > 0) this.failDelay = Math.max(0, this.failDelay - dt);
       if (this.daonBobT > 0) this.daonBobT = Math.max(0, this.daonBobT - dt);
       if (this.neoulMeasureT > 0) this.neoulMeasureT = Math.max(0, this.neoulMeasureT - dt);

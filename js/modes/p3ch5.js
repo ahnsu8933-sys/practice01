@@ -172,7 +172,7 @@
   class Part3Ch5 extends H.modes.PuzzleChapter {
     static boardAt() { return { x: 15, y: 284, cell: 46, rows: 7, cols: 7 }; }
     static prepare(st) {
-      Object.assign(st.tools, { x: [247, 291, 335], y: 258, d: 32, teach: null, start: [0, 0, 0] });
+      Object.assign(st.tools, { x: [247, 291, 335], y: 258, d: 32, teach: null, start: { wrench: 0, pump: 0, shuffle: 0 } });
       if (H.cutinCfg?.toolFace) H.cutinCfg.toolFace[st.id] = st.who + '2_face_1';
     }
 
@@ -439,6 +439,7 @@
 
     async runTyphoonRotate(spec, ty) {
       if (this.goalDone() || this.critical) return;
+      this.rotDone = (this.rotDone || 0) + 1;
       this.rotating = true;
       this.vortexAnim = { t: 0, dur: 0.4 };
       this.windAnim = { t: 0, dur: 0.4 };
@@ -580,8 +581,8 @@
       return super.pointer ? super.pointer(type, x, y) : false;
     }
 
-    update(dt) {
-      super.update(dt);
+    update(dt, active) {
+      super.update(dt, active);
       this.eyeAngle += dt * (Math.PI * 2 / 3);
       if (this.shakeT > 0) this.shakeT = Math.max(0, this.shakeT - dt);
       if (this.previewTextT > 0) this.previewTextT = Math.max(0, this.previewTextT - dt);

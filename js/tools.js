@@ -34,7 +34,7 @@
       for (let i = 0; i < this.T.list.length; i++) { const p = this.pos(i); if (Math.hypot(x - p.x, y - p.y) <= this.T.d / 2 + 4) return i; }
       return -1;
     }
-    ready() { return this.bd.enabled && !this.bd.busy && this.play.rules.running && !this.play.holdTime; }
+    ready() { return this.bd.enabled && !this.bd.busy && !(this.bd.lockCheck && this.bd.lockCheck()) && this.play.rules.running && !this.play.holdTime; }
     cancel() { if (this.bd.toolSel) { this.bd.toolSel = null; HG.sfx.play('tap'); } }
 
     // 화면 누름 (PlayScreen.pointer가 먼저 부름). true = 도구가 처리함

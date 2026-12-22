@@ -26,6 +26,7 @@
       if (this.mode) {
         if (this.mode.judge) this.rules.judge = () => this.mode.judge();
         if (this.mode.hintPref) this.board.hintPref = (cells, colors) => this.mode.hintPref(cells, colors);
+        if (typeof this.mode.movesLeft === 'function') this.board.lockCheck = () => this.mode.movesLeft() <= 0;
       }
       this.paused = false;
       this.holdTime = false;               // 튜토리얼·대화 중 시간 멈춤
