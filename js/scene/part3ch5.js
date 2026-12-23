@@ -53,7 +53,7 @@
     const im = H.img(key); if (!im) return;
     const scale = 360 / im.width;
     c.drawImage(im, 0, -lift, 360, im.height * scale);
-    H.bgGround(c, im, lift); // 수정 42. 아래 빈칸에 땅을 이음
+    H.bgGround(c, im, lift, key); // 수정 42. 아래 빈칸에 땅을 이음
   }
 
   // 8-4. 기록실 큰 초록 화면 — 최종 로그 5줄 (0.9초 간격, 넘치면 위로 밀어 올림)

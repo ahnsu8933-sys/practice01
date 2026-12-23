@@ -266,7 +266,7 @@
           }
           withAssets(firstOfPage(page - 1), () => go(StageList(page - 1)));
         }, { aria: A.back });
-        if (page < PAGE_FIRST.length - 1) {
+        if (page < (window.HG_LAST_PAGE ?? PAGE_FIRST.length - 1)) { // HG_LAST_PAGE: 4부 한 파일은 4부 3장 목록이 끝 (5부 그림이 없음, 수정 43)
           const nx = page + 1, nxId = firstOfPage(nx);
           ui.roundButton(L, 'play', 326, page === 1 ? 610 : 30, 42, () => withAssets(nxId, () => go(StageList(nx))), { aria: A.stage(nxId) });
         }

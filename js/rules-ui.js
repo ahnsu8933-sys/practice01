@@ -863,7 +863,9 @@
       out.push({ icon: 'any', text: `아무 블록 ${totalN}개 맞추기` });
     } else {
       const blk = st.block || (mode && mode.block) || 'material';
-      out.push({ icon: blk, text: `${BLOCK_NAME[blk] || blk} 블록 ${totalN}개 모으기` });
+      // 구하기 판의 mode.total은 사람 수라서, 모을 블록 수는 사람 수 × 한 사람당 개수 (수정 44)
+      const blockN = st.kind === 'rescue' && S.per ? Math.round(totalN * S.per) : totalN;
+      out.push({ icon: blk, text: `${BLOCK_NAME[blk] || blk} 블록 ${blockN}개 모으기` });
     }
     if (S.people && out.length) {
       out[0].text += ` (${S.people}명 데려오기)`; // 임시

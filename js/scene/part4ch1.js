@@ -45,7 +45,7 @@
     const im = H.img(key); if (!im) return;
     const scale = 360 / im.width;
     c.drawImage(im, 0, -lift, 360, im.height * scale);
-    H.bgGround(c, im, lift); // 수정 42. 아래 빈칸에 땅을 이음
+    H.bgGround(c, im, lift, key); // 수정 42. 아래 빈칸에 땅을 이음
   }
 
   // 나래 대화창 얼굴: narae41_masked_profile 단일 사용, 왼쪽을 보므로 좌우 반전해 대화창 안쪽을 보게 함 (정함)

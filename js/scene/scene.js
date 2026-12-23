@@ -92,8 +92,19 @@
   }
 
   // 수정 42. 컷신에서 위로 올려 그린 배경(lift)의 아래 빈칸에 맨 아래 땅을 뒤집어 이어 그림 (3부 3장 ~ 5부 1장의 bgFit)
-  HG.bgGround = function (c, im, lift) {
+  // 수정 43. 맨 아래에 물길과 쇠창살이 있는 배경은 뒤집지 않고, 흙 가운데(y 400~440)부터 올리지 않은 원래 자리 그림으로 바꿔 이음
+  const WATER = /^(p4c3_yard_|p5c1_hill_|ch3_alley$)/;
+  const waterCv = new Map(); // 그림마다 한 번만 만들어 둠
+  function waterGround(im, h) {
+    let cv = waterCv.get(im); if (cv) return cv;
+    cv = document.createElement('canvas'); cv.width = 720; cv.height = 480;
+    const g = cv.getContext('2d'); g.drawImage(im, 0, -800, 720, h * 2); g.globalCompositeOperation = 'destination-in';
+    const q = g.createLinearGradient(0, 0, 0, 80); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, '#000');
+    g.fillStyle = q; g.fillRect(0, 0, 720, 480); waterCv.set(im, cv); return cv;
+  }
+  HG.bgGround = function (c, im, lift, key) {
     const h = im.height * 360 / im.width, end = h - lift; if (end >= 640) return;
+    if (lift > 0 && WATER.test(key)) { c.drawImage(waterGround(im, h), 0, 400, 360, 240); return; }
     c.save(); c.beginPath(); c.rect(0, end - 1, 360, 641 - end); c.clip();
     c.translate(0, 2 * end - 1); c.scale(1, -1); c.drawImage(im, 0, -lift, 360, h); c.restore();
   };

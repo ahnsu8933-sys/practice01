@@ -454,7 +454,7 @@
   chapter4(60,'nuri','build','material',80,33,'hospital_1');
   chapter4(61,'nuri','rescue','medical',70,30,'hospital_1',{people:5,water:3});
   chapter4(62,'nuri','rescue','medical',126,30,'hospital_2',{people:3,water:3,bolt:true});
-  chapter4(63,'nuri','rescue','medical',66,32,'hospital_2',{people:1,water:4,bolt:true,oxygen:1});
+  chapter4(63,'nuri','rescue','medical',62,32,'hospital_2',{people:1,water:4,bolt:true,oxygen:1});
   chapter4(64,'nuri','rest','medical',230,21,'hospital_2');
   chapter4(65,'sol','build','energy',80,33,'road_1',{wind:2});
   chapter4(66,'sol','build','energy',72,30,'road_2',{wind:4,fall:4});
@@ -465,7 +465,7 @@
   chapter4(71,'neoul','build','parts',72,30,'yard_2',{water:3,bolt:true});
   chapter4(72,'neoul','build','parts',93,33,'yard_2',{water:3,bolt:true,current:2});
   chapter4(73,'sol','rest','energy',210,21,'yard_2');
-  chapter4(74,'sol','judge','energy',12,8,'kinder',{water:4,current:3,debris:12});
+  chapter4(74,'sol','judge','energy',12,11,'kinder',{water:4,current:3,debris:12});
   chapter4(75,'sol','rescue','energy',72,32,'kinder',{people:4,water:3});
   chapter4(76,'sol','build','energy',70,30,'school',{water:4,current:2,fall:4,bolt:true});
   chapter4(77,'sol','rescue','energy',69,32,'school',{people:3,water:2,bolt:true});
@@ -882,7 +882,7 @@
   }
   part5ch5(178, 'sol', 'energy', 96, 24, 'p5c5_village_path', { buildBar: 'path' });
   part5ch5(179, 'daon', 'material', 248, 24, 'p5c5_village_fence', { buildBar: 'homes', matAny: { material: 48, any: 200 } });
-  part5ch5(180, 'sol', 'energy', 54, 24, 'p5c5_village_day', { truman: { at: [3, 3], mode: 'stone' } });
+  part5ch5(180, 'sol', 'energy', 56, 24, 'p5c5_village_day', { truman: { at: [3, 3], mode: 'stone' } });
   part5ch5(181, 'neoul', 'parts', 144, 26, 'p5c5_village_day', { truman: { at: [3, 3], mode: 'alt' } });
   part5ch5(182, 'sol', 'energy', 374, 22, 'p5c5_village_day', {
     energyAny: { energy: 74, any: 300 }, truman: { at: [3, 3], mode: 'help' }, mix: { sprout: [[1, 1], [2, 5], [5, 1], [5, 5]] },

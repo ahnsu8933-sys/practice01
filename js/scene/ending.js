@@ -215,11 +215,12 @@
       person('E2', 'end_swallow_letter', 0.72, 0.45, 6, { at: [], engine: true }),
       person('E3', 'end_daon_letter', 0.35, 0.58, 7, { at: [1.5, OPEN + 0.3], quiet: true, under: letter, cue: [[1.2, 'swish'], [OPEN, 'swish']] }),
       person('E4', 'end_nuri_story', 0.40, 0.50, 7),
-      person('E5', 'end_sol_goodnight', 0.36, 0.62, 8, { at: [1.2, 4.6], cue: [[4.1, 'radio']] }),
-      person('E6', 'end_new_lighthouse', 0.30, 0.62, 8, { sfx: 'tang' }),
+      // 수정 43: E5 · E6 · E9는 마지막에 사람과 등불이 화면에 남도록 오른쪽에서 왼쪽으로
+      person('E5', 'end_sol_goodnight', 0.64, 0.34, 8, { panT: 5, at: [1.2, 4.6], cue: [[4.1, 'radio']] }),
+      person('E6', 'end_new_lighthouse', 0.68, 0.36, 8, { panT: 5, sfx: 'tang' }),
       person('E7', 'end_five_wings', 0.30, 0.72, 7, { at: [4], panT: 5, engine: true }), // 다섯 번째 날개가 다 보인 뒤에 말하도록 5초에 다 움직임
       person('E8', 'end_bomi_light', 0.38, 0.62, 7),
-      person('E9', 'end_four_lanterns', 0.42, 0.68, 9, { at: [NAMES_ON], extra: lanterns, under: names }),
+      person('E9', 'end_four_lanterns', 0.70, 0.38, 9, { panT: 4, at: [NAMES_ON], extra: lanterns, under: names }),
       ...NEWS, wayHome(),
     ];
     if (from) L.unshift({ id: 'dark', t: 0.8, says: [], busy: true, draw(c, t) { from.drawWorld(c); fill(c, '#000', t / 0.8); } });

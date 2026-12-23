@@ -381,7 +381,8 @@
         badge: (ctx, x, y, s) => this.kind === 'judge' ? drawBadge(ctx, 'debris', x, y, s, true) : HG.drawFit(ctx, HG.img('block_' + st.block), x, y, s, s),
         drawGoalBand: this.kind === 'judge' ? null : (ctx, R) => {
           if (!HG.goalDraw) return;
-          const txt = this.kind === 'rescue' ? (self.saved + '/' + self.total) : (self.done() + '/' + self.total);
+          const n = this.kind === 'rescue' ? Math.round(self.total * self.S.per) : self.total; // 구하기 판도 모은 블록 수로 (임무 카드와 같은 숫자, 수정 44)
+          const txt = (this.kind === 'rescue' ? Math.min(self.got, n) : self.done()) + '/' + n;
           HG.goalDraw.drawGoalItems(ctx, R, [{ icon: st.block, text: txt }]);
         },
         people: this.kind === 'rescue' ? () => [self.saved, self.total] : null,

@@ -65,7 +65,7 @@
     const im = H.img(key); if (!im) return;
     const scale = 360 / im.width;
     c.drawImage(im, 0, -lift, 360, im.height * scale);
-    H.bgGround(c, im, lift); // 수정 42. 아래 빈칸에 땅을 이음
+    H.bgGround(c, im, lift, key); // 수정 42. 아래 빈칸에 땅을 이음
   }
 
   // 가로 컷신 (4초, 1.0 → 1.05 확대)

@@ -67,7 +67,7 @@
     const im = H.img(key); if (!im) return;
     const scale = 360 / im.width;
     c.drawImage(im, 0, -lift, 360, im.height * scale);
-    H.bgGround(c, im, lift); // 수정 42. 아래 빈칸에 땅을 이음
+    H.bgGround(c, im, lift, key); // 수정 42. 아래 빈칸에 땅을 이음
   }
 
   // 8-5: radio_screen 확대 화면에 네 문장 + 날짜·장소
