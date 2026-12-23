@@ -162,6 +162,12 @@
     seed: { name: '씨앗과 새싹', what: '씨앗이 앉은 블록은 움직일 수 없어요. 그냥 두면 새싹이 되고, 옆 칸에 씨앗을 하나 더 퍼뜨려요.', how: '바로 옆에서 맞춰요. 노란 씨앗은 한 번, 초록 새싹은 두 번이에요. 의료 블록으로 맞추면 새싹도 한 번에 없어져요.', why: '새싹이 퍼지면 맞출 곳이 줄어 이동이 모자라요.', pic: 'seed' }, // 임시
     // ---- 5부 4장 (모두 임시) ----
     fake: { name: '가짜 블록', what: '보라 테두리와 달 표시가 있으면 가짜예요. 점선과 숫자가 있는 블록은 곧 가짜가 돼요.', how: '가짜 바로 옆에서 진짜끼리 맞추면 들통나서 진짜로 돌아와요. 에너지 블록으로 맞추면 둘레의 가짜가 한꺼번에 들통나요. 곧 가짜가 될 블록은 먼저 맞춰 없애도 돼요.', why: '가짜를 섞어서 맞추면 회색 돌로 굳어서 길을 막아요.', pic: 'fake' }, // 임시
+    // ---- 5부 5장 (모두 임시) ----
+    truman_copy: { name: '따라오는 트루먼', what: '트루먼은 내가 맞춘 쪽으로 한 칸씩 따라와요. 지나간 자리는 돌이 돼요.', how: '트루먼 바로 옆에서 맞추면 움직이지 않고 지켜봐요. 돌은 바로 옆에서 맞추면 부서져요.', why: '돌이 많아지면 맞출 곳이 줄어들어요.', pic: 'truman_copy' }, // 임시
+    truman_alt: { name: '망설이는 트루먼', what: '트루먼이 한 번은 돌을 만들고, 한 번은 도와줘요. 작은 동그라미가 다음에 할 일이에요.', how: '돌 표시일 때는 바로 옆에서 맞춰 그 자리에 있게 해요. 별 표시일 때는 필요한 블록 쪽으로 데려가요.', why: '도와줄 때는 둘레의 블록 네 개를 대신 모아 줘요.', pic: 'truman_alt' }, // 임시
+    truman_help: { name: '도와주는 트루먼', what: '트루먼이 스스로 돕기 시작했어요. 둘레의 블록 네 개를 모아 줘요.', how: '필요한 블록이 많은 쪽에서 맞춰요. 새싹 옆으로 데려가면 새싹도 치워 줘요.', why: '혼자 모으기에는 블록이 많아요.', pic: 'truman_help' }, // 임시
+    core_aim: { name: '코어의 빛', what: '빨간 점선은 코어가 겨눈 줄이에요. {aimEvery}차례 뒤에 빛이 내려와요.', how: '그 줄 쪽에서 맞춰 트루먼을 데려와요. 줄이 금색이 되면 트루먼이 막아 줘요.', why: '못 막으면 그 줄이 모두 돌이 돼요. 막으면 그 줄의 블록을 모두 모아요.', pic: 'core_aim' }, // 임시
+    lamp_aim: { name: '등불로 막기', what: '코어가 또 한 줄을 겨눠요. 이번에는 트루먼이 쉬고 있어요.', how: '빨간 줄 안에서 블록을 하나라도 맞추면 등불이 켜져서 막아요.', why: '못 막으면 그 줄에 돌이 생겨요.', pic: 'lamp_aim' }, // 임시
   };
 
   // 이동 소진 공통 문구 (임시)
@@ -173,6 +179,9 @@
   const WEB_TIPS = [...MOVE_TIPS, ['web', '묶인 칸 바로 옆에서 맞추기']]; // 임시 (5부 2장)
   const SEED_TIPS = [...MOVE_TIPS, ['seed', '씨앗일 때 바로 없애기']]; // 임시 (5부 3장)
   const FAKE_TIPS = [...MOVE_TIPS, ['fake', '가짜 옆에서 진짜끼리 맞추기']]; // 임시 (5부 4장)
+  const TRUMAN_TIPS = [...MOVE_TIPS, ['truman_copy', '트루먼 바로 옆에서 맞추기']]; // 임시 (5부 5장)
+  const CORE_TIPS = [...MOVE_TIPS, ['core_aim', '빨간 줄로 트루먼 데려가기']]; // 임시 (5부 5장)
+  const LAMP_TIPS = [...MOVE_TIPS, ['lamp_aim', '빨간 줄 안에서 맞추기']]; // 임시 (5부 5장)
   T.ruleUi = {
     newPrefix: '새 장치 · ', // 임시
     modalTitle: '이 판의 규칙', // 임시
@@ -387,6 +396,15 @@
     175: { name: '확성기 달기', todo: ['① 에너지와 자재 블록을 모으면 확성기와 신호등이 달려요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
     176: { name: '편대에게 길 알리기', todo: ['① 에너지와 부품 블록을 모아 편대에게 길을 알려 줘요.', '② {fakeEvery}차례마다 블록 {fakeN}개가 가짜로 바뀌어요. 숫자가 보이는 블록부터 맞춰요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: FAKE_TIPS },
     177: { name: '첫 방송', todo: ['① 아무 블록이나 천천히 맞춰요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    // ---- 5부 5장 (178~185판, 모두 임시) ----
+    178: { name: '마을 길 깔기', todo: ['① 에너지와 자재 블록을 모으면 길과 울타리가 생겨요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    179: { name: '이웃 집 짓기', todo: ['① 자재 블록과 아무 블록을 모으면 집이 생겨요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    180: { name: '따라 하는 손님', todo: ['① 에너지 블록을 모아요.', '② 트루먼이 따라오면서 돌을 남겨요. 트루먼 바로 옆에서 맞추면 멈춰서 지켜봐요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: TRUMAN_TIPS },
+    181: { name: '망설이는 트루먼', todo: ['① 부품과 의료 블록을 모아요.', '② 트루먼의 동그라미를 봐요. 돌이면 옆에서 맞추고, 별이면 필요한 블록 쪽으로 데려가요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: TRUMAN_TIPS },
+    182: { name: '같이 해', todo: ['① 에너지 블록과 아무 블록을 모아요.', '② 트루먼이 둘레의 블록을 모아 줘요. 필요한 쪽으로 데려가요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
+    183: { name: '마을을 지켜라', todo: ['① 네 가지 블록을 모두 모아요.', '② 빨간 줄로 트루먼을 데려가면 빛을 막아 줘요. {aimEvery}차례 안에 데려가요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: CORE_TIPS },
+    184: { name: '등불을 켜라', todo: ['① 에너지 블록과 아무 블록을 모아 등불을 켜요.', '② 빨간 줄 안에서 맞추면 빛을 막아요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: LAMP_TIPS },
+    185: { name: '모두의 저녁', todo: ['① 아무 블록이나 천천히 맞춰요. 위험은 없어요.'], fail: MOVE_FAIL, reason: MOVE_REASON, tips: MOVE_TIPS },
   };
 
   // 판별 등장 장치 목록 (첫 번째가 가장 중요한 장치)
@@ -460,6 +478,9 @@
     163: ['match'], 164: ['match'], 165: ['seed'], 166: ['seed'], 167: ['seed'], 168: ['seed'], 169: ['match'],
     // 5부 4장
     170: ['match'], 171: ['match'], 172: ['fake'], 173: ['fake'], 174: ['fake'], 175: ['match'], 176: ['fake'], 177: ['match'],
+    // 5부 5장
+    178: ['match'], 179: ['match'], 180: ['truman_copy'], 181: ['truman_alt'], 182: ['truman_help', 'seed'],
+    183: ['core_aim', 'web', 'seed', 'fake'], 184: ['lamp_aim'], 185: ['match'],
   };
 
   // 장치가 처음 등장하는 판 (자동 카드 대상)
@@ -495,6 +516,8 @@
     158: ['web'], 165: ['seed'],
     // 5부 4장
     172: ['fake'],
+    // 5부 5장
+    180: ['truman_copy'], 181: ['truman_alt'], 182: ['truman_help'], 183: ['core_aim'], 184: ['lamp_aim'],
   };
 
   T.stageDevices = (id) => (STAGE_DEVICES[id] ? STAGE_DEVICES[id].slice() : ['match']);

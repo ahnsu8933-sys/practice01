@@ -3,6 +3,75 @@
   const HG = (window.HG = window.HG || {});
 
   const LIST = {
+    // 엔딩
+    end_neoul_broadcast: 'assets/bg/end_neoul_broadcast.webp',
+    end_swallow_letter: 'assets/bg/end_swallow_letter.webp',
+    end_daon_letter: 'assets/bg/end_daon_letter.webp',
+    end_nuri_story: 'assets/bg/end_nuri_story.webp',
+    end_sol_goodnight: 'assets/bg/end_sol_goodnight.webp',
+    end_new_lighthouse: 'assets/bg/end_new_lighthouse.webp',
+    end_five_wings: 'assets/bg/end_five_wings.webp',
+    end_bomi_light: 'assets/bg/end_bomi_light.webp',
+    end_four_lanterns: 'assets/bg/end_four_lanterns.webp',
+    end_news_pilots: 'assets/bg/end_news_pilots.webp',
+    end_news_faces: 'assets/bg/end_news_faces.webp',
+    end_news_you: 'assets/bg/end_news_you.webp',
+    end_news_square: 'assets/bg/end_news_square.webp',
+    end_way_home: 'assets/bg/end_way_home.webp',
+    title_after_ending: 'assets/bg/title_after_ending.webp',
+    letter55_closed: 'assets/scenes/props55/letter55_closed.png',
+    letter55_open: 'assets/scenes/props55/letter55_open.png',
+    daon55_face_ending: 'assets/characters/daon/daon55_face_ending.png',
+    neoul55_face_ending: 'assets/characters/neoul/neoul55_face_ending.png',
+    nuri55_face_ending: 'assets/characters/nuri/nuri55_face_ending.png',
+    sol55_face_ending: 'assets/characters/sol/sol55_face_ending.png',
+    bomi55_face_ending: 'assets/characters/bomi/bomi55_face_ending.png',
+    // 5부 5장
+    p5c5_village_path: 'assets/bg/p5c5_village_path.webp',
+    p5c5_village_fence: 'assets/bg/p5c5_village_fence.webp',
+    p5c5_village_day: 'assets/bg/p5c5_village_day.webp',
+    p5c5_village_dark: 'assets/bg/p5c5_village_dark.webp',
+    p5c5_village_lit: 'assets/bg/p5c5_village_lit.webp',
+    p5c5_village_evening: 'assets/bg/p5c5_village_evening.webp',
+    news_truman_wave: 'assets/bg/news_truman_wave.webp',
+    news_truman_flower: 'assets/bg/news_truman_flower.webp',
+    news_core_aim: 'assets/bg/news_core_aim.webp',
+    news_truman_shield: 'assets/bg/news_truman_shield.webp',
+    news_core_break: 'assets/bg/news_core_break.webp',
+    news_truman_fallen: 'assets/bg/news_truman_fallen.webp',
+    news_truman_heart: 'assets/bg/news_truman_heart.webp',
+    truman55_watch: 'assets/characters/truman/truman55_watch.png',
+    truman55_wave_copy: 'assets/characters/truman/truman55_wave_copy.png',
+    truman55_hammer_copy: 'assets/characters/truman/truman55_hammer_copy.png',
+    truman55_realize: 'assets/characters/truman/truman55_realize.png',
+    truman55_kneel: 'assets/characters/truman/truman55_kneel.png',
+    truman55_carry_beam: 'assets/characters/truman/truman55_carry_beam.png',
+    truman55_shield: 'assets/characters/truman/truman55_shield.png',
+    truman55_repaired_wave: 'assets/characters/truman/truman55_repaired_wave.png',
+    truman55_tile_copy: 'assets/scenes/props55/truman55_tile_copy.png',
+    truman55_tile_hesitate: 'assets/scenes/props55/truman55_tile_hesitate.png',
+    truman55_tile_choose: 'assets/scenes/props55/truman55_tile_choose.png',
+    truman55_tile_shield: 'assets/scenes/props55/truman55_tile_shield.png',
+    core55_wait: 'assets/scenes/props55/core55_wait.png',
+    core55_aim: 'assets/scenes/props55/core55_aim.png',
+    core55_break: 'assets/scenes/props55/core55_break.png',
+    village55_fence_broken: 'assets/scenes/props55/village55_fence_broken.png',
+    village55_fence_mended: 'assets/scenes/props55/village55_fence_mended.png',
+    sol55_gently: 'assets/characters/sol/sol55_gently.png',
+    sol55_lantern_hang: 'assets/characters/sol/sol55_lantern_hang.png',
+    sol55_pave: 'assets/characters/sol/sol55_pave.png',
+    sol55_radio_wind: 'assets/characters/sol/sol55_radio_wind.png',
+    sol55_wave: 'assets/characters/sol/sol55_wave.png',
+    bomi55_finger_hug: 'assets/characters/bomi/bomi55_finger_hug.png',
+    bomi55_flower: 'assets/characters/bomi/bomi55_flower.png',
+    bomi55_pebble: 'assets/characters/bomi/bomi55_pebble.png',
+    bomi55_wave: 'assets/characters/bomi/bomi55_wave.png',
+    daon55_frame_carry: 'assets/characters/daon/daon55_frame_carry.png',
+    daon55_wind_guard: 'assets/characters/daon/daon55_wind_guard.png',
+    neoul55_offer_wrench: 'assets/characters/neoul/neoul55_offer_wrench.png',
+    nuri55_feast_pot: 'assets/characters/nuri/nuri55_feast_pot.png',
+    nuri55_touch: 'assets/characters/nuri/nuri55_touch.png',
+    neighbor55_baker: 'assets/characters/neighbor/neighbor55_baker.png',
     // 5부 4장
     p5c4_station_tower: 'assets/bg/p5c4_station_tower.webp',
     p5c4_station_built: 'assets/bg/p5c4_station_built.webp',
@@ -1109,6 +1178,7 @@
 
   // 새 그림이 없을 때 대신 쓰는 그림 (작업 지시서 — 스테이지 2~6 '없을 때 임시로')
   const ALT = {
+    title_after_ending: 'bg_title_keyart', // 새 타이틀 그림을 못 받으면 옛 그림
     bg_s2_side_0: 'bg_s1_side_0', bg_s2_side_1: 'bg_s1_side_0', bg_s2_side_2: 'bg_s1_side_0',
     bg_s3_corridor_side: 'bg_s1_side_0',
     bg_s5_side_0: 'bg_s5_hangar', bg_s5_side_1: 'bg_s5_hangar_dent_1', bg_s5_side_2: 'bg_s5_hangar_dent_2', bg_s5_side_3: 'bg_s5_hangar_dent_3',
@@ -1252,13 +1322,13 @@
   };
   // 3부 묶음 (2부 검사 도구의 GROUPS 순회와 충돌하지 않게 분리, EMBED 범위 안에는 유지)
   const GROUPS_P3 = {
-    // 수정 38 (§2-4): 스테이지 목록 배경 17장 (게임 켤 때 공통 그림과 함께 불러오고, 모든 부 한 파일에 포함)
+    // 수정 38 (§2-4): 스테이지 목록 배경 18장 (게임 켤 때 공통 그림과 함께 불러오고, 모든 부 한 파일에 포함)
     list: [
       'bg_title',
       'news_daon', 'news_formation', 'news_sol', 'news_cloud', 'news_shield',
       'news_shadow_shield', 'news_two_lights', 'news_shadow_nest', 'news_shadow_dawnstar', 'news_shadow_stormeye',
       'news_swallow_takeoff', 'news_factory_depths', 'news_formation_return',
-      'p5c1_hill_lot_morning', 'p5c2_hangar_site', 'p5c3_clinic_tent', 'p5c4_station_tower',
+      'p5c1_hill_lot_morning', 'p5c2_hangar_site', 'p5c3_clinic_tent', 'p5c4_station_tower', 'p5c5_village_day',
     ],
     part3ch1: [
       'p3c1_street_1', 'p3c1_street_2', 'p3c1_street_3', 'p3c1_kinder', 'p3c1_tunnel_1', 'p3c1_tunnel_2',
@@ -1414,6 +1484,26 @@
       'nuri31_call', 'nuri43_walk_wave', 'chief_crossed', 'chief_face_1', 'chief_face_2',
       'chief_face_3', 'site_neighbors', 'pilot_saebyeok_bust', 'pilot_maru_bust', 'plane_owl_side',
       'plane_ox_side', 'plane_hawk_side',
+    ],
+    part5ch5: [
+      'p5c5_village_path', 'p5c5_village_fence', 'p5c5_village_day', 'p5c5_village_dark', 'p5c5_village_lit', 'p5c5_village_evening',
+      'news_truman_wave', 'news_truman_flower', 'news_core_aim', 'news_truman_shield', 'news_core_break', 'news_truman_fallen',
+      'news_truman_heart', 'truman55_watch', 'truman55_wave_copy', 'truman55_hammer_copy', 'truman55_realize', 'truman55_kneel',
+      'truman55_carry_beam', 'truman55_shield', 'truman55_repaired_wave', 'truman55_tile_copy', 'truman55_tile_hesitate', 'truman55_tile_choose',
+      'truman55_tile_shield', 'core55_wait', 'core55_aim', 'core55_break', 'village55_fence_broken', 'village55_fence_mended',
+      'sol55_gently', 'sol55_lantern_hang', 'sol55_pave', 'sol55_radio_wind', 'sol55_wave', 'bomi55_finger_hug',
+      'bomi55_flower', 'bomi55_pebble', 'bomi55_wave', 'daon55_frame_carry', 'daon55_wind_guard', 'neoul55_offer_wrench',
+      'nuri55_feast_pot', 'nuri55_touch', 'neighbor55_baker', 'daon51_home', 'daon51_wall_raise', 'neoul2_idle',
+      'nuri2_idle', 'sprout53_full', 'sprout53_damaged', 'web52_bound_a', 'web52_bound_b', 'web52_torn',
+      'fake54_dead_block', 'pilot_saebyeok_bust', 'pilot_maru_bust', 'pilot_bawi_bust', 'bomi2_face_1', 'bomi2_face_2',
+    ],
+    ending: [
+      'end_neoul_broadcast', 'end_swallow_letter', 'end_daon_letter', 'end_nuri_story', 'end_sol_goodnight',
+      'end_new_lighthouse', 'end_five_wings', 'end_bomi_light', 'end_four_lanterns', 'end_news_pilots',
+      'end_news_faces', 'end_news_you', 'end_news_square', 'end_way_home', 'title_after_ending',
+      'letter55_closed', 'letter55_open', 'daon55_face_ending', 'neoul55_face_ending', 'nuri55_face_ending',
+      'sol55_face_ending', 'bomi55_face_ending', 'pilot_maru_bust', 'pilot_bawi_bust', 'pilot_saebyeok_bust',
+      'pilot_narae_bust', 'truman55_tile_choose',
     ],
   };
   /*EMBED-END*/

@@ -83,6 +83,7 @@
     const im = H.img(key); if (!im) return;
     const scale = 360 / im.width;
     c.drawImage(im, 0, -lift, 360, im.height * scale);
+    H.bgGround(c, im, lift); // 수정 42. 아래 빈칸에 땅을 이음
   }
 
   // 붙잡힌 목소리 얼굴 (회색 + 잡음 줄 2~3개 / 놓아 줄 때 원래 색으로 복원)

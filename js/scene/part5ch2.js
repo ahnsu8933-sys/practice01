@@ -6,7 +6,7 @@
   const { drawTowerIcon, drawUnknownIcon } = H.p5ch1Art;
   const { fig, bgAt, thread, smooth } = H.p5site;
   const { drawDoor, drawRing } = H.p5ch2Art;
-  const FACE = { '다온': 'daon', '너울': 'neoul', '누리': 'nuri', '솔': 'sol', '정비반장': 'chief' };
+  const FACE = { '다온': 'daon', '너울': 'neoul', '누리': 'nuri', '솔': 'sol', '봄이': 'bomi', '정비반장': 'chief' };
 
   // ---------- 가로 컷신 (4초, 1.0 → 1.05) ----------
   const WIDE_CY = 286;
@@ -71,13 +71,27 @@
     c.font = '700 13.5px ' + H.ui.font;
     H.p2.wrap(c, text, w).slice(0, 3).forEach((ln, i) => D.text(c, ln, x, y + i * 19, [13.5, 700], color, 'left'));
   }
-  const BUST = { '윤새벽': 'pilot_saebyeok_bust', '강마루': 'pilot_maru_bust' };
+  const BUST = { '윤새벽': 'pilot_saebyeok_bust', '강마루': 'pilot_maru_bust', '도바위': 'pilot_bawi_bust' };
+  // 트루먼 창 (5부 5장). 줄의 네 번째 값 { tile: 칸 그림, own: 자기 목소리 }. 남의 목소리는 한 글자씩 지지직, 자기 목소리는 한 번에 또렷하게
+  function trumanLine(c, line, t, totalT, x, y, w, h) {
+    const [who, , text, more] = line, own = !!more.own, col = own ? '#ffd25a' : '#c9a8ff';
+    panel(c, x, y, w, h, own ? '#ffd25a' : '#b98cff');
+    H.drawFit(c, H.img('truman55_tile_' + more.tile), x + 38, y + h / 2, 56, 56);
+    D.text(c, who, x + 74, y + 20, [13, 900], col, 'left');
+    if (own) { boxLines(c, text, x + 74, y + 42, w - 88, '#fff2c4'); return; }
+    const s = typed(text, t), q = Math.floor(totalT * 16), jit = s.length < text.length ? ((q * 7) % 5 - 2) * 0.7 : 0;
+    c.save(); if (jit && q % 3 === 0) c.globalAlpha *= 0.55;
+    boxLines(c, s, x + 74 + jit, y + 42, w - 88, '#cdb9ea');
+    if (s.length < text.length) { c.fillStyle = 'rgba(205,185,234,0.35)'; for (let i = 0; i < 5; i++) c.fillRect(x + 74 + ((q * 37 + i * 61) % (w - 100)), y + 34 + ((q * 13 + i * 17) % 44), 10 + (q + i) % 14, 1.2); }
+    c.restore();
+  }
   // opt: y 창 위치, echo 메아리 글자색 (5부 4장은 보라). 줄의 네 번째 값 { faint } = 작고 흐린 글자
   function drawLine(c, line, t, totalT, opt = {}) {
     if (!line) return;
     const [who, expr, text, more] = line, x = 16, y = opt.y || 420, w = 328, h = 92, cy = y + h / 2;
     c.save();
-    if (who === '???' || who === '메아리') { // 잡음 아이콘
+    if (more && more.tile) trumanLine(c, line, t, totalT, x, y, w, h);
+    else if (who === '???' || who === '메아리') { // 잡음 아이콘
       const col = (who === '메아리' && opt.echo) || '#afc3d8';
       panel(c, x, y, w, h, '#7e9ab8');
       drawUnknownIcon(c, x + 38, cy, 52, totalT);
@@ -128,7 +142,10 @@
     draw(c) {
       const s = this.cur() || this.steps[this.steps.length - 1];
       const k = s.lines ? 1 : clamp(this.t / s.t);
-      if (s.art) s.art(c, this, k); else { c.fillStyle = '#070a18'; c.fillRect(0, 0, 360, 640); }
+      if (s.art) { // 수정 42. 컷신에서는 bgAt이 장면을 내려 그림 전체가 보임 (js/modes/p5ch2.js)
+        bgAt.full = true; bgAt.moved = 0; c.save();
+        try { s.art(c, this, k); } finally { c.restore(); bgAt.full = false; }
+      } else { c.fillStyle = '#070a18'; c.fillRect(0, 0, 360, 640); }
       if (s.lines) { if (s.box) s.box(c, s.lines[this.line], this); else drawLine(c, s.lines[this.line], this.t, this.totalT, this.lineOpt); }
       if (s.over) s.over(c, this);
       if (s.fade) { c.fillStyle = `rgba(6,8,23,${k})`; c.fillRect(0, 0, 360, 640); }
@@ -145,8 +162,8 @@
   const siteOpen = site('p5c2_hangar_site', (c) => { fig(c, 'neoul51_measure', 130, F, 60); fig(c, 'chief_crossed', 240, F, 84); });
   const nest = wide('news_spider_nest');
   const spiderDown = site('p5c2_hangar_roof', (c, s, k) => {
-    const d = smooth(k), y = mix(-10, 136, d);
-    thread(c, 300, -10, 300, y - 64); fig(c, 'spider52_hang', 300, y, 66);
+    const d = smooth(k), y = mix(-10 - LIFT, 136, d); // 내려간 장면에서도 화면 위 밖에서 내려옴 (수정 42)
+    thread(c, 300, -10 - LIFT, 300, y - 64); fig(c, 'spider52_hang', 300, y, 66);
     if (d >= 1) for (const [x, yy] of [[328, 112], [231, 152]]) thread(c, 300, y - 22, x, yy);
     fig(c, 'neoul52_touch_thread', 150, F, 84);
   });

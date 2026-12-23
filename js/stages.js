@@ -870,7 +870,33 @@
   pairGoal(173, { energy: 74, medical: 74 });
   pairGoal(175, { energy: 50, material: 50 });
   pairGoal(176, { energy: 84, parts: 84 });
-  HG.stages.last = 177;
+
+  // 5부 5장 · 내 목소리 (스테이지 178~185). 시작 값은 지시서 5장, 목표 수는 실제 게임 100~300회로 조정.
+  // truman: at 처음 칸 [줄, 열], mode = stone(지나간 칸이 돌) | alt(돌·도움 번갈아) | help(네 칸 모아 줌) | shield(코어 빛을 막음)
+  // aim: every 차례마다 빛, reach 트루먼에게서 떨어진 줄 수, stones 못 막으면 돌이 되는 블록 수. mix: 처음에만 있는 거미줄·새싹·가짜
+  function part5ch5(id, who, block, need, moves, bg, extra = {}) {
+    HG.stages[id] = p2(id, who, extra.any ? 'rest' : 'build', {
+      mode: 'p5ch5', part: 5, block, rows: 7, cols: 7, lay: 'TB', colors: P2_LR.slice(),
+      fixedGoal: true, S: { need, moves, ...extra }, bg: [bg, null, null],
+    });
+  }
+  part5ch5(178, 'sol', 'energy', 96, 24, 'p5c5_village_path', { buildBar: 'path' });
+  part5ch5(179, 'daon', 'material', 248, 24, 'p5c5_village_fence', { buildBar: 'homes', matAny: { material: 48, any: 200 } });
+  part5ch5(180, 'sol', 'energy', 54, 24, 'p5c5_village_day', { truman: { at: [3, 3], mode: 'stone' } });
+  part5ch5(181, 'neoul', 'parts', 144, 26, 'p5c5_village_day', { truman: { at: [3, 3], mode: 'alt' } });
+  part5ch5(182, 'sol', 'energy', 374, 22, 'p5c5_village_day', {
+    energyAny: { energy: 74, any: 300 }, truman: { at: [3, 3], mode: 'help' }, mix: { sprout: [[1, 1], [2, 5], [5, 1], [5, 5]] },
+  });
+  part5ch5(183, 'sol', 'energy', 256, 28, 'p5c5_village_dark', {
+    truman: { at: [3, 3], mode: 'shield' }, aim: { every: 4, reach: 2, stones: 7 },
+    mix: { web: [[1, 1], [1, 2], [1, 3], [1, 4]], sprout: [[5, 1], [5, 5]], fake: 4 },
+  });
+  part5ch5(184, 'sol', 'energy', 248, 20, 'p5c5_village_dark', { buildBar: 'lamps', energyAny: { energy: 48, any: 200 }, aim: { every: 3, reach: 9, stones: 5 } });
+  part5ch5(185, 'bomi', 'medical', 205, 22, 'p5c5_village_evening', { any: true });
+  pairGoal(178, { energy: 48, material: 48 });
+  pairGoal(181, { parts: 72, medical: 72 });
+  pairGoal(183, { material: 64, parts: 64, medical: 64, energy: 64 });
+  HG.stages.last = 185;
 
   // 2부 판단 판의 잔해 자리: 맨 위 두 줄은 비우고, 한 줄에 최대 (열 수 − 2)개, 서로 위아래로 붙지 않게. 그중 hard개는 2단계
   // 수정 지시서 9: 잔해가 15개로 늘면 무작위로 하나씩 고르다 가끔(약 1%) 자리가 막혀 덜 놓임 → 규칙은 그대로 두고 다 놓일 때까지 처음부터 다시 (최대 50번)

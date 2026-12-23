@@ -292,9 +292,15 @@
     unlock,
     play(name, arg) { try { SFX[name] && SFX[name](arg); } catch (e) { /* 소리 실패는 무시 */ } },
     get on() { return on; },
+    // 5부 5장: 트루먼이 자기 목소리로 말하는 순간 모든 소리를 잠깐 멈춤
+    hush(sec) {
+      if (!ac || !master || !on) return;
+      const g = master.gain, t = ac.currentTime;
+      g.cancelScheduledValues(t); g.setValueAtTime(0, t); g.setValueAtTime(on ? 0.5 : 0, t + sec);
+    },
     toggle() {
       on = !on;
-      if (master) master.gain.value = on ? 0.5 : 0;
+      if (master) { master.gain.cancelScheduledValues(ac.currentTime); master.gain.value = on ? 0.5 : 0; }
       if (!on) musicStop(0.05); else if (musicWanted && ac) musicStart(musicWanted);
       return on;
     },
@@ -323,6 +329,12 @@
         }
       },
       get playing() { return !!music; },
+      // 엔딩: 곡을 끊지 않고 크기만 바꿈 (1 = 원래 크기)
+      level(k, sec) {
+        if (!music || !ac) return;
+        const g = music.gain.gain, t = ac.currentTime;
+        g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(music.song.gain * k, t + Math.max(0.02, sec || 0));
+      },
     },
   };
 })();

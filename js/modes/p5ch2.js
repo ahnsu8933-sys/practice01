@@ -16,6 +16,7 @@
   }
   function bgAt(c, key, lift) {
     const im = H.img(key); if (!im) return;
+    if (bgAt.full && !bgAt.moved) { c.translate(0, lift); bgAt.moved = lift; } // 수정 42. 컷신: 올린 만큼 장면을 통째로 내림 (한 장면에서 한 번만)
     c.drawImage(im, 0, -lift, 360, im.height * 360 / im.width);
   }
   // 머리 위 이름 + 막대
@@ -57,7 +58,8 @@
       const S = this.S;
       this.mainAny = S.partsAny ? { key: 'parts', need: S.partsAny.parts, any: S.partsAny.any }
         : S.medAny ? { key: 'medical', need: S.medAny.medical, any: S.medAny.any }
-        : S.energyAny ? { key: 'energy', need: S.energyAny.energy, any: S.energyAny.any } : null;
+        : S.energyAny ? { key: 'energy', need: S.energyAny.energy, any: S.energyAny.any }
+        : S.matAny ? { key: 'material', need: S.matAny.material, any: S.matAny.any } : null;
       this.mainGot = 0; this.mainPending = 0; this.anyGot = 0; this.anyPending = 0;
       // 짓기 칸
       this.buildStage = 0; this.buildCur = 0; this.slotPop = [0, 0, 0];

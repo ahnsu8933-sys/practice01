@@ -334,6 +334,7 @@
       if (H.p5fakeArt) H.p5fakeArt.drawFake(c, cx, cy, s * 1.1, 0);
       return;
     }
+    if (H.p5trumanArt && H.p5trumanArt.ICONS.includes(key)) { H.p5trumanArt.drawIcon(c, key, cx, cy, s); return; } // 5부 5장
     drawIcon(c, 'target', cx, cy, s);
   }
 
@@ -491,6 +492,7 @@
       cap('다리 풀림!', 240, cy, '#8cffdc');
       return;
     }
+    if (H.p5trumanArt && H.p5trumanArt.ICONS.includes(picKey)) { H.p5trumanArt.drawStrip(c, picKey, cy, { di, cap, drawArrow }); return; } // 5부 5장
     if (picKey === 'fake') { // 5부 4장
       di(c, 'fake', 46, cy, 36); cap('가짜 블록', 46, cy + 27);
       drawArrow(c, 74, 98, cy);
@@ -811,6 +813,7 @@
     'ceiling', 'beds', 'dark', 'oxygen', 'signal', 'shutter', 'noise', 'light', 'alert',
     'window', 'water', 'bolt', 'wind', 'flying', 'current', 'guard', 'door', 'roof87',
     'typhoon', 'doorhold', 'replica', 'wreck', 'octo', 'web', 'seed', 'fake',
+    'truman_copy', 'truman_alt', 'truman_help', 'core_aim', 'lamp_aim',
   ]);
   const KNOWN_PICS = new Set([
     'match', 'aim', 'barrier', 'wall', 'shield', 'rescue', 'lamp', 'lure', 'truelight',
@@ -819,6 +822,7 @@
     'ceiling', 'beds', 'dark', 'oxygen', 'signal', 'shutter', 'noise', 'light', 'alert',
     'window', 'water', 'bolt', 'wind', 'flying', 'current', 'guard', 'door', 'roof87',
     'typhoon', 'doorhold', 'replica', 'wreck', 'octo', 'web', 'seed', 'fake',
+    'truman_copy', 'truman_alt', 'truman_help', 'core_aim', 'lamp_aim',
   ]);
   function goalLines(play) {
     const st = play.st, S = st.S || {};
@@ -892,6 +896,7 @@
       seedN: S.seed && S.seed.n,
       fakeEvery: S.fake && S.fake.every,
       fakeN: S.fake && S.fake.n,
+      aimEvery: S.aim && S.aim.every,
       legFail: (H.ruleConst && H.ruleConst.LEG_FAIL) || 5,
     };
     return str.replace(/\{(\w+)\}/g, (m, k) => (vals[k] != null ? String(vals[k]) : m));

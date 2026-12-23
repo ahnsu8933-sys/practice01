@@ -8,7 +8,7 @@
   const LIFT = 82, ROOF = 162;
   const site = (key, people) => (c, s, k) => { bgAt(c, key, LIFT); if (people) people(c, s, k); };
   const wide = (key, extra) => (c, s, k) => drawWide(c, key, k, (g, at) => extra && extra(g, at, s, k));
-  const dim = (c, col) => { c.fillStyle = col; c.fillRect(0, 0, 360, 640); };
+  const dim = (c, col) => { c.fillStyle = col; c.fillRect(0, -160, 360, 960); }; // 장면이 내려가도 위까지 덮음 (수정 42)
   const last = (art) => (c, s) => art(c, s, 1);
   // 퍼지는 고리 한 겹
   function ring(c, p, k, r0, r1, color, w = 2) {
@@ -57,7 +57,7 @@
   };
   const routeDone = (c, s, k) => attack(c, s, k, k, -1);
   const planes = (c, s, k) => attack(c, s, k, 1, k);
-  const white = (c, s, k) => { attack(c, s, k, 1, -1); c.fillStyle = `rgba(255,255,255,${clamp(k * 1.6)})`; c.fillRect(0, 0, 360, 640); };
+  const white = (c, s, k) => { attack(c, s, k, 1, -1); c.fillStyle = `rgba(255,255,255,${clamp(k * 1.6)})`; c.fillRect(0, -160, 360, 960); };
   const core = wide('news_moon_core', (c, at, s, k) => {
     movePiece(c, 'news_moon_core', at, [800, 40, 180, 230], 0, -10 * k);
     const p = at(0.533, 0.148); glow(c, p.x, p.y - 10 * k, 16, '150,205,255', 0.25 + 0.25 * Math.sin(s.totalT * 5));
@@ -71,7 +71,7 @@
   // 확성기에서 나오는 큰 글자 말풍선
   function megaBubble(c, line) {
     const x = 22, y = 6, w = 226, h = 74;
-    c.save(); c.lineJoin = 'round';
+    c.save(); c.translate(0, LIFT); c.lineJoin = 'round'; // 장면과 함께 내려가 꼬리가 확성기를 가리킴 (수정 42)
     const shape = () => { D.rr(c, x, y, w, h, 14); };
     c.fillStyle = '#fff7e0'; c.strokeStyle = '#c9963a'; c.lineWidth = 3;
     shape(); c.fill(); c.stroke();
@@ -88,7 +88,7 @@
     cheer(c, s);
     T.after177Answers.forEach(([who, f, text], i) => {
       const q = clamp((s.t - i * 0.7) / 0.18); if (q <= 0) return;
-      const x = 40, y = 266 + i * 53 + (1 - q) * 10, w = 280, h = 46;
+      const x = 40, y = 248 + i * 53 + (1 - q) * 10, w = 280, h = 46;
       c.save(); c.globalAlpha *= q; panel(c, x, y, w, h, '#7cd8ff');
       if (FACE[who]) H.p2.drawFace(c, FACE[who], f, x + 27, y + h / 2, 36, false); else H.drawFit(c, H.img(BUST[who]), x + 27, y + h / 2, 38, 38);
       D.text(c, who, x + 54, y + 14, [11, 900], '#7cd8ff', 'left'); D.text(c, text, x + 54, y + 31, [13, 700], '#eef7ff', 'left');

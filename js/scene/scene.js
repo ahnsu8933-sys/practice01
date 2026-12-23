@@ -91,5 +91,11 @@
     ctx.restore();
   }
 
+  // 수정 42. 컷신에서 위로 올려 그린 배경(lift)의 아래 빈칸에 맨 아래 땅을 뒤집어 이어 그림 (3부 3장 ~ 5부 1장의 bgFit)
+  HG.bgGround = function (c, im, lift) {
+    const h = im.height * 360 / im.width, end = h - lift; if (end >= 640) return;
+    c.save(); c.beginPath(); c.rect(0, end - 1, 360, 641 - end); c.clip();
+    c.translate(0, 2 * end - 1); c.scale(1, -1); c.drawImage(im, 0, -lift, 360, h); c.restore();
+  };
   HG.scene = { small, drawCover, drawCoverAt, drawFigure, drawFig, figSize, darkened, TRIM };
 })();

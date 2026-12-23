@@ -16,6 +16,7 @@
     plate: { x: 60, y: 12, w: 240, h: 66, logoY: 45, dropT: 0.6, ribbonT: 0.3, sweepEvery: 5, sweepT: 0.8, sweepW: 16, sweepA: 0.3, sweepTilt: 15 },
     ribbon: { y: 72, h: 24 },
     sound: { cx: 334, cy: 26, d: 34 },
+    after: 'title_after_ending', // 엔딩을 본 사람의 배경 (크기와 흔들림은 bg와 같음, 빨간 눈 없음)
     eyes: { spots: [[318, 236], [286, 252]], r: 3, glow: 6, color: '#ff5a46', every: [6, 9], blink: 0.4 },
     // 시작하기 = 주 버튼(y 508, 190×54), 스테이지 선택 = 보조 버튼(y 572, 190×50). 빛·누르기는 부품(html.js)이 함
     buttons: { w: 190, start: 508, startH: 54, select: 572, selectH: 50, riseY: 40, riseT: 0.4, gap: 0.1 },
@@ -35,6 +36,7 @@
     constructor(onStart, onSelect) {
       this.onStart = onStart; this.onSelect = onSelect;
       this.tw = new Tweener(); this.t = 0;
+      this.seen = !!HG.ending && HG.ending.seen() && HG.has(T.after);
       this.plate = { y: -T.plate.h - 30, ribbon: 0 };
       this.sweep = -1; this.sweepClock = 1.2;
       this.clouds = T.clouds.map((L) => ({ ...L, xs: Array.from({ length: L.n }, (_, i) => i * (360 + 160) / L.n + rand(-20, 20)) }));
@@ -75,7 +77,7 @@
       if (this.sweep >= 0) { this.sweep += dt / T.plate.sweepT; if (this.sweep > 1) this.sweep = -1; }
       // 빨간 눈: 6~9초마다 한 자리에서 0.4초 켜짐·꺼짐 두 번
       this.eyeClock -= dt;
-      if (this.eyeClock <= 0) { this.eyeClock = rand(T.eyes.every[0], T.eyes.every[1]); this.eye = { spot: T.eyes.spots[Math.floor(Math.random() * T.eyes.spots.length)], t: 0 }; }
+      if (this.eyeClock <= 0 && !this.seen) { this.eyeClock = rand(T.eyes.every[0], T.eyes.every[1]); this.eye = { spot: T.eyes.spots[Math.floor(Math.random() * T.eyes.spots.length)], t: 0 }; }
       if (this.eye) { this.eye.t += dt; if (this.eye.t > T.eyes.blink * 4) this.eye = null; }
       this.updateButtons();
     }
@@ -94,7 +96,7 @@
     }
     draw(ctx) {
       const G = T.bg, o = this.bgOffset();
-      const im = HG.img(G.img);
+      const im = HG.img(this.seen ? T.after : G.img);
       if (im) ctx.drawImage(im, 180 - G.w / 2 + o.x, G.top + o.y, G.w, G.h);
       this.drawEyes(ctx, o);
       this.drawMotes(ctx, o);

@@ -31,7 +31,7 @@
     fig(c, 'baker53_safe', 218, 221, 42); fig(c, 'postman53_safe', 258, 221, 42); fig(c, 'elder53_safe', 294, 221, 42);
     for (const x of [24, 142, 210, 350]) street(c, 'sprout53_street', x, 236);
     fig(c, 'sol53_guard', 150, F, 60); fig(c, 'nuri53_radio', 182, F, 78);
-    c.fillStyle = 'rgba(60,45,110,0.33)'; c.fillRect(0, 0, 360, 640);
+    c.fillStyle = 'rgba(60,45,110,0.33)'; c.fillRect(0, -160, 360, 960); // 장면이 내려가도 위까지 덮음 (수정 42)
   });
 
   // 9-12. 간판: 걸리고 두 번 흔들리다 멈춤 → 간판 위 등이 켜짐
