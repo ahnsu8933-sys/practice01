@@ -147,6 +147,7 @@
 
     // ---------- 연출 ----------
     shake(amp, dur) {
+      if (!HG.settings.get('shake')) return; // 수정 45
       if (this.shakeT > 0 && amp < this.shakeAmp * (this.shakeT / this.shakeDur)) return;
       this.shakeAmp = amp; this.shakeDur = dur; this.shakeT = dur;
     }

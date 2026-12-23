@@ -174,13 +174,6 @@
     b.refresh();
     return b;
   }
-  function soundButton(parent, cx, cy, d, o) {
-    o = o || {};
-    return roundButton(parent, 'sound', cx, cy, d, (b) => { HG.sfx.toggle(); b.refresh(); }, {
-      off: () => !HG.sfx.on, lamp: o.lamp ? () => HG.sfx.on : null,
-      aria: () => (HG.sfx.on ? HG.text.aria.soundOff : HG.text.aria.soundOn),
-    });
-  }
 
   // ---------- 창 (panel + ribbon + 문구 + 버튼) ----------
   // spec: { x, y, w, h, ribbon, msg, msgY, buttons: [{ label, fn, kind, y, w, h }], glow: 'red', lamps: n, lampsY }
@@ -189,7 +182,7 @@
     const A = T().anim, c = T().color;
     const L = layer(z || 40);
     L.classList.add('clickable');
-    const dim = el('div', 'abs', { left: 0, top: 0, width: '360px', height: '640px', background: D().rgba(c.dim, T().dimA), opacity: 0, transition: 'opacity ' + A.dimIn + 's ease-out' }, L);
+    const dim = el('div', 'abs hgDim', { left: 0, top: 0, width: '360px', height: '640px', background: D().rgba(c.dim, T().dimA), opacity: 0, transition: 'opacity ' + A.dimIn + 's ease-out' }, L);
     const box = el('div', 'abs', {
       left: 0, top: 0, width: '360px', height: '640px', opacity: 0,
       transform: 'translateY(' + -A.panelDrop + 'px)',
@@ -213,7 +206,7 @@
     }
     const paintLamps = () => { const s = lampState; s.cv.paint((ctx) => D().lamps(ctx, 0, 0, s.w, 22, s.n, s.on, s.flash)); };
     if (lampState) paintLamps();
-    (spec.buttons || []).forEach((bt) => button(box, bt.label, 180, bt.y, bt.fn, bt.w || 220, { kind: bt.kind, h: bt.h }));
+    (spec.buttons || []).forEach((bt) => button(box, bt.label, 180, bt.y, bt.fn, bt.w || 220, { kind: bt.kind, h: bt.h, icon: bt.icon }));
     let t = 0;
     live.add({
       el: L, tick(dt) {
@@ -254,7 +247,7 @@
     s.setProperty('--glassA', D().rgba(c.glass, T().glassA));
   }
 
-  Object.assign(HG.ui, { el, layer, button, roundButton, soundButton, win, partCanvas, textCanvas, ariaButton, tick, applyTokens });
+  Object.assign(HG.ui, { el, layer, button, roundButton, win, partCanvas, textCanvas, ariaButton, tick, applyTokens });
   HG.ui.clear = () => { root().innerHTML = ''; };
   void ease;
 })();

@@ -101,7 +101,7 @@
     if (!cv) return { ex: 269, ey: 90 };
     const w = 165, h = w * cv.height / cv.width;
     const bob = 3 * Math.sin(t * 1.8);
-    const sx = shakeAmt ? (Math.sin(t * 65) * 4 * shakeAmt) : 0;
+    const sx = shakeAmt && window.HG.settings.get('shake') ? (Math.sin(t * 65) * 4 * shakeAmt) : 0;
     const x = 190 + sx, y = 46 + bob;
     c.save();
     c.drawImage(cv, x, y, w, h);

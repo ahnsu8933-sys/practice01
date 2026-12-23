@@ -624,7 +624,7 @@
       const s = this.scene;
       c.save();
       c.beginPath(); c.rect(s.x, s.y, s.w, s.h); c.clip();
-      const sx = this.shakeT > 0 ? Math.sin(this.t * 48) * 2 : 0;
+      const sx = this.shakeT > 0 && H.settings.get('shake') ? Math.sin(this.t * 48) * 2 : 0;
       c.translate(sx, 0);
 
       // 배경

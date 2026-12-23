@@ -3,14 +3,12 @@
 (function () {
   const HG = (window.HG = window.HG || {});
   const supported = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
-  let on = true;            // 처음에는 켜짐. 저장하지 않음
   const last = {};          // 이름 → 마지막으로 울린 시각
   const log = [];           // 점검용 기록 (?dev)
 
   HG.haptic = {
     supported,
-    get on() { return on; },
-    toggle() { on = !on; return on; },
+    get on() { return HG.settings.get('vibe'); }, // 수정 45: 설정에 저장
     log,
     play(name) {
       const T = HG.tuning.haptic, pat = T && T[name];
@@ -19,7 +17,7 @@
       if (last[name] != null && now - last[name] < T.gap) return; // 연쇄 때 지나치게 떨지 않게
       last[name] = now;
       if (HG.dev) { log.push({ name, pat, t: +now.toFixed(2) }); if (log.length > 300) log.shift(); }
-      if (!supported || !on) return;
+      if (!supported || !HG.settings.get('vibe')) return;
       const ua = navigator.userActivation;
       if (ua && !ua.hasBeenActive) return;
       try { navigator.vibrate(pat.length === 1 ? pat[0] : pat); } catch (e) { /* 무시 */ }

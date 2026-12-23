@@ -460,7 +460,7 @@
     }
     drawScene(c){
       c.save();
-      if(this.S.wind&&this.distance<30&&!this.frozen)c.translate(Math.sin(this.t*61)*1.4,Math.sin(this.t*79));
+      if(window.HG.settings.get('shake')&&this.S.wind&&this.distance<30&&!this.frozen)c.translate(Math.sin(this.t*61)*1.4,Math.sin(this.t*79));
       super.drawScene(c);c.restore();
       if(this.boardOff||this.zoom.k)return;
       if(!this.lr){c.fillStyle='#c9963a';c.fillRect(0,this.scene.h,360,3)}

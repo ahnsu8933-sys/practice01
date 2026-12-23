@@ -6,6 +6,7 @@
   // 수정 15 정함: 검수 중에만 모든 판을 연다. false로 바꾸면 저장된 진행도에 따라 잠긴다.
   HG.config = HG.config || {};
   HG.config.unlockAll = true;
+  HG.config.version = '1.0.0'; // 수정 45: 설정 → 게임 정보에 보임
 
   HG.layout = {
     W: 360, H: 640,
@@ -76,7 +77,7 @@
     gauge: { cx: 26, cy: 22 },
     time: { x: 48, cy: 22 },
     lamps: { x: 150, y: 9, w: 112, h: 26 },
-    soundBtn: { cx: 296, cy: 22, d: 32 },
+    helpBtn: { cx: 296, cy: 22, d: 32 }, // 수정 45: 소리 버튼 자리에 ? (소리는 설정 창)
     pauseBtn: { cx: 336, cy: 22, d: 32 },
     dialog: { x: 12, y: 470, w: 336, h: 156, faceH: 120 },
     dialogTag: { x: 24, y: 456, h: 26, maxW: 220 },

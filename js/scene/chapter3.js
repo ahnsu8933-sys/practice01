@@ -368,7 +368,7 @@
     }
     alley(c,p,k){
       const dive=p==='dive', fly=p==='rescue';
-      if(fly&&k>.36&&k<.8)c.translate(Math.sin(k*112)*2,Math.cos(k*87)*2);
+      if(HG.settings.get('shake')&&fly&&k>.36&&k<.8)c.translate(Math.sin(k*112)*2,Math.cos(k*87)*2);
       backdrop(c,'ch3_alley');
       person(c,'sol3_flash_on',200,295,58,false,1,1.7);torch(c,200,295,dive?1:.4);
       const m=this.play.mode;
@@ -408,7 +408,7 @@
         }
       }
       c.save();
-      const shake=falling ? .65 : hit*1.3;
+      const shake=!HG.settings.get('shake') ? 0 : falling ? .65 : hit*1.3;
       c.translate(shake*Math.sin(113*t),shake*Math.cos(91*t));
       backdrop(c,'ch3_hill_lit');veil(c,'#040d2f',.25);
       if(off){c.save();c.globalAlpha=off;backdrop(c,'ch3_hill_dark');c.restore()}

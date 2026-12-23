@@ -51,15 +51,14 @@
       this.hud = ui.layer(10);
       // 수정 지시서 27 (3-3): 소리 버튼 왼쪽에 둥근 "?" 규칙 버튼 (지름 28, roundButton이 40×40 터치 영역 자동 보장)
       if (HG.ruleUI) {
-        const qx = cfg.soundBtn.cx - 38, qy = cfg.soundBtn.cy;
-        this.helpBtn = ui.roundButton(this.hud, null, qx, qy, 28, () => {
+        const qx = cfg.helpBtn.cx, qy = cfg.helpBtn.cy;
+        this.helpBtn = ui.roundButton(this.hud, null, qx, qy, cfg.helpBtn.d, () => {
           if (this.paused || this.rules.ending) return;
           this.paused = true;
           HG.ruleUI.showModal(this.st.id, () => { this.paused = false; });
         }, { label: '?', aria: HG.text.ruleUi.modalTitle });
         this.helpBtn.style.display = 'none';
       }
-      ui.soundButton(this.hud, cfg.soundBtn.cx, cfg.soundBtn.cy, cfg.soundBtn.d);
       ui.roundButton(this.hud, 'pause', cfg.pauseBtn.cx, cfg.pauseBtn.cy, cfg.pauseBtn.d, () => this.pause(), { aria: HG.text.aria.pause });
       if (this.tools) this.tools.makeAria(this.hud);
       if (HG.dev) this.makeDev();
@@ -78,6 +77,7 @@
           this.mission.begin();
         });
     }
+    get band() { return { top: [45, 50], bottom: '#141a38' }; } // 수정 45: 긴 화면의 위아래 띠
     start() { this.rules.start(); if (this.mode && this.mode.onStart) this.mode.onStart(); }
 
     // ---------- 튜토리얼 (처음 할 때만) ----------
@@ -247,19 +247,12 @@
       }
       const lineY = (hasRules ? 412 : 390) - 24 + dy;
       const L = this.pauseLayer = ui.win(45, {
-        x: 40, y: 150 - 30, w: 280, h: (hasRules ? 396 : 350) + dy, ribbon: T.ribbon,
+        x: 40, y: 150 - 30, w: 280, h: lineY + 80 - 120, ribbon: T.ribbon,
         buttons,
       });
       if (this.mission.hasCard()) this.mission.rows(L.box, 62, 142, 236, this.mission.cardText(), 0.75);
       ui.el('div', 'abs', { left: '60px', top: lineY + 'px', width: '240px', height: '1px', background: TK.color.brassDark }, L.box);
-      const vibe = HG.haptic.supported; // 진동을 지원하지 않으면 진동 버튼을 숨기고 소리 버튼을 가운데로
-      ui.soundButton(L.box, vibe ? 140 : 180, lineY + 38, 44, { lamp: true });
-      if (vibe) {
-        ui.roundButton(L.box, 'vibe', 220, lineY + 38, 44, (b) => { HG.haptic.toggle(); HG.haptic.play('tool'); b.refresh(); }, {
-          off: () => !HG.haptic.on, lamp: () => HG.haptic.on,
-          aria: () => (HG.haptic.on ? HG.text.aria.vibeOff : HG.text.aria.vibeOn),
-        });
-      }
+      ui.button(L.box, HG.text.settings.title, 180, lineY + 14, () => HG.settingsUI.open({ play: true }), 220, { kind: 'secondary', h: 44 }); // 수정 45: 소리·진동은 설정 창으로
     }
 
     // ---------- ?dev ----------

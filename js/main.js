@@ -22,6 +22,7 @@
     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
     uiEl.style.transform = 'scale(' + scale + ')';
     HG.ui.pxRatio = scale * dpr; // HTML 부품 그림 해상도
+    HG.backdrop.place(vw, vh, Math.floor((vw - cw) / 2), Math.floor((vh - ch) / 2), cw, ch); // 수정 45
   }
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
@@ -36,7 +37,7 @@
   let screen = null;
   function go(next) {
     if (screen && screen.exit) screen.exit();
-    screen = HG.screen = next;
+    screen = HG.screen = next; HG.backdrop.cut();
     // 음악: 'keep' → 현재 곡 유지(불러오기 등 잠깐 거쳐 가는 화면, 수정 39), true → 타이틀 곡, 'play' → 플레이 곡, 없음 → 끔
     if (next.music !== 'keep') {
       HG.sfx.music.want(next.music === true ? 'title' : (next.music || null));
@@ -74,6 +75,12 @@
   canvas.addEventListener('pointercancel', up);
   // 첫 터치에서 소리를 켜고 타이틀 음악을 시작한다 (버튼을 누른 터치여도 버튼은 그대로 동작)
   window.addEventListener('pointerdown', () => { HG.sfx.unlock(); HG.sfx.music.touch(); }, { capture: true });
+
+  // 앱을 벗어나면 소리를 멈추고, 판을 하던 중이면 잠시 멈춤 창을 띄움 (수정 45)
+  document.addEventListener('visibilitychange', () => {
+    HG.sfx.sleep(document.hidden);
+    if (document.hidden && screen instanceof HG.PlayScreen && screen.rules.running && !screen.holdTime) screen.pause();
+  });
 
   // ---------- 매 프레임 ----------
   let last = performance.now();
@@ -116,6 +123,7 @@
       screen.update && screen.update(dt);
       screen.draw && screen.draw(ctx);
     }
+    HG.backdrop.tick(raw, canvas, screen && screen.band); // 수정 45: 긴 화면의 빈 띠
     if (fpsBox) { fpsT -= raw; if (fpsT <= 0) { fpsT = 0.5; fpsBox.textContent = Math.round(HG.fps) + ' fps · ×' + dpr; } }
     requestAnimationFrame(frame);
   }
@@ -130,7 +138,8 @@
 
   // 타이틀 (수정 지시서 3): js/scene/title.js
   function Title() {
-    const t = new HG.TitleScreen(() => HG.flow.start(), () => go(StageList()));
+    const id = nextStage();
+    const t = new HG.TitleScreen(() => HG.flow.start(), () => go(Hub()), id > 1 ? { id, at: HG.text.title.resumeAt(chapterName(id), id), go: () => HG.flow.stageIntro(id) } : null);
     t.music = true;
     return t;
   }
@@ -182,6 +191,31 @@
     d.text(c, label, bx + bw / 2, cy + 0.5, [10, 800], K.brassLight, 'center');
     c.restore();
   }
+  // ---------- 수정 45: 이어하기 · 부·장 바로 가기 ----------
+  const LAST_ID = 185;
+  const rangeOfPage = (p) => [PAGE_FIRST[p], (PAGE_FIRST[p + 1] || LAST_ID + 1) - 1];
+  // 이어서 할 판: 깬 판 가운데 가장 뒤 + 1. 아직 없으면 1, 다 깼으면 0
+  function nextStage() {
+    const m = Math.max(0, ...HG.save.cleared().filter((n) => n >= 1 && n <= LAST_ID)), n = m + 1;
+    return n > LAST_ID || !hasPage(pageOfStage(n)) ? 0 : n;
+  }
+  const chapterName = (id) => { // '프롤로그' · '3부 1장'
+    const p = pageOfStage(id); if (!p) return HG.text.hub.parts[0].split(' · ')[0];
+    const part = p >= 14 ? 5 : p >= 11 ? 4 : p >= 6 ? 3 : 2; return part + '부 ' + (p - PART_FIRST_PAGE[part] + 1) + '장';
+  };
+  const hasPage = (p) => p <= (window.HG_LAST_PAGE ?? PAGE_FIRST.length - 1) && (!window.HG_PART_BUNDLE || p >= PART_FIRST_PAGE[window.HG_PART_BUNDLE]);
+  const isOpen = (id) => HG.config.unlockAll || id === 1 || HG.save.cleared().indexOf(id - 1) >= 0;
+  function Hub() {
+    return new HG.HubScreen({ range: rangeOfPage, open: isOpen, has: hasPage, next: nextStage() || null, back: () => go(Title()), go: (p) => withAssets(firstOfPage(p), () => go(StageList(p))) });
+  }
+  // 목록의 공통 버튼: 왼쪽 위 ← = 부·장 화면, 오른쪽 위 = 설정, 아래 ◀ ▶ = 앞뒤 장
+  function listButtons(L, page) {
+    const ui = HG.ui, A = HG.text.aria, move = (p) => () => withAssets(firstOfPage(p), () => go(StageList(p)));
+    ui.roundButton(L, 'back', SEL.back.cx, SEL.back.cy, SEL.back.d, () => go(Hub()), { aria: A.back });
+    HG.settingsUI.gear(L, 330, 30, 36, { back: () => go(StageList(page)) });
+    if (page > 0 && hasPage(page - 1)) ui.roundButton(L, 'back', 34, 612, 42, move(page - 1), { aria: A.stage(firstOfPage(page - 1)) });
+    if (page < PAGE_FIRST.length - 1 && hasPage(page + 1)) ui.roundButton(L, 'play', 326, 612, 42, move(page + 1), { aria: A.stage(firstOfPage(page + 1)) });
+  }
   // page 0 = 프롤로그 (1~6), page 1 = 2부 1장 (7~26). 프롤로그 쪽 오른쪽 아래 ▶ 로 넘기고, 1장 쪽 ← 는 프롤로그 쪽으로
   function StageList(page) {
     page = page || 0;
@@ -193,8 +227,7 @@
       enter() {
         const ui = HG.ui, A = HG.text.aria; ui.clear();
         const L = ui.layer(5);
-        ui.roundButton(L, 'back', SEL.back.cx, SEL.back.cy, SEL.back.d, () => go(Title()), { aria: A.back });
-        ui.roundButton(L, 'play', SEL2.next.cx, SEL2.next.cy, SEL2.next.d, () => withAssets(7, () => go(StageList(1))), { aria: A.stage(7) }); // 2부 1장 쪽으로
+        listButtons(L, 0); // 수정 45
         SEL.pts.forEach(([cx, cy], i) => {
           const id = i + 1, ok = open(id);
           ui.roundButton(L, null, cx, cy, SEL.d, () => { if (ok) HG.flow.stageIntro(id); }, {
@@ -215,8 +248,8 @@
           HG.assets.preload('stage1');
         }
         c.fillStyle = d.rgba(K.dim, 0.35); c.fillRect(0, 0, W, H);
-        d.text(c, HG.text.p2.listTitle0, SEL2.title.x, SEL2.title.y, 'title', K.cream, 'left'); // 수정 지시서 11: 프롤로그 목록 제목 (2부와 같은 자리·글자)
-        drawPartBadge(c, 350, SEL2.title.y);
+        d.text(c, HG.text.p2.listTitle0, SEL2.title.x, SEL2.title.y, 'title', K.cream, 'left', 244); // 수정 지시서 11: 프롤로그 목록 제목 (2부와 같은 자리·글자)
+        drawPartBadge(c, 306, SEL2.title.y);
         // 항로 점선
         c.save(); c.setLineDash(SEL.dash); c.lineWidth = 2.5; c.strokeStyle = d.rgba(K.brassLight, SEL.dashA);
         c.beginPath(); SEL.pts.forEach(([x, y], i) => { if (i) { const [px, py] = SEL.pts[i - 1]; c.bezierCurveTo(px, (py + y) / 2, x, (py + y) / 2, x, y); } else c.moveTo(x, y); });
@@ -246,7 +279,7 @@
       ? [[76, 170], [180, 170], [284, 170], [284, 320], [180, 320], [76, 320], [180, 470]]
       : (p3c2 || p3c4)
       ? [[76, 170], [180, 170], [284, 170], [284, 320], [180, 320], [76, 320], [128, 470], [232, 470]]
-      : (ch5 || p3c1) ? [130,264,398,532].flatMap((y,i)=>(y===532?[232,128]:i%2?[284,180,76]:[76,180,284]).map(x=>[x,y])) : ch4 ? pts2([117,228,339,450,561]).slice(0,19) : (ch3 || p3c3) ? [[76,180],[180,180],[284,180],[284,320],[180,320],[76,320],[76,460],[180,460],[284,460]] : pts2(ch2 ? [106, 201, 296, 391, 486, 581] : SEL2.ys); // 정함: 4열 6줄
+      : (ch5 || p3c1) ? [130,264,398,532].flatMap((y,i)=>(y===532?[232,128]:i%2?[284,180,76]:[76,180,284]).map(x=>[x,y])) : ch4 ? pts2([117,225,333,441,549]).slice(0,19) : (ch3 || p3c3) ? [[76,180],[180,180],[284,180],[284,320],[180,320],[76,320],[76,460],[180,460],[284,460]] : pts2(ch2 ? [102, 192, 282, 372, 462, 552] : SEL2.ys); // 정함: 4열 6줄
     return {
       music: true,
       page,
@@ -255,23 +288,7 @@
       enter() {
         const ui = HG.ui, A = HG.text.aria; ui.clear();
         const L = ui.layer(5);
-        const self = this;
-        // 수정 38 (§2-2, §2-4): ◀도 withAssets를 거치고, 부 한 파일의 첫 장에서는 안내를 1.5초 띄움
-        ui.roundButton(L, 'back', SEL.back.cx, SEL.back.cy, SEL.back.d, () => {
-          const partOnly = window.HG_PART_BUNDLE;
-          if (partOnly && page === PART_FIRST_PAGE[partOnly]) {
-            self.partNotice = `이 파일에는 ${partOnly}부만 들어 있어요.`; // 임시
-            self.partNoticeT = 1.5;
-            return;
-          }
-          withAssets(firstOfPage(page - 1), () => go(StageList(page - 1)));
-        }, { aria: A.back });
-        if (page < (window.HG_LAST_PAGE ?? PAGE_FIRST.length - 1)) { // HG_LAST_PAGE: 4부 한 파일은 4부 3장 목록이 끝 (5부 그림이 없음, 수정 43)
-          const nx = page + 1, nxId = firstOfPage(nx);
-          ui.roundButton(L, 'play', 326, page === 1 ? 610 : 30, 42, () => withAssets(nxId, () => go(StageList(nx))), { aria: A.stage(nxId) });
-        }
-        const PB = SEL2.people; // 수정 지시서 12: 「인물」 버튼 — 누르면 인물 소개 카드, 끝나면 이 목차로
-        if (page===1) HG.p2intro.pill(L, HG.text.p2.people, PB.x, PB.y, PB.w, PB.h, () => HG.flow.peopleIntro(() => go(StageList(1))), { aria: HG.text.p2.peopleAria, size: PB.size, fill: HG.ui.draw.rgba(HG.ui.T.color.glass, 0.9), stroke: HG.ui.T.color.brass, border: 2, color: HG.ui.T.color.brassLight });
+        listButtons(L, page); // 수정 45
         if (page === 18 && HG.ending.seen()) ui.button(L, HG.text.ending.replay, 180, 560, () => withEnding(() => go(new HG.FinalEndingScreen({ replay: true, done: () => go(StageList(18)) }))), 150, { kind: 'secondary', h: 46 }); // 엔딩을 본 사람만
         P.forEach(([cx, cy], i) => {
           const id = i + first, ok = open(id);
@@ -317,21 +334,21 @@
         if (p5) {
           // 5부 묶음 표시 + 장 제목
           d.text(c, HG.text.p5ch1.partTitle, SEL2.title.x, 20, [12, 800], K.brassLight, 'left');
-          d.text(c, HG.text['p5ch' + (page - 13)].title, SEL2.title.x, 40, 'title', K.cream, 'left');
-          drawPartBadge(c, 350, 20);
+          d.text(c, HG.text['p5ch' + (page - 13)].title, SEL2.title.x, 40, 'title', K.cream, 'left', 244);
+          drawPartBadge(c, 306, 20);
         } else if (p4c1 || p4c2 || p4c3) {
           // 4부 묶음 표시 + 장 제목
           d.text(c, HG.text.p4ch1.partTitle, SEL2.title.x, 20, [12, 800], K.brassLight, 'left');
-          d.text(c, p4c3 ? HG.text.p4ch3.title : p4c2 ? HG.text.p4ch2.title : HG.text.p4ch1.title, SEL2.title.x, 40, 'title', K.cream, 'left');
-          drawPartBadge(c, 298, 20);
+          d.text(c, p4c3 ? HG.text.p4ch3.title : p4c2 ? HG.text.p4ch2.title : HG.text.p4ch1.title, SEL2.title.x, 40, 'title', K.cream, 'left', 244);
+          drawPartBadge(c, 306, 20);
         } else if (p3c1 || p3c2 || p3c3 || p3c4 || p3c5) {
           // 3부 묶음 표시 + 장 제목
           d.text(c, HG.text.p3ch1.partTitle, SEL2.title.x, 20, [12, 800], K.brassLight, 'left');
-          d.text(c, p3c5 ? HG.text.p3ch5.title : p3c4 ? HG.text.p3ch4.title : p3c3 ? HG.text.p3ch3.title : p3c2 ? HG.text.p3ch2.title : HG.text.p3ch1.title, SEL2.title.x, 40, 'title', K.cream, 'left');
-          drawPartBadge(c, 298, 20);
+          d.text(c, p3c5 ? HG.text.p3ch5.title : p3c4 ? HG.text.p3ch4.title : p3c3 ? HG.text.p3ch3.title : p3c2 ? HG.text.p3ch2.title : HG.text.p3ch1.title, SEL2.title.x, 40, 'title', K.cream, 'left', 244);
+          drawPartBadge(c, 306, 20);
         } else {
-          d.text(c, ch5 ? HG.text.ch5.title : ch4 ? HG.text.ch4.title : ch3 ? HG.text.ch3.title : ch2 ? HG.text.ch2.title : HG.text.p2.listTitle, SEL2.title.x, SEL2.title.y, 'title', K.cream, 'left'); // 장 제목 (크림색)
-          drawPartBadge(c, page === 1 ? 284 : 298, SEL2.title.y);
+          d.text(c, ch5 ? HG.text.ch5.title : ch4 ? HG.text.ch4.title : ch3 ? HG.text.ch3.title : ch2 ? HG.text.ch2.title : HG.text.p2.listTitle, SEL2.title.x, SEL2.title.y, 'title', K.cream, 'left', 244); // 장 제목 (크림색)
+          drawPartBadge(c, 306, SEL2.title.y);
         }
         c.save(); c.setLineDash(SEL.dash); c.lineWidth = 2.5; c.strokeStyle = d.rgba(K.brassLight, SEL.dashA);
         c.beginPath(); P.forEach(([x, y], i) => { if (i) { const [px, py] = P[i - 1]; if (py === y) c.lineTo(x, y); else c.bezierCurveTo(px + (px > 180 ? 40 : -40), (py + y) / 2, x + (x > 180 ? 40 : -40), (py + y) / 2, x, y); } else c.moveTo(x, y); });
@@ -774,7 +791,7 @@
       });
     },
   };
-  HG.screens = { Title, StageList };
+  HG.screens = { Title, StageList, Hub };
 
   // ---------- 시작 ----------
   go(Loading);

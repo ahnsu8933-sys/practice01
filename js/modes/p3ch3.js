@@ -707,7 +707,7 @@
       const s = this.scene;
       c.save();
       c.beginPath(); c.rect(s.x, s.y, s.w, s.h); c.clip();
-      if (this.shakeT > 0) {
+      if (this.shakeT > 0 && H.settings.get('shake')) {
         const a = (this.shakeT / 0.25) * 3;
         c.translate((Math.random() - 0.5) * 2 * a, (Math.random() - 0.5) * 2 * a);
       }

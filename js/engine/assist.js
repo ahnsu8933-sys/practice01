@@ -64,7 +64,7 @@
   // 매 프레임 (판 시간). 판이 움직이는 동안·대화 중·도구 고르는 중에는 세지 않는다
   B.update = function (dt) {
     this.giftUpdate(dt);
-    if (this.busy || !this.enabled || this.toolSel) { if (this.hint) this.clearHint(); this.idleTime = 0; return; }
+    if (this.busy || !this.enabled || this.toolSel || !HG.settings.get('hint')) { if (this.hint) this.clearHint(); this.idleTime = 0; return; }
     this.idleTime += dt;
     const T = HG.tuning, delay = this.played ? T.hintDelay : T.hintFirst;
     if (!this.hint && this.idleTime >= delay) {

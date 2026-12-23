@@ -381,7 +381,7 @@
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 360, 640);
       if (this.prev && t < E.darkT) { ctx.save(); ctx.globalAlpha = 1 - t / E.darkT; ctx.drawImage(this.prev, 0, 0); ctx.restore(); }
       ctx.save();
-      if (this.shakeT > 0) { const a = E.stopShake * this.shakeT / E.stopShakeT; ctx.translate((Math.random() * 2 - 1) * a, (Math.random() * 2 - 1) * a); }
+      if (this.shakeT > 0 && HG.settings.get('shake')) { const a = E.stopShake * this.shakeT / E.stopShakeT; ctx.translate((Math.random() * 2 - 1) * a, (Math.random() * 2 - 1) * a); }
       if (this.state === 'intro') this.drawEndArm(ctx);
       ctx.restore();
       if ((this.state === 'type' || this.state === 'hold' || this.state === 'later') && this.radioA.a > 0) {

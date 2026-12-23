@@ -152,7 +152,7 @@
       });
     }
     tap() { if (this.typing) { this.finishTyping(); return; } if (this._tap) this._tap(); }
-    shake(a) { this.shakeAmt = Math.max(this.shakeAmt, a); }
+    shake(a) { if (HG.settings.get('shake')) this.shakeAmt = Math.max(this.shakeAmt, a); }
     async toBlack(t) { await this.tw.to(this.black, { a: 1 }, t == null ? OP.fade : t); }
     async fromBlack(t) { await this.tw.to(this.black, { a: 0 }, t == null ? OP.fade : t); }
     showPlace(key) {

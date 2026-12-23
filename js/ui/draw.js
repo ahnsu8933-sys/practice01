@@ -250,6 +250,9 @@
       P(); ctx.moveTo(-9, -3.5); ctx.lineTo(-5, -3.5); ctx.lineTo(0, -8); ctx.lineTo(0, 8); ctx.lineTo(-5, 3.5); ctx.lineTo(-9, 3.5); ctx.closePath(); ctx.fill();
       P(); ctx.arc(1, 0, 5, -0.8, 0.8); ctx.stroke();
       P(); ctx.arc(1, 0, 9, -0.8, 0.8); ctx.stroke();
+    } else if (name === 'gear') { // 톱니바퀴 (수정 45)
+      P(); for (let i = 0; i < 8; i++) for (const [da, r] of [[-0.26, 7.7], [-0.17, 10.7], [0.17, 10.7], [0.26, 7.7]]) { const a = i * Math.PI / 4 + da; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      ctx.closePath(); ctx.moveTo(3.5, 0); ctx.arc(0, 0, 3.5, 0, Math.PI * 2, true); ctx.fill('evenodd');
     } else if (name === 'pause') {
       rr(ctx, -7, -8, 5, 16, 1.5); ctx.fill(); rr(ctx, 2, -8, 5, 16, 1.5); ctx.fill();
     } else if (name === 'wrench') {

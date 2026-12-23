@@ -230,7 +230,7 @@
           break;
         }
         case 99: {
-          const sx = p === 'glare' ? Math.sin(t * 50) * 3 : 0;
+          const sx = p === 'glare' && window.HG.settings.get('shake') ? Math.sin(t * 50) * 3 : 0;
           c.translate(sx, 0);
           view(c, 'p3c1_street_3', 1.42, 185, 86);
           fig(c, 'street_barrier_2', 262, 316, 46);

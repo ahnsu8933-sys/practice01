@@ -15,11 +15,11 @@
     // 제목 명판 (수정 지시서 5): panel x 60–300, y 12–78, 큰 글자 가운데 y 45, 리본 y 72–96
     plate: { x: 60, y: 12, w: 240, h: 66, logoY: 45, dropT: 0.6, ribbonT: 0.3, sweepEvery: 5, sweepT: 0.8, sweepW: 16, sweepA: 0.3, sweepTilt: 15 },
     ribbon: { y: 72, h: 24 },
-    sound: { cx: 334, cy: 26, d: 34 },
+    gear: { cx: 334, cy: 26, d: 36 },
     after: 'title_after_ending', // 엔딩을 본 사람의 배경 (크기와 흔들림은 bg와 같음, 빨간 눈 없음)
     eyes: { spots: [[318, 236], [286, 252]], r: 3, glow: 6, color: '#ff5a46', every: [6, 9], blink: 0.4 },
     // 시작하기 = 주 버튼(y 508, 190×54), 스테이지 선택 = 보조 버튼(y 572, 190×50). 빛·누르기는 부품(html.js)이 함
-    buttons: { w: 190, start: 508, startH: 54, select: 572, selectH: 50, riseY: 40, riseT: 0.4, gap: 0.1 },
+    buttons: { w: 190, resume: 478, at: { y: 538, w: 132, h: 24 }, start: 508, startH: 54, select: 572, selectH: 50, riseY: 40, riseT: 0.4, gap: 0.1 },
   };
   const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -33,8 +33,9 @@
   }
 
   class TitleScreen {
-    constructor(onStart, onSelect) {
-      this.onStart = onStart; this.onSelect = onSelect;
+    // resume = { id, at: '3부 1장 · 94판', go() } 또는 null (수정 45)
+    constructor(onStart, onSelect, resume) {
+      this.onStart = onStart; this.onSelect = onSelect; this.resume = resume;
       this.tw = new Tweener(); this.t = 0;
       this.seen = !!HG.ending && HG.ending.seen() && HG.has(T.after);
       this.plate = { y: -T.plate.h - 30, ribbon: 0 };
@@ -48,19 +49,24 @@
       return { x: M.x + rand(-M.spread, M.spread), y: M.y + rand(-20, 30), size: rand(M.size[0], M.size[1]), life, age: spread ? rand(0, life) : 0, sway: rand(0, 6.28) };
     }
     enter() {
-      const ui = HG.ui, TX = HG.text.title, B = T.buttons;
+      const ui = HG.ui, TX = HG.text.title, B = T.buttons, R = this.resume;
       ui.clear();
       const L = ui.layer(5);
       const mk = (label, y, h, kind, fn) => ({ b: ui.button(L, label, 180, y, fn, B.w, { kind, h }), rise: 1 });
       this.btns = [
-        mk(TX.start, B.start, B.startH, 'primary', () => this.onStart()),
+        R ? mk(TX.resume, B.resume, B.startH, 'primary', () => R.go()) : mk(TX.start, B.start, B.startH, 'primary', () => this.onStart()),
         mk(TX.select, B.select, B.selectH, 'secondary', () => this.onSelect()),
       ];
+      if (R) { // 이어하기 아래에 어디인지 (수정 45)
+        const b = ui.partCanvas(L, 180 - B.at.w / 2, B.at.y, B.at.w, B.at.h, 0), d = ui.draw, K = ui.T.color;
+        b.paint((c) => { d.rr(c, 0, 0, B.at.w, B.at.h, 12); c.fillStyle = d.rgba(K.glass, 0.85); c.fill(); d.text(c, R.at, B.at.w / 2, B.at.h / 2 + 0.5, [13, 800], K.cream, 'center'); });
+        this.btns.push({ b, rise: 1 });
+      }
       // 제목 판이 살짝 튕기며 내려온 뒤 띠가 펼쳐지고, 버튼이 0.1초 간격으로 아래에서 올라온다
       this.tw.to(this.plate, { y: T.plate.y }, T.plate.dropT, { ease: 'outBack' })
         .then(() => this.tw.to(this.plate, { ribbon: 1 }, T.plate.ribbonT, { ease: 'outCubic' }));
       this.btns.forEach((st, i) => this.tw.wait(0.3 + i * B.gap).then(() => this.tw.to(st, { rise: 0 }, B.riseT, { ease: 'outCubic' })));
-      ui.soundButton(L, T.sound.cx, T.sound.cy, T.sound.d);
+      HG.settingsUI.gear(L, T.gear.cx, T.gear.cy, T.gear.d, { back: () => HG.go(HG.screens.Title()) });
       this.updateButtons();
     }
     exit() { HG.ui.clear(); }

@@ -298,7 +298,7 @@
       await W(F.litAt - F.at);
       for (let i = 0; i < 4 && this.fw === fw && !fw.skipped; i++) {
         tw.to(fw.lit, { [i]: 1 }, F.litT); HG.sfx.play('unlock'); // 창마다 딸깍
-        if (i === 3) fw.jit = true;
+        if (i === 3) fw.jit = HG.settings.get('shake');
         await W(F.litGap);
       }
       await W(F.outAt - (F.litAt + 4 * F.litGap));

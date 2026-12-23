@@ -1,19 +1,23 @@
 // 웹 오디오로 만든 효과음. 첫 터치 뒤에 켠다.
 (function () {
   const HG = (window.HG = window.HG || {});
-  let ac = null, master = null;
-  let on = true; // 지시서: 저장소에는 깬 스테이지만 저장하므로 소리 설정은 저장하지 않는다
+  let ac = null, master = null, sfxBus = null, musicBus = null;
+  // 수정 45: 음악·효과음 크기 0~10 (js/settings.js가 저장). 10 = 예전 크기. 제곱으로 줄여 귀에 고르게 들리게
+  let vMusic = 10, vSfx = 10;
+  const amp = (n) => (n / 10) * (n / 10);
 
   function unlock() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ac = new AC();
-    master = ac.createGain(); master.gain.value = on ? 0.5 : 0; master.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination);
+    sfxBus = ac.createGain(); sfxBus.gain.value = amp(vSfx); sfxBus.connect(master);
+    musicBus = ac.createGain(); musicBus.gain.value = amp(vMusic); musicBus.connect(master);
   }
 
   function tone(freq, dur, type, vol, slide, delay) {
-    if (!ac || !on) return;
+    if (!ac || !vSfx) return;
     const t = ac.currentTime + (delay || 0);
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = type || 'sine';
@@ -22,18 +26,18 @@
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol || 0.3, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(sfxBus);
     o.start(t); o.stop(t + dur + 0.02);
   }
   function noise(dur, vol, freq, delay) {
-    if (!ac || !on) return;
+    if (!ac || !vSfx) return;
     const t = ac.currentTime + (delay || 0);
     const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = ac.createBufferSource(); s.buffer = buf;
     const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 1200;
     const g = ac.createGain(); g.gain.value = vol || 0.3;
-    s.connect(f); f.connect(g); g.connect(master); s.start(t);
+    s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t);
   }
 
   const SFX = {
@@ -232,10 +236,10 @@
   }
   function musicStart(name) {
     unlock();
-    if (!ac || !on || !SONGS[name]) return;
+    if (!ac || !vMusic || !SONGS[name]) return;
     if (music && music.name === name) return;   // 같은 곡이면 끊지 않고 이어 감
     if (music) musicStop(0.6);
-    const song = SONGS[name], gain = ac.createGain(); gain.gain.value = song.gain; gain.connect(master);
+    const song = SONGS[name], gain = ac.createGain(); gain.gain.value = song.gain; gain.connect(musicBus);
     musicStartCount++;
     music = { name, song, gain, start: ac.currentTime + 0.1, at: ac.currentTime + 0.1, ab: 0, beat: song.beat, drums: false, idx: 0, loop: 0, timer: setInterval(tick, 25) };
     tick();
@@ -256,9 +260,9 @@
   // 엔딩의 오래 이어지는 낮은 웅웅 (켜고 끄기). 예전 hum은 2.6초 동안 줄어드는 소리
   let humNodes = null;
   function humOn() {
-    if (!ac || !on || humNodes) return;
+    if (!ac || !vSfx || humNodes) return;
     const t = ac.currentTime, g = ac.createGain();
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.4); g.connect(master);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.4); g.connect(sfxBus);
     const os = [[48, 1], [96, 0.25]].map(([f, v]) => { const o = ac.createOscillator(), gg = ac.createGain(); o.frequency.value = f; gg.gain.value = v; o.connect(gg); gg.connect(g); o.start(t); return o; });
     humNodes = { g, os };
   }
@@ -272,11 +276,11 @@
   // 구명정 엔진 웅 소리: 켜면 rise초 동안 점점 커짐 (수정 지시서 8 작별 컷)
   let engNodes = null;
   function engineOn(rise) {
-    if (!ac || !on || engNodes) return;
+    if (!ac || !vSfx || engNodes) return;
     const t = ac.currentTime, g = ac.createGain(), f = ac.createBiquadFilter();
     f.type = 'lowpass'; f.frequency.value = 420;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 0.15); g.gain.exponentialRampToValueAtTime(0.2, t + Math.max(0.3, rise || 1.8));
-    f.connect(g); g.connect(master);
+    f.connect(g); g.connect(sfxBus);
     const os = [[62, 'sawtooth', 0.6], [124, 'triangle', 0.35], [31, 'sine', 0.8]].map(([fr, ty, v]) => { const o = ac.createOscillator(), gg = ac.createGain(); o.type = ty; o.frequency.setValueAtTime(fr, t); o.frequency.linearRampToValueAtTime(fr * 1.18, t + (rise || 1.8)); gg.gain.value = v; o.connect(gg); gg.connect(f); o.start(t); return o; });
     engNodes = { g, os };
   }
@@ -291,19 +295,24 @@
     humOn, humOff, engineOn, engineOff,
     unlock,
     play(name, arg) { try { SFX[name] && SFX[name](arg); } catch (e) { /* 소리 실패는 무시 */ } },
-    get on() { return on; },
+    get on() { return vMusic > 0 || vSfx > 0; },
     // 5부 5장: 트루먼이 자기 목소리로 말하는 순간 모든 소리를 잠깐 멈춤
     hush(sec) {
-      if (!ac || !master || !on) return;
+      if (!ac || !master) return;
       const g = master.gain, t = ac.currentTime;
-      g.cancelScheduledValues(t); g.setValueAtTime(0, t); g.setValueAtTime(on ? 0.5 : 0, t + sec);
+      g.cancelScheduledValues(t); g.setValueAtTime(0, t); g.setValueAtTime(0.5, t + sec);
     },
-    toggle() {
-      on = !on;
-      if (master) { master.gain.cancelScheduledValues(ac.currentTime); master.gain.value = on ? 0.5 : 0; }
-      if (!on) musicStop(0.05); else if (musicWanted && ac) musicStart(musicWanted);
-      return on;
+    // 수정 45: 크기 바꾸기 (0~10). 음악을 0으로 하면 멈추고, 올리면 지금 화면의 곡을 다시 시작
+    volume(m, f) {
+      const was = vMusic; vMusic = m; vSfx = f;
+      if (!ac) return;
+      const t = ac.currentTime, to = (g, x) => { g.cancelScheduledValues(t); g.setTargetAtTime(x, t, 0.02); };
+      to(sfxBus.gain, amp(f)); to(musicBus.gain, amp(m));
+      if (!m) musicStop(0.05); else if (!was && musicWanted) musicStart(musicWanted);
+      if (!f) { humOff(0.05); engineOff(0.05); }
     },
+    // 앱이 뒤로 가면 소리를 멈추고, 돌아오면 이어 감
+    sleep(v) { if (!ac) return; if (v) ac.suspend(); else ac.resume(); },
     // 음악: want(이름)는 화면이 바뀔 때, touch()는 첫 터치 때 (브라우저 규칙상 터치 전에는 소리가 안 남)
     music: {
       want(name, fade) {
@@ -337,4 +346,5 @@
       },
     },
   };
+  HG.settings.apply(); // 저장된 크기
 })();

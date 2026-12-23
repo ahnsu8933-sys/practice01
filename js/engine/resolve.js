@@ -123,6 +123,7 @@
   // ---------- 특수 블록 ----------
   // 판 흔들림 (더 센 흔들림이 오면 바꿈)
   B.kick = function (amp, dur) {
+    if (!HG.settings.get('shake')) return; // 수정 45
     if (this.kickT > 0 && amp < this.kickAmp * this.kickT / this.kickDur) return;
     this.kickAmp = amp; this.kickDur = dur; this.kickT = dur;
   };
