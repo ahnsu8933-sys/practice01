@@ -6,7 +6,8 @@
   const canvas = document.getElementById('game');
   const uiEl = document.getElementById('ui');
   const ctx = canvas.getContext('2d');
-  let scale = 1, dpr = 1;
+  let scale = 1, scaleX = 1, scaleY = 1, dpr = 1;
+  const FILL = 1.1; // 수정 46: 화면 비율이 9:16과 10%까지 다르면 그만큼 늘려 빈 띠 없이 꽉 채움 (카카오톡 안 브라우저 = 약 8%)
   // 화면 밀도 상한 (수정 지시서 6: 3 → 2). 느린 휴대폰이면 자동으로 1.5 → 1.25까지 내린다 (올리지는 않음)
   const PERF = { dprMax: 2, steps: [1.5, 1.25], lowFps: 40, window: 2, maxDt: 0.1 }; // 예전: dpr 3, 한 프레임 최대 0.05초
   let dprCap = PERF.dprMax;
@@ -16,12 +17,14 @@
     const vw = window.innerWidth, vh = window.innerHeight;
     scale = Math.min(vw / W, vh / H);
     dpr = Math.min(window.devicePixelRatio || 1, dprCap);
-    const cw = Math.round(W * scale), ch = Math.round(H * scale);
+    const sx = vw / W, sy = vh / H, fill = Math.max(sx, sy) / scale <= FILL;
+    scaleX = fill ? sx : scale; scaleY = fill ? sy : scale;
+    const cw = Math.round(W * scaleX), ch = Math.round(H * scaleY);
     Object.assign(stageEl.style, { width: cw + 'px', height: ch + 'px', left: Math.floor((vw - cw) / 2) + 'px', top: Math.floor((vh - ch) / 2) + 'px' });
     canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
-    uiEl.style.transform = 'scale(' + scale + ')';
-    HG.ui.pxRatio = scale * dpr; // HTML 부품 그림 해상도
+    uiEl.style.transform = 'scale(' + scaleX + ',' + scaleY + ')';
+    HG.ui.pxRatio = Math.max(scaleX, scaleY) * dpr; // HTML 부품 그림 해상도
     HG.backdrop.place(vw, vh, Math.floor((vw - cw) / 2), Math.floor((vh - ch) / 2), cw, ch); // 수정 45
   }
   window.addEventListener('resize', resize);
@@ -115,7 +118,7 @@
     last = now;
     if (raw > 0) HG.fps = HG.fps * 0.95 + Math.min(120, 1 / raw) * 0.05;
     autoDensity(raw);
-    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    ctx.setTransform(scaleX * dpr, 0, 0, scaleY * dpr, 0, 0);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = HG.layout.margin; ctx.fillRect(0, 0, W, H);
     HG.ui.tick(dt); // HTML 부품 (버튼 누르기·빛)
@@ -194,9 +197,10 @@
   // ---------- 수정 45: 이어하기 · 부·장 바로 가기 ----------
   const LAST_ID = 185;
   const rangeOfPage = (p) => [PAGE_FIRST[p], (PAGE_FIRST[p + 1] || LAST_ID + 1) - 1];
-  // 이어서 할 판: 깬 판 가운데 가장 뒤 + 1. 아직 없으면 1, 다 깼으면 0
+  // 이어서 할 판 (수정 46): 가장 최근에 새로 깬 판의 다음. 그 판도 깼거나 없으면 아직 못 깬 첫 판. 1이면 처음, 0이면 다 깸
   function nextStage() {
-    const m = Math.max(0, ...HG.save.cleared().filter((n) => n >= 1 && n <= LAST_ID)), n = m + 1;
+    const list = HG.save.cleared(), did = new Set(list), first = () => { for (let i = 1; i <= LAST_ID; i++) if (!did.has(i)) return i; return LAST_ID + 1; };
+    const after = list.length ? list[list.length - 1] + 1 : 1, n = after <= LAST_ID && !did.has(after) ? after : first();
     return n > LAST_ID || !hasPage(pageOfStage(n)) ? 0 : n;
   }
   const chapterName = (id) => { // '프롤로그' · '3부 1장'
@@ -796,8 +800,8 @@
   // ---------- 시작 ----------
   go(Loading);
   requestAnimationFrame(frame);
-  // 타이틀 그림은 하나만 받음: 엔딩을 본 사람은 새 그림, 아니면 옛 그림 (새 그림이 없는 묶음에서는 옛 그림)
-  if (HG.ending.seen() && (!window.HG_EMBED || window.HG_EMBED.title_after_ending)) {
+  // 타이틀 그림은 하나만 받음: 185판을 모두 깨고 엔딩을 본 사람은 새 그림 (수정 46), 아니면 옛 그림 (새 그림이 없는 묶음에서는 옛 그림)
+  if (HG.ending.done() && (!window.HG_EMBED || window.HG_EMBED.title_after_ending)) {
     const S = HG.assets.GROUPS.stage1; S[S.indexOf('bg_title_keyart')] = 'title_after_ending';
   }
   Promise.all([

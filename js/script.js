@@ -5,7 +5,7 @@
 
   HG.text = {
     // 제목 (수정 지시서 5, 사용자 결정): 구름바다 —집으로 가는 길—
-    title: { title: '구름바다', sub: '— 집으로 가는 길 —', start: '시작하기', select: '스테이지 선택', resume: '이어하기', resumeAt: (ch, id) => ch + ' · ' + id + '판' }, // resume·resumeAt: 수정 45, 사용자 확정 2026-12-23
+    title: { title: '구름바다', sub: '— 집으로 가는 길 —', start: '시작하기', select: '스테이지 선택', resume: '이어하기', resumeAt: (ch, id) => '이어하기 · ' + ch + ' ' + id + '판' }, // resume·resumeAt: 수정 46, 사용자 확정 2026-12-24
     fail: { msg: '로봇 팔이 객실에 닿았어요.', retry: '다시 하기', list: '스테이지 목록', ribbon: '스테이지 1 실패' }, // ribbon: 사용자 확정 2026-12-05
     tempEnd: { msg: '스테이지 2는 준비 중이에요.', retry: '다시 하기', title: '타이틀로', ribbon: '스테이지 1 성공' }, // ribbon: 사용자 확정 2026-12-05
     pause: { ribbon: '잠시 멈춤', resume: '계속하기', retry: '다시 하기', list: '스테이지 목록' }, // 잠시 멈춤·계속하기·스테이지 목록: 사용자 확정 2026-12-05

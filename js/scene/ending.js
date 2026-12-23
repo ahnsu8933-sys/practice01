@@ -12,6 +12,8 @@
   let seenNow = false; // 저장이 안 되는 곳에서는 이번 실행 동안만
   H.ending = {
     seen() { if (seenNow) return true; try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } },
+    // 185판을 모두 깨고 엔딩을 봤는지: 첫 화면 그림을 바꾸는 기준 (수정 46. 검수 때 엔딩만 봐서는 바뀌지 않음)
+    done() { const s = new Set(H.save.cleared()); for (let i = 1; i <= 185; i++) if (!s.has(i)) return false; return this.seen(); },
     mark() { seenNow = true; try { localStorage.setItem(KEY, '1'); } catch (e) { /* 저장이 막힌 곳 */ } },
   };
 
