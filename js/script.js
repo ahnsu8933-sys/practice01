@@ -10,6 +10,7 @@
     tempEnd: { msg: '스테이지 2는 준비 중이에요.', retry: '다시 하기', title: '타이틀로', ribbon: '스테이지 1 성공' }, // ribbon: 사용자 확정 2026-12-05
     pause: { ribbon: '잠시 멈춤', resume: '계속하기', retry: '다시 하기', list: '스테이지 목록' }, // 잠시 멈춤·계속하기·스테이지 목록: 사용자 확정 2026-12-05
     // 수정 45 (모두 사용자 확정 2026-12-23)
+    loading: { count: (n, all) => '그림을 받는 중 · ' + n + ' / ' + all, slow: '인터넷이 느리면 조금 더 걸려요.' }, // 수정 48 임시
     chain: (n) => n + '연속!', // 수정 47, 사용자 확정 2026-12-24
     settings: {
       title: '설정', music: '음악', sfx: '효과음', vibe: '진동', hint: '맞출 곳 알려 주기', shake: '화면 흔들림', people: '인물 소개', info: '게임 정보', close: '닫기', version: '버전',

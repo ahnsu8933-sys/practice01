@@ -134,15 +134,23 @@
   // ---------- 화면들 ----------
   const Loading = {
     music: 'keep', // 수정 39: 그림 불러오는 동안 지금 나오는 음악을 끊지 않음
-    p: 0,
+    p: 0, n: 0, all: 0, t: 0,
+    start() { this.p = this.n = this.all = this.t = 0; },
+    set: (p, n, all) => { Loading.p = p; Loading.n = n; Loading.all = all; },
     enter() { HG.ui.clear(); },
-    draw(c) { HG.ui.draw.loadingBar(c, this.p); },
+    update(dt) { this.t += dt; },
+    draw(c) { // 1초 넘게 걸리면 몇 장 받았는지, 12초 넘으면 안내 (수정 48)
+      HG.ui.draw.loadingBar(c, this.p);
+      const d = HG.ui.draw, K = HG.ui.T.color, X = HG.text.loading;
+      if (this.t > 1 && this.all) d.text(c, X.count(this.n, this.all), 180, 352, [13, 700], K.cream, 'center');
+      if (this.t > 12) d.text(c, X.slow, 180, 378, [12, 700], d.rgba(K.cream, 0.7), 'center');
+    },
   };
 
   // 타이틀 (수정 지시서 3): js/scene/title.js
   function Title() {
     const id = nextStage();
-    const t = new HG.TitleScreen(() => HG.flow.start(), () => go(Hub()), id > 1 ? { id, at: HG.text.title.resumeAt(chapterName(id), id), go: () => HG.flow.stageIntro(id) } : null);
+    const t = new HG.TitleScreen(() => withAssets(1, () => HG.flow.start()), () => go(Hub()), id > 1 ? { id, at: HG.text.title.resumeAt(chapterName(id), id), go: () => HG.flow.stageIntro(id) } : null);
     t.music = true;
     return t;
   }
@@ -380,184 +388,31 @@
   const TUTORIAL = { 1: true, 3: true, 4: true };
   const cut = (name, director, then) => { const s = new HG.CutsceneScreen(HG.cutscenes[name], director, then); s.music = true; go(s); };
   // 스테이지 2~6 그림 (타이틀 뒤에 뒤에서 미리 불러 둠). 아직이면 불러오기 화면을 잠깐
-  let more = null, ready26 = false;
-  const need26 = () => (more = more || HG.assets.preload('stages26').then(() => { ready26 = true; }));
-  // 2부 1장 그림 (스테이지 2~6 그림을 다 불러온 뒤 뒤에서 이어서). 7판 이후는 이 묶음이 있어야 함
-  let more2 = null, ready2 = false;
-  const need2 = (onP) => (more2 = more2 || HG.assets.preload('part2', onP).then(() => { ready2 = true; }));
-  let chapter2Assets, chapter2Ready = false;
-  let chapter3Assets, chapter3Ready=false;
-  let chapter4Assets, chapter4Ready=false;
-  let chapter5Assets, chapter5Ready=false;
-  let part3ch1Assets, part3ch1Ready=false;
-  let part3ch2Assets, part3ch2Ready=false;
-  let part3ch3Assets, part3ch3Ready=false;
-  let part3ch4Assets, part3ch4Ready=false;
-  let part3ch5Assets, part3ch5Ready=false;
-  let part4ch1Assets, part4ch1Ready=false;
-  let part4ch2Assets, part4ch2Ready=false;
-  let part4ch3Assets, part4ch3Ready=false;
-  let part5ch1Assets, part5ch1Ready=false;
-  let part5ch2Assets, part5ch2Ready=false;
-  let part5ch3Assets, part5ch3Ready=false;
-  let part5ch4Assets, part5ch4Ready=false;
-  let part5ch5Assets, part5ch5Ready=false;
+  // 수정 48: 판 번호 → 있어야 할 그림 묶음. 앞 장의 그림도 이어서 쓰므로 그 판까지의 묶음을 모두, 한 막대로 받음
+  const PACKS = [[1, 'stage1'], [1, 'list'], [2, 'stages26'], [7, 'part2'], [27, 'chapter2'], [51, 'chapter3'], [60, 'chapter4'], [79, 'chapter5'],
+    [90, 'part3ch1'], [101, 'part3ch2'], [109, 'part3ch3'], [118, 'part3ch4'], [126, 'part3ch5'], [133, 'part4ch1'], [138, 'part4ch2'], [146, 'part4ch3'],
+    [149, 'part5ch1'], [156, 'part5ch2'], [163, 'part5ch3'], [170, 'part5ch4'], [178, 'part5ch5']];
+  const packed = new Set(); // 다 받은 묶음
   // 엔딩 그림: 185판을 시작할 때 뒤에서 미리 받음. 덜 받았으면 짧은 불러오기 화면 (오래 걸리면 받은 만큼만으로 시작)
   let endingAssets, endingReady=false;
-  const needEnding = () => (endingAssets ??= HG.assets.preload('ending', p => { if (screen === Loading) Loading.p = p; }).then(() => { endingReady = true; }));
+  const needEnding = () => (endingAssets ??= HG.assets.preload('ending', (p, n, all) => { if (screen === Loading) Loading.set(p, n, all); }).then(() => { endingReady = true; }));
   function withEnding(fn) { // fn(기다렸는지)
     if (endingReady) return fn(false);
-    Loading.p = 0; go(Loading);
+    Loading.start(); go(Loading);
     return Promise.race([needEnding(), new Promise(r => setTimeout(r, 15000))]).then(() => fn(true));
   }
   const p3PreCutSeen = {}; // 판 앞 컷신은 처음 한 번만
   function withAssets(id, fn) {
-    if(id>=178){
-      if(part5ch5Ready){if(id===185)needEnding();return fn();}
-      return withAssets(170,()=>{
-        Loading.p=0;go(Loading);
-        part5ch5Assets??=HG.assets.preload('part5ch5',p=>{Loading.p=p}).then(()=>{part5ch5Ready=true});
-        return part5ch5Assets.then(()=>{if(id===185)needEnding();return fn();});
-      });
-    }
-    if(id>=170){
-      if(part5ch4Ready)return fn();
-      return withAssets(163,()=>{
-        Loading.p=0;go(Loading);
-        part5ch4Assets??=HG.assets.preload('part5ch4',p=>{Loading.p=p}).then(()=>{part5ch4Ready=true});
-        return part5ch4Assets.then(fn);
-      });
-    }
-    if(id>=163){
-      if(part5ch3Ready)return fn();
-      return withAssets(156,()=>{
-        Loading.p=0;go(Loading);
-        part5ch3Assets??=HG.assets.preload('part5ch3',p=>{Loading.p=p}).then(()=>{part5ch3Ready=true});
-        return part5ch3Assets.then(fn);
-      });
-    }
-    if(id>=156){
-      if(part5ch2Ready)return fn();
-      return withAssets(149,()=>{
-        Loading.p=0;go(Loading);
-        part5ch2Assets??=HG.assets.preload('part5ch2',p=>{Loading.p=p}).then(()=>{part5ch2Ready=true});
-        return part5ch2Assets.then(fn);
-      });
-    }
-    if(id>=149){
-      if(part5ch1Ready)return fn();
-      return withAssets(146,()=>{
-        Loading.p=0;go(Loading);
-        part5ch1Assets??=HG.assets.preload('part5ch1',p=>{Loading.p=p}).then(()=>{part5ch1Ready=true});
-        return part5ch1Assets.then(fn);
-      });
-    }
-    if(id>=146){
-      if(part4ch3Ready)return fn();
-      return withAssets(138,()=>{
-        Loading.p=0;go(Loading);
-        part4ch3Assets??=HG.assets.preload('part4ch3',p=>{Loading.p=p}).then(()=>{part4ch3Ready=true});
-        return part4ch3Assets.then(fn);
-      });
-    }
-    if(id>=138){
-      if(part4ch2Ready)return fn();
-      return withAssets(133,()=>{
-        Loading.p=0;go(Loading);
-        part4ch2Assets??=HG.assets.preload('part4ch2',p=>{Loading.p=p}).then(()=>{part4ch2Ready=true});
-        return part4ch2Assets.then(fn);
-      });
-    }
-    if(id>=133){
-      if(part4ch1Ready)return fn();
-      return withAssets(126,()=>{
-        Loading.p=0;go(Loading);
-        part4ch1Assets??=HG.assets.preload('part4ch1',p=>{Loading.p=p}).then(()=>{part4ch1Ready=true});
-        return part4ch1Assets.then(fn);
-      });
-    }
-    if(id>=126){
-      if(part3ch5Ready)return fn();
-      return withAssets(118,()=>{
-        Loading.p=0;go(Loading);
-        part3ch5Assets??=HG.assets.preload('part3ch5',p=>{Loading.p=p}).then(()=>{part3ch5Ready=true});
-        return part3ch5Assets.then(fn);
-      });
-    }
-    if(id>=118){
-      if(part3ch4Ready)return fn();
-      return withAssets(109,()=>{
-        Loading.p=0;go(Loading);
-        part3ch4Assets??=HG.assets.preload('part3ch4',p=>{Loading.p=p}).then(()=>{part3ch4Ready=true});
-        return part3ch4Assets.then(fn);
-      });
-    }
-    if(id>=109){
-      if(part3ch3Ready)return fn();
-      return withAssets(101,()=>{
-        Loading.p=0;go(Loading);
-        part3ch3Assets??=HG.assets.preload('part3ch3',p=>{Loading.p=p}).then(()=>{part3ch3Ready=true});
-        return part3ch3Assets.then(fn);
-      });
-    }
-    if(id>=101){
-      if(part3ch2Ready)return fn();
-      return withAssets(90,()=>{
-        Loading.p=0;go(Loading);
-        part3ch2Assets??=HG.assets.preload('part3ch2',p=>{Loading.p=p}).then(()=>{part3ch2Ready=true});
-        return part3ch2Assets.then(fn);
-      });
-    }
-    if(id>=90){
-      if(part3ch1Ready)return fn();
-      return withAssets(79,()=>{
-        Loading.p=0;go(Loading);
-        part3ch1Assets??=HG.assets.preload('part3ch1',p=>{Loading.p=p}).then(()=>{part3ch1Ready=true});
-        return part3ch1Assets.then(fn);
-      });
-    }
-    if(id>=79){
-      if(chapter5Ready)return fn();
-      return withAssets(60,()=>{
-        Loading.p=0;go(Loading);
-        chapter5Assets??=HG.assets.preload('chapter5',p=>{Loading.p=p}).then(()=>{chapter5Ready=true});
-        return chapter5Assets.then(fn);
-      });
-    }
-    if(id>=60){
-      if(chapter4Ready)return fn();
-      return withAssets(51,()=>{
-        Loading.p=0;go(Loading);
-        if(!chapter4Assets)chapter4Assets=HG.assets.preload('chapter4',p=>{Loading.p=p})
-          .then(()=>{chapter4Ready=true});
-        return chapter4Assets.then(fn);
-      });
-    }
-    if (id>=51) {
-      if (chapter3Ready) return fn();
-      return withAssets(27,()=>{
-        Loading.p=0; go(Loading);
-        if (!chapter3Assets) chapter3Assets=HG.assets.preload('chapter3',p=>{Loading.p=p})
-          .then(()=>{chapter3Ready=true});
-        return chapter3Assets.then(fn);
-      });
-    }
-    if (id >= 27) {
-      if (chapter2Ready) return fn();
-      Loading.p = 0; go(Loading);
-      if (!chapter2Assets) chapter2Assets = need26().then(() => need2())
-        .then(() => HG.assets.preload('chapter2', p => { Loading.p = p; }))
-        .then(() => { chapter2Ready = true; });
-      return chapter2Assets.then(fn);
-    }
-    if (id >= 7) {
-      if (ready2) return fn();
-      Loading.p = 0; go(Loading);
-      return need2((p) => (Loading.p = p)).then(fn);
-    }
-    if (id === 1 || ready26) return fn();
-    Loading.p = 0; go(Loading);
-    need26().then(fn);
+    const need = PACKS.filter(([from, g]) => from <= id && !packed.has(g)).map((x) => x[1]);
+    const then = () => { if (id === 185) needEnding(); prefetch(id); return fn(); };
+    if (!need.length) return then();
+    Loading.start(); go(Loading);
+    return HG.assets.preload(need, Loading.set).then(() => { need.forEach((g) => packed.add(g)); return then(); });
+  }
+  // 놀이를 하는 동안 다음 장 그림을 뒤에서 미리 받음 (한 묶음만)
+  function prefetch(id) {
+    const next = PACKS.find(([from, g]) => from > id && !packed.has(g));
+    if (next) HG.assets.preload(next[1], null, true).then(() => packed.add(next[1]));
   }
   // 2부 판 앞뒤 컷신 (작업 지시서2): 7~10판 앞, 11·17·20·24판 뒤. 26판 뒤는 뉴스
   const P2_BEFORE = { 7: 'p2_7', 8: 'p2_8', 9: 'p2_9', 10: 'p2_10' };
@@ -802,10 +657,12 @@
   requestAnimationFrame(frame);
   // 타이틀 그림은 하나만 받음: 185판을 모두 깨고 엔딩을 본 사람은 새 그림 (수정 46), 아니면 옛 그림 (새 그림이 없는 묶음에서는 옛 그림)
   if (HG.ending.done() && (!window.HG_EMBED || window.HG_EMBED.title_after_ending)) {
-    const S = HG.assets.GROUPS.stage1; S[S.indexOf('bg_title_keyart')] = 'title_after_ending';
+    for (const S of [HG.assets.GROUPS.stage1, HG.assets.GROUPS.boot]) S[S.indexOf('bg_title_keyart')] = 'title_after_ending';
   }
-  Promise.all([
-    HG.assets.preload('stage1', (p) => (Loading.p = p * 0.85)),
-    HG.assets.preload('list', (p) => (Loading.p = Math.max(Loading.p, 0.85 + p * 0.15))),
-  ]).then(() => { go(Title()); need26().then(() => need2()); });
+  // 첫 화면은 그 그림 하나만 받으면 바로 뜨고, 나머지는 뒤에서 받음 (수정 48). 이어서 할 판의 그림까지
+  HG.assets.preload('boot', Loading.set).then(() => {
+    go(Title());
+    const id = Math.max(1, nextStage()), all = PACKS.filter(([from]) => from <= id).map((x) => x[1]);
+    all.reduce((p, g) => p.then(() => HG.assets.preload(g, null, true)).then(() => packed.add(g)), Promise.resolve());
+  });
 })();
