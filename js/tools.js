@@ -22,7 +22,10 @@
     constructor(play) {
       this.play = play; this.bd = play.board; this.T = play.st.tools;
       this.tw = new Tweener(); this.t = 0;
-      this.count = Object.assign({}, this.T.start);
+      // 수정 49: 7판부터는 판이 바뀌어도 이어지는 도구 창고(HG.bag). 프롤로그는 예전처럼 그 판에서만
+      this.bag = play.st.id >= HG.bagCfg.from ? HG.bag : null;
+      this.count = this.bag ? this.bag.counts() : Object.assign({}, this.T.start);
+      this.used = {}; this.using = false; this.chainBest = 0; this.note = null;
       this.pop = {}; this.T.list.forEach((n) => (this.pop[n] = { v: 0 }));
       this.fly = []; this.strike = null;
       this.teachT = 0; this.pumpGiven = false; this.unlocked = 0; this.mergeMove = -1;
@@ -35,6 +38,11 @@
       return -1;
     }
     ready() { return this.bd.enabled && !this.bd.busy && !(this.bd.lockCheck && this.bd.lockCheck()) && this.play.rules.running && !this.play.holdTime; }
+    sync() { if (this.bag) this.count = this.bag.counts(); }
+    spent(tool) { return !!this.bag && (this.used[tool] || 0) >= HG.bagCfg.perStage; }
+    say(text) { this.note = { text, t: 0 }; } // 도구 버튼 아래 짧은 알림
+    // 얻는 법 창: 보는 동안 판이 멈춤
+    how() { const p = this.play; if (p.paused) return; p.paused = true; HG.bagUI.how().then(() => { p.paused = false; }); }
     cancel() { if (this.bd.toolSel) { this.bd.toolSel = null; HG.sfx.play('tap'); } }
 
     // 화면 누름 (PlayScreen.pointer가 먼저 부름). true = 도구가 처리함
@@ -52,7 +60,8 @@
     tap(tool) {
       if (!this.ready()) return;                              // 판이 움직이는 중에는 눌리지 않음
       this.bd.clearHint();
-      if (!this.count[tool]) { HG.sfx.play('nope'); HG.haptic.play('nope'); return; }
+      if (this.spent(tool)) { HG.sfx.play('nope'); HG.haptic.play('nope'); this.say(HG.text.bag.once); return; }
+      if (!this.count[tool]) { HG.sfx.play('nope'); HG.haptic.play('nope'); if (this.bag) this.how(); return; }
       this.pressV = this.pressV || {}; const pv = this.pressV[tool] = { v: 1 }; this.tw.to(pv, { v: 0 }, 0.18, { ease: 'outQuad' }); // 눌린 모습
       if (this.bd.toolSel === tool) { this.cancel(); return; } // 같은 버튼을 다시 누르면 취소
       HG.sfx.play('button');
@@ -61,14 +70,19 @@
     }
     use(tool, r, c) {
       this.bd.toolSel = null;
-      this.count[tool]--;
+      if (this.bag) { if (!this.bag.take(tool)) { this.sync(); return; } this.used[tool] = (this.used[tool] || 0) + 1; this.sync(); }
+      else this.count[tool]--;
       const P = this.pop[tool]; P.v = 1; this.tw.to(P, { v: 0 }, 0.25);
       if (tool === 'wrench') { // 렌치가 그 칸에 내려찍는 모습 (0.3초)
         const B = HG.layout.board, s = { x: B.x + (c + 0.5) * B.cell, y: B.y + (r + 0.5) * B.cell, k: 0, a: 1 };
         this.strike = s;
         this.tw.to(s, { k: 1 }, this.T.wrenchT, { ease: 'inQuad' }).then(() => this.tw.to(s, { a: 0 }, 0.15)).then(() => { if (this.strike === s) this.strike = null; });
       }
-      this.bd.useTool(tool, r, c);
+      this.using = true;
+      this.bd.useTool(tool, r, c).then((ok) => {
+        this.using = false;
+        if (ok === false && this.bag) { this.bag.giveBack(tool); this.used[tool]--; this.sync(); } // 쓰이지 않았으면 돌려줌
+      });
     }
     // 더 얻기: 판 가운데에서 작은 아이콘이 버튼까지 날아가 숫자가 올라감 (0.5초)
     earn(tool) {
@@ -90,6 +104,13 @@
     // 판 신호 → 더 얻기
     onBoard(name, d) {
       const T = this.T;
+      if (this.bag) { // 펌프: 한 번 움직여 8연속 (도구로 만든 연속은 빼고). 이겨야 받음
+        if (name === 'match' && !this.using && d.combo > this.chainBest) {
+          this.chainBest = d.combo;
+          if (d.combo === HG.bagCfg.chain && HG.save.cleared().indexOf(this.play.st.id) < 0) this.say(HG.text.bag.chain);
+        }
+        return;
+      }
       if (name === 'merge') { this.mergeMove = this.bd.moveNo; this.earn('wrench'); }
       if (name === 'moveDone' && d.combo >= T.wrenchCombo && this.mergeMove !== this.bd.moveNo) this.earn('wrench');
       if (name === 'unlock') {
@@ -99,6 +120,7 @@
     }
     update(dt) {
       this.t += dt; this.tw.update(dt);
+      if (this.note && (this.note.t += dt) > 1.8) this.note = null;
       if (this.teachT > 0) this.teachT -= dt;
       // 처음 한 번 알려 주기 (앱 실행마다 한 번): 40초 남고 잠금이 5개 이상이면 렌치 버튼이 3초 빛남
       const R = this.play.rules, th = this.T.teach;
@@ -131,7 +153,7 @@
         const sc = 1 + this.pop[tool].v * 0.12;
         ctx.save(); ctx.translate(p.x, p.y); ctx.scale(sc, sc);
         D.roundButton(ctx, 0, 0, T.d, {
-          icon: ICON[tool], disabled: !n, sel, badge: n, badgePop: this.badgePop[tool] ? this.badgePop[tool].v : 0,
+          icon: ICON[tool], disabled: !n || this.spent(tool), sel, badge: n, badgePop: this.badgePop[tool] ? this.badgePop[tool].v : 0,
           press: this.pressV[tool] ? this.pressV[tool].v : 0, dim: n && busy && !sel ? 0.18 : 0,
         });
         // 렌치 알려 주기: 힌트와 같은 빛나는 테두리
@@ -155,6 +177,15 @@
       }
     }
     // 판 위에 그리는 것: 렌치 내려찍기
+    // 짧은 알림: 목표 블록의 빛 테두리가 글자를 가리지 않게 맨 위에 따로 그림 (play.js draw)
+    drawNote(ctx) {
+      if (!this.note) return;
+      const D = HG.ui.draw, T = this.T;
+      const s = this.note, w = D.measure(ctx, s.text, [13, 800]) + 24, cx = Math.max(w / 2 + 6, Math.min(354 - w / 2, (this.pos(0).x + this.pos(2).x) / 2)), y = T.y + T.d / 2 + 8;
+      ctx.save(); ctx.globalAlpha = Math.min(1, s.t / 0.15, (1.8 - s.t) / 0.3);
+      D.rr(ctx, cx - w / 2, y, w, 26, 13); ctx.fillStyle = 'rgba(14,20,44,0.94)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = HG.ui.T.color.brassLight; ctx.stroke();
+      D.text(ctx, s.text, cx, y + 13.5, [13, 800], HG.ui.T.color.cream, 'center'); ctx.restore();
+    }
     drawOnBoard(ctx) {
       const s = this.strike; if (!s) return;
       ctx.save(); ctx.globalAlpha = s.a;

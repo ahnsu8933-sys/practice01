@@ -106,45 +106,32 @@
           let closed = false;
           const close = () => { if (closed) return; closed = true; L.close(); HG.sfx.play('button'); done(); };
           const RU = HG.text.ruleUi, f = ui.font;
-          const x = 22, y = 128, w = 316, h = 342;
+          // 수정 49: 글씨를 키우고, 카드 높이는 내용에 맞춤. 너무 길면 한 단계씩 줄임
+          const x = 12, w = 336, px = x + 18, tw = w - 36, goals = HG.ruleUI.goalLines(this.p);
+          const draw = (box, y0, S) => {
+            let curY = y0 + 32;
+            const txt = (font, lh, color, s, dx, w1) => { const e = ui.el('div', 'txt abs', { left: px + (dx || 0) + 'px', top: curY + 'px', width: (w1 || tw) + 'px', font: font + 'px ' + f, lineHeight: lh + 'px', color, textAlign: 'left', wordBreak: 'keep-all' }, box, s); return Math.max(lh, (e && e.offsetHeight) || lh); };
+            curY += txt('900 ' + (S + 7), S + 13, k.cream, help.name) + 6; // 임무 이름
+            for (const g of goals) { // 목표 줄 (자동)
+              ui.partCanvas(box, px, curY, 28, 28, 3).paint((ctx) => HG.ruleUI.drawIcon(ctx, g.icon, 14, 14, 26));
+              const y1 = curY; curY += 2; const hh = txt('800 ' + (S + 1), 24, '#ffe69a', g.text, 38, tw - 38); curY = y1 + Math.max(30, hh + 6);
+            }
+            curY += 4;
+            ui.el('div', 'abs', { left: px + 'px', top: curY + 'px', width: tw + 'px', height: '1px', background: D().rgba(k.brassLight, 0.35) }, box);
+            curY += 10;
+            curY += txt('800 ' + (S - 1), 20, k.brassLight, RU.todoHead) + 5; // 이번 판에서 할 일
+            for (const ln of help.todo) curY += txt('700 ' + S, Math.round(S * 1.4), k.cream, HG.ruleUI.formatHelpText ? HG.ruleUI.formatHelpText(ln, this.id) : ln) + 8;
+            return curY;
+          };
+          const probe = ui.el('div', 'abs', { left: 0, top: 0, width: '360px', visibility: 'hidden' }, document.getElementById('ui'));
+          let S = 16, need = 0;
+          for (; S >= 13; S--) { probe.innerHTML = ''; need = draw(probe, 0, S); if (need <= 440) break; }
+          S = Math.max(13, S); probe.remove();
+          const h = Math.max(320, need + 72), y = Math.round(320 - h / 2);
           const L = ui.win(42, { x, y, w, h, ribbon: '스테이지 ' + this.id, buttons: [] });
-          let curY = y + 30;
-          // 큰 글자: 임무 이름
-          ui.el('div', 'txt abs', {
-            left: (x + 18) + 'px', top: curY + 'px', width: (w - 36) + 'px',
-            font: '900 18px ' + f, color: k.cream, textAlign: 'left',
-          }, L.box, help.name);
-          curY += 28;
-          // 목표 줄 (자동 생성)
-          const goals = HG.ruleUI.goalLines(this.p);
-          for (const g of goals) {
-            ui.partCanvas(L.box, x + 18, curY, 22, 22, 3).paint((ctx) => HG.ruleUI.drawIcon(ctx, g.icon, 11, 11, 20));
-            ui.el('div', 'txt abs', {
-              left: (x + 48) + 'px', top: (curY + 2) + 'px', width: (w - 66) + 'px',
-              font: '800 13px ' + f, color: '#ffe69a', textAlign: 'left', wordBreak: 'keep-all',
-            }, L.box, g.text);
-            curY += 26;
-          }
-          // 구분선
-          curY += 4;
-          ui.el('div', 'abs', { left: (x + 18) + 'px', top: curY + 'px', width: (w - 36) + 'px', height: '1px', background: D().rgba(k.brassLight, 0.35) }, L.box);
-          curY += 10;
-          // 이번 판에서 할 일
-          ui.el('div', 'txt abs', {
-            left: (x + 18) + 'px', top: curY + 'px', width: (w - 36) + 'px',
-            font: '800 12px ' + f, color: k.brassLight, textAlign: 'left',
-          }, L.box, RU.todoHead);
-          curY += 20;
-          for (const ln of help.todo) {
-            const txt = HG.ruleUI.formatHelpText ? HG.ruleUI.formatHelpText(ln, this.id) : ln;
-            const el = ui.el('div', 'txt abs', {
-              left: (x + 18) + 'px', top: curY + 'px', width: (w - 36) + 'px',
-              font: '600 12px ' + f, lineHeight: '17px', color: k.cream, textAlign: 'left', wordBreak: 'keep-all',
-            }, L.box, txt);
-            curY += Math.max(18, (el && el.offsetHeight) || 18) + 5;
-          }
+          draw(L.box, y, S); this.cardSize = S; this.cardH = h;
           // 버튼 2개: 규칙 보기(왼쪽, 남색) · 시작!(오른쪽, 금색)
-          const btnY = y + h - 60, btnW = 132, btnH = 44;
+          const btnY = y + h - 64, btnW = 142, btnH = 46;
           ui.button(L.box, RU.btnRules, x + 18 + btnW / 2, btnY, () => HG.ruleUI.showModal(this.id), btnW, { kind: 'secondary', h: btnH });
           ui.button(L.box, RU.btnStart, x + w - 18 - btnW / 2, btnY, close, btnW, { kind: 'primary', h: btnH, icon: false });
           if (retry) setTimeout(close, C.retryShow * 1000);

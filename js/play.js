@@ -67,7 +67,10 @@
       const dim = this.scene.boardDim;
       const ready = dim.a > 0 ? this.scene.tw.to(dim, { a: 0 }, 0.4) : Promise.resolve();
       // 수정 지시서 27: 새 장치 자동 카드(처음만) → 임무 카드 → 튜토리얼(처음만) → 판 처음 대화 → 시작
-      ready.then(() => (!this.opt.retry && HG.ruleUI ? HG.ruleUI.showAuto(this.st.id) : null))
+      ready.then(() => { // 수정 49: 도구 첫 선물 (7판부터, 평생 한 번)
+        if (this.st.id < HG.bagCfg.from) return null; // 도구 버튼이 없는 59판도 받음
+        return HG.bagUI.gift(HG.bag.first()).then(() => { if (this.tools) this.tools.sync(); });
+      }).then(() => (!this.opt.retry && HG.ruleUI ? HG.ruleUI.showAuto(this.st.id) : null))
         .then(() => this.mission.card(!!this.opt.retry))
         .then(() => (this.opt.tutorial ? this.runTutorial() : null))
         .then(() => (this.mode && this.mode.preStart ? this.mode.preStart() : null)) // 2부: 판 처음 상반신 대화 (수정 지시서 11). 프롤로그 모드에는 없음
@@ -164,6 +167,7 @@
     onBoard(name, d) {
       const sc = this.scene;
       if (this.tools) this.tools.onBoard(name, d);
+      else if (name === 'match') this.chainBest = Math.max(this.chainBest || 0, d.combo); // 도구 버튼이 없는 59판도 연속을 셈
       this.mission.onBoard(name, d);
       if (name === 'match' && d.combo >= 2) { // 수정 47: 「2연속!」
         const cs = d.groups[0].cells, B = HG.layout.board, n = cs.length, mid = (i) => cs.reduce((s, q) => s + q[i], 0) / n + 0.5;
@@ -185,18 +189,24 @@
     }
     // 퍼즐을 다 풀면 시간과 팔이 그 자리에서 멈추고 성공 장면으로
     async win() {
+      const S = this.st.S, left = this.mode && this.mode.movesLeft && S && S.moves ? this.mode.movesLeft() / S.moves : 0; // 수정 49: 남긴 이동 비율
       this.scene.freeze();
       HG.haptic.play('win');
       await this.scene.tw.wait(0.5);
       if (this.mode && this.mode.winTalk) await this.mode.winTalk(); // 2부: 판 끝 대사 (+ 징조)
+      const fresh = HG.save.cleared().indexOf(this.st.id) < 0;
       HG.save.markCleared(this.st.id);
       HG.sfx.play('win');
+      const got = HG.bag.win(this.st.id, fresh, left, this.tools ? this.tools.chainBest : this.chainBest || 0); // 저장부터 하고 창을 보여 줌
+      if (this.st.id !== 185) await HG.bagUI.gift(got); // 185판은 엔딩을 끊지 않게 조용히
       this.opt.onWin && this.opt.onWin();
     }
     async fail() {
       HG.sfx.play('fail'); HG.haptic.play('fail');
       this.helpUp = HG.flow && HG.flow.failed ? HG.flow.failed(this.st.id) : false; // 다음 판이 쉬워지는지
+      const cheer = HG.bag.fail(this.st.id); // 수정 49: 응원 선물
       await this.scene.failSequence();
+      await HG.bagUI.gift(cheer);
       this.showFail();
     }
     // 실패 결과 창 (지시서 5): panel x 40–320, y 190–450, 리본 제목, 판 테두리 red 번짐 1초. 주 = 다시 하기, 보조 = 스테이지 목록
@@ -357,6 +367,7 @@
       if (off) { ctx.save(); ctx.translate(off.x, off.y); }
       this.mission.drawLabel(ctx);     // 목표 이름표 (상단 정보 아래, 플레이 화면에만)
       if (!this.cutin.active) this.mission.drawOver(ctx, this.t); // 시작 직후 강조·위험 표시·말풍선 (컷인 중에는 쉼)
+      if (this.tools) this.tools.drawNote(ctx); // 도구 짧은 알림 (수정 49)
       if (off) ctx.restore();
       this.cutin.draw(ctx);              // 아이템 컷인 (장면 칸 안)
       if (this.tut) this.drawTutorial(ctx);

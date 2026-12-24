@@ -665,15 +665,29 @@
   }
 
   // 공통 규칙 카드 내용 그리기 (화면 ①, ② 공용)
-  function renderCardBody(parent, ruleKey, x, y, w, goalIcons = null, stageId = null) {
+  function renderCardBody(parent, ruleKey, x, y, w, goalIcons = null, stageId = null, maxY = 0) {
+    // 수정 49: 큰 글씨부터 그려 보고, 버튼에 닿으면 한 단계씩 줄임
+    if (maxY) {
+      const box = H.ui.el('div', 'abs', { left: 0, top: 0, width: '360px', height: '640px', pointerEvents: 'none' }, parent);
+      let end = 0;
+      for (const size of [16, 15, 14, 13]) {
+        box.innerHTML = '';
+        end = renderCardBody.at(box, ruleKey, x, y, w, goalIcons, stageId, size);
+        if (end <= maxY) break;
+      }
+      return end;
+    }
+    return renderCardBody.at(parent, ruleKey, x, y, w, goalIcons, stageId, 14);
+  }
+  renderCardBody.at = function (parent, ruleKey, x, y, w, goalIcons, stageId, size) {
     const ui = H.ui, RU = H.text.ruleUi, f = ui.font;
     const rule = H.text.rules[ruleKey] || H.text.rules.match;
     let curY = y;
 
     // 1) 상단 그림 줄
-    const picH = 66;
+    const picK = 1.12, picH = 76; // 그림 줄과 그 아래 글씨도 1.12배
     const picGoals = rule.pic === 'replica' && stageId != null ? replicaIconsFor(stageId) : goalIcons;
-    ui.partCanvas(parent, x, curY, w, picH, 4).paint((ctx) => drawPicStrip(ctx, rule.pic, w, picH, picGoals));
+    ui.partCanvas(parent, x, curY, w, picH, 14).paint((ctx) => { ctx.save(); ctx.scale(picK, picK); drawPicStrip(ctx, rule.pic, w / picK, picH / picK, picGoals); ctx.restore(); });
     curY += picH + 6;
 
     // 2) 세 줄 (하늘색 · 초록 · 주황 이름표 + 본문 11.5px 이상)
@@ -682,18 +696,18 @@
       [RU.tagHow, '#5ee087', '#0e2a1a', formatHelpText(rule.how, stageId)],
       [RU.tagWhy, '#ff9c54', '#331a08', formatHelpText(rule.why, stageId)],
     ];
-    const tagW = 74, gap = 8, textW = w - tagW - gap;
+    const lh = Math.round(size * 1.4), tagW = 88, gap = 8, textW = w - tagW - gap;
     for (const [tag, bg, fg, body] of rows) {
       ui.el('div', 'abs', {
-        left: x + 'px', top: curY + 1 + 'px', width: tagW + 'px', height: '20px',
-        borderRadius: '10px', background: bg, color: fg,
-        font: '900 10.5px ' + f, lineHeight: '20px', textAlign: 'center',
+        left: x + 'px', top: curY + 1 + 'px', width: tagW + 'px', height: '24px',
+        borderRadius: '12px', background: bg, color: fg,
+        font: '900 13px ' + f, lineHeight: '24px', textAlign: 'center',
       }, parent, tag);
       const el = ui.el('div', 'abs', {
         left: (x + tagW + gap) + 'px', top: curY + 'px', width: textW + 'px',
-        font: '700 11.5px ' + f, lineHeight: '16px', color: K().cream, wordBreak: 'keep-all', textAlign: 'left',
+        font: '700 ' + size + 'px ' + f, lineHeight: lh + 'px', color: K().cream, wordBreak: 'keep-all', textAlign: 'left',
       }, parent, body);
-      const h = Math.max(22, (el && el.offsetHeight) || 34);
+      const h = Math.max(26, (el && el.offsetHeight) || 34);
       curY += h + 10;
     }
 
@@ -704,7 +718,7 @@
       curY += gh + 6;
     }
     return curY;
-  }
+  };
 
   // 화면 ①: 처음 나올 때 자동 카드 (unseen 장치만 차례로 보여 줌)
   function showAuto(stageId) {
@@ -724,7 +738,7 @@
         }
         const key = queue[idx], rule = H.text.rules[key] || H.text.rules.match;
         const RU = H.text.ruleUi;
-        const x = 18, y = 112, w = 324, h = 412;
+        const x = 12, y = 92, w = 336, h = 468;
         const L = H.ui.win(46, {
           x, y, w, h,
           ribbon: RU.newPrefix + rule.name,
@@ -740,7 +754,7 @@
             },
           }],
         });
-        renderCardBody(L.box, key, x + 16, y + 26, w - 32, goalBlockIcons(stageId), stageId);
+        renderCardBody(L.box, key, x + 16, y + 26, w - 32, goalBlockIcons(stageId), stageId, y + h - (queue.length > 1 ? 84 : 68));
         // 여러 장이면 아래 점 표시
         if (queue.length > 1) {
           const dotsY = y + h - 80;
@@ -763,7 +777,7 @@
     const keys = H.text.stageDevices ? H.text.stageDevices(stageId) : ['match'];
     const RU = H.text.ruleUi, f = H.ui.font;
     let active = 0;
-    const x = 18, y = 104, w = 324, h = 426;
+    const x = 12, y = 84, w = 336, h = 480;
     const L = H.ui.win(48, {
       x, y, w, h,
       ribbon: RU.modalTitle,
@@ -780,25 +794,25 @@
       if (keys.length > 1) {
         const gap = keys.length >= 4 ? 4 : 6;
         const tw = Math.floor((w - 32 - (keys.length - 1) * gap) / keys.length);
-        const fs = keys.length >= 4 ? 9.5 : keys.length === 3 ? 10.5 : 11.5;
+        const fs = keys.length >= 4 ? 11.5 : keys.length === 3 ? 13 : 14.5;
         keys.forEach((k, i) => {
           const r = H.text.rules[k] || H.text.rules.match;
           const on = i === active;
           const btn = H.ui.el('button', 'abs', {
             left: (x + 16 + i * (tw + gap)) + 'px', top: (y + 23) + 'px',
-            width: tw + 'px', height: '30px', borderRadius: '14px',
+            width: tw + 'px', height: '38px', borderRadius: '14px',
             background: on ? '#e2a332' : '#1b2242',
             border: '1.5px solid ' + (on ? '#ffe59a' : '#7b6336'),
             color: on ? '#1d1406' : '#fff4da',
-            font: '900 ' + fs + 'px ' + f, lineHeight: '11px', padding: '0 2px',
+            font: '900 ' + fs + 'px ' + f, lineHeight: '1.15', padding: '0 2px',
             display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
             wordBreak: 'keep-all', cursor: 'pointer', pointerEvents: 'auto',
           }, bodyWrap, r.name);
           btn.onclick = (e) => { e.stopPropagation(); active = i; H.sfx.play('tap'); drawTabsAndBody(); };
         });
-        contentY = y + 60;
+        contentY = y + 70;
       }
-      renderCardBody(bodyWrap, keys[active], x + 16, contentY, w - 32, goalBlockIcons(stageId), stageId);
+      renderCardBody(bodyWrap, keys[active], x + 16, contentY, w - 32, goalBlockIcons(stageId), stageId, y + h - 68);
     };
     drawTabsAndBody();
     return L;
