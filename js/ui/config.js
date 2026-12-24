@@ -6,7 +6,8 @@
   // 수정 15 정함: 검수 중에만 모든 판을 연다. false로 바꾸면 저장된 진행도에 따라 잠긴다.
   HG.config = HG.config || {};
   HG.config.unlockAll = true;
-  HG.config.version = '1.0.0'; // 수정 45: 설정 → 게임 정보에 보임
+  HG.config.version = '1.0.0'; HG.config.build = window.HG_BUILD || ''; // build = 올린 날짜·시각 (build_web.py가 index.html에 넣음, 수정 47)
+  // 수정 45: 설정 → 게임 정보에 보임
 
   HG.layout = {
     W: 360, H: 640,

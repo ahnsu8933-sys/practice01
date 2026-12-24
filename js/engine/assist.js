@@ -188,6 +188,7 @@
     if (a.sp || b.sp) {
       hap('swap'); this.played = true; this.ev('swapOk', {}); // 되는 수로 정해진 순간 (수정 지시서 10: 2부 이동 수가 바로 줄도록. 프롤로그는 이 신호를 쓰지 않음)
       await this.swapSpecial(a, b, r2, c2, r1, c1);
+      this.rate = T.cascadeRate[0]; // 수정 47
       await this.gravity();
       combo = await this.cascade(0);
     } else if (this.findGroups().length) {
@@ -199,6 +200,7 @@
       g[r1][c1].b = a; g[r2][c2].b = b;
       await Promise.all([this.tw.to(a, { x: c1, y: r1 }, T.swapTime), this.tw.to(b, { x: c2, y: r2 }, T.swapTime)]);
     }
+    this.rate = 1;
     if (combo) { this.ev('moveDone', { combo }); this.comboGift(combo); }
     await this.afterMove();
     this.busy = false;
@@ -212,11 +214,14 @@
       const groups = this.findGroups(loop === 0 ? prefer : null);
       if (!groups.length) break;
       combo++;
-      if (combo >= 3) hap('combo');
+      const CR = HG.tuning.cascadeRate; this.rate = CR[Math.min(combo, CR.length - 1)]; // 수정 47
+      if (combo >= 2) hap('combo');
+      if (combo >= 3) this.kick(Math.min(6, combo), 0.2);
       await this.clearGroups(groups, combo);
       await this.gravity();
       if (this.onStep) this.onStep();
     }
+    this.rate = 1; // 모드가 직접 부른 연쇄도 끝나면 원래 빠르기로
     return combo;
   };
 
@@ -252,6 +257,7 @@
       await this.shuffle();
     }
     if (tool !== 'shuffle') { await this.gravity(); combo = await this.cascade(0); }
+    this.rate = 1;
     if (combo) this.comboGift(combo);
     await this.afterMove();
     this.lightTool?.(false);

@@ -5,13 +5,14 @@
   // 모든 스테이지가 함께 쓰는 퍼즐 연출 수치 (지시서에 값이 없어 직접 정한 것 — 보고 대상)
   HG.tuning = {
     swapTime: 0.16,        // 블록 바꾸기 (초)
-    fallSpeed: 18,         // 떨어지는 속도 (칸/초) — 2026-12-06 터치 개선: 14 → 18
+    fallSpeed: 21,         // 떨어지는 속도 (칸/초) — 2026-12-06 터치 개선: 14 → 18
     fallColDelay: 0.03,    // 열마다 늦게 떨어지는 간격 (초)
     bounceTime: 0.1,       // 바닥에 닿아 눌렸다 튕기는 시간 — 0.14 → 0.1
     clearFlash: 0.07,      // 지워지기 전 하얗게 번쩍임 — 0.10 → 0.07 (번쩍임+사라짐 0.28 → 0.2초)
     clearTime: 0.13,       // 지워지며 줄어드는 시간 — 0.18 → 0.13
-    activeTime: 0.14,      // 특수 블록이 터지기 직전 _active 그림
-    droneFly: 0.45,        // 드론이 날아가는 시간
+    cascadeRate: [1.25, 1, 1.35, 1.6, 1.8], // 수정 47: 이어서 터질수록 빨라짐 (특수 블록이 터진 뒤 떨어질 때, 첫 번째, 둘째, 셋째, 넷째부터)
+    activeTime: 0.1,      // 특수 블록이 터지기 직전 _active 그림
+    droneFly: 0.34,        // 드론이 날아가는 시간
     hintDelay: 3,          // 힌트: 아무것도 안 하고 3초 (수정 지시서 6, 예전 4초 ← 6초)
     hintFirst: 2,          // 스테이지 첫 수는 2초
     // 빛나는 테두리 힌트 (수정 지시서 4)
@@ -898,6 +899,37 @@
   pairGoal(183, { material: 64, parts: 64, medical: 64, energy: 64 });
   HG.stages.last = 185;
 
+  // ---------- 수정 47: 갑자기 어려워지던 판 풀기 (보통 사람 성공률 12~48% → 40~65%) ----------
+  // 숫자 = 새 값 (주석 = 예전 값)
+  const TUNE = {
+    48: { moves: 33 },          // 30
+    63: { moves: 38 },          // 32
+    67: { moves: 40 },          // 36
+    77: { water: 3 },           // 2 (물이 차는 차례)
+    83: { moves: 39 },          // 36
+    87: { roofLoss: 12 },       // 14
+    98: { wallDmg: 38 },        // 45
+    128: { moves: 32 },         // 28
+    144: { moves: 34 },         // 28
+    147: { moves: 28 },         // 26
+    154: { 'leg.every': 4 },    // 3
+    176: { moves: 31 },         // 28
+    183: { moves: 31 },         // 28
+  };
+  const at = (S, path) => { const p = path.split('.'); while (p.length > 1) S = S[p.shift()]; return [S, p[0]]; };
+  for (const id in TUNE) for (const k in TUNE[id]) { const [o, f] = at(HG.stages[id].S, k); o[f] = TUNE[id][k]; }
+
+  // 이동 수를 늘려도 쉬워지지 않는 판의 실패 도움: 실패 1·2·3번 뒤 처음 값에 더하는 수 (assist 대신 씀)
+  HG.stages.helpBy = {
+    77: { moves: [2, 4, 6], water: [0, 1, 1] },
+    87: { moves: [2, 4, 6], roofLoss: [-2, -5, -8] },                          // 천장이 덜 내려옴
+    98: { moves: [-1, -2, -3], wallDmg: [-4, -8, -12] },     // 버티는 수를 줄임 (예전: 실패할수록 더 오래 버텨야 했음)
+    99: { moves: [-2, -4, -6] },
+    151: { 'leg.every': [1, 1, 2] },
+    152: { 'leg.every': [1, 1, 2] },
+    154: { 'leg.every': [0, 1, 1], moves: [2, 3, 5] },
+  };
+
   // 2부 판단 판의 잔해 자리: 맨 위 두 줄은 비우고, 한 줄에 최대 (열 수 − 2)개, 서로 위아래로 붙지 않게. 그중 hard개는 2단계
   // 수정 지시서 9: 잔해가 15개로 늘면 무작위로 하나씩 고르다 가끔(약 1%) 자리가 막혀 덜 놓임 → 규칙은 그대로 두고 다 놓일 때까지 처음부터 다시 (최대 50번)
   function debrisCells(st) {
@@ -923,8 +955,9 @@
     st.helpLv = lv;
     if (st.kind === 'judge' && st.S.debris) st.debrisStart = debrisCells(st); // 2부 판단 판: 잔해 자리는 판마다 새로
     if (!lv) return st;
-    const k = F.k[lv], S = st.S;
-    switch (st.assist) {
+    const k = F.k[lv], S = st.S, by = HG.stages.helpBy[id];
+    if (by) for (const f in by) { const [o, n] = at(S, f); o[n] += by[f][lv - 1]; } // 수정 47
+    else switch (st.assist) {
       case 'time': { // 늘어난 시간만큼 벽 단계·뚫는 때도 뒤로 (벽 단계는 그대로 처음 6초)
         const extra = Math.round(st.timeLimit * k);
         st.timeLimit += extra;

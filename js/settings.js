@@ -72,7 +72,7 @@
       const d = HG.ui.draw, K = HG.ui.T.color;
       d.text(c, HG.text.title.title, 140, 44, [24, 900], K.cream, 'center'); d.text(c, HG.text.title.sub, 140, 70, [13, 800], K.brassLight, 'center');
       if (HG.ending.seen()) HG.text.ending.credits[0].forEach((x, i) => d.text(c, x, 140, 100 + i * 20, [14, 700], K.cream, 'center')); // 엔딩을 본 사람에게만
-      d.text(c, t.version + ' ' + HG.config.version, 140, HG.ending.seen() ? 146 : 104, [12, 700], K.brassLight, 'center');
+      d.text(c, t.version + ' ' + HG.config.version + (HG.config.build ? ' · ' + HG.config.build : '') + ' · ' + innerWidth + '×' + innerHeight, 140, HG.ending.seen() ? 146 : 104, [12, 700], K.brassLight, 'center');
     });
   }
   function askWipe() {

@@ -7,7 +7,7 @@
   const uiEl = document.getElementById('ui');
   const ctx = canvas.getContext('2d');
   let scale = 1, scaleX = 1, scaleY = 1, dpr = 1;
-  const FILL = 1.1; // 수정 46: 화면 비율이 9:16과 10%까지 다르면 그만큼 늘려 빈 띠 없이 꽉 채움 (카카오톡 안 브라우저 = 약 8%)
+  const FILL = 1.12; // 수정 46: 화면 비율이 9:16과 12%까지 다르면 그만큼 늘려 빈 띠 없이 꽉 채움 (카카오톡 안 브라우저 = 약 8%)
   // 화면 밀도 상한 (수정 지시서 6: 3 → 2). 느린 휴대폰이면 자동으로 1.5 → 1.25까지 내린다 (올리지는 않음)
   const PERF = { dprMax: 2, steps: [1.5, 1.25], lowFps: 40, window: 2, maxDt: 0.1 }; // 예전: dpr 3, 한 프레임 최대 0.05초
   let dprCap = PERF.dprMax;

@@ -165,6 +165,10 @@
       const sc = this.scene;
       if (this.tools) this.tools.onBoard(name, d);
       this.mission.onBoard(name, d);
+      if (name === 'match' && d.combo >= 2) { // 수정 47: 「2연속!」
+        const cs = d.groups[0].cells, B = HG.layout.board, n = cs.length, mid = (i) => cs.reduce((s, q) => s + q[i], 0) / n + 0.5;
+        this.chain = { n: d.combo, t: 0, x: Math.max(B.x + 60, Math.min(B.x + B.cell * B.cols - 60, B.x + mid(1) * B.cell)), y: Math.max(B.y + 30, B.y + mid(0) * B.cell) };
+      }
       if (this.mode) { if (this.mode.onBoard) this.mode.onBoard(name, d); return; }
       if (name === 'match') sc.onMatch(d);
       if (name === 'unlock') sc.onUnlock(d.index);
@@ -277,7 +281,8 @@
     update(dt) {
       this.t += dt;
       if (!this.paused) {
-        this.tw.update(dt);
+        this.tw.update(dt * (this.board.rate || 1)); // 수정 47: 연쇄는 점점 빠르게
+        if (this.chain) { this.chain.t += dt; if (this.chain.t > 0.8) this.chain = null; }
         this.board.update(dt);
         this.view.update(dt); // 누른 블록 크기·따라오기, 기억해 둔 밀기 실행
         if (this.tut) this.tutT += dt;
@@ -313,6 +318,15 @@
       }
     }
 
+    // 이어서 터질 때 「2연속!」이 톡 튀어나왔다 떠오르며 사라짐 (수정 47)
+    drawChain(ctx) {
+      const q = this.chain, k = q.t < 0.12 ? 0.5 + 0.7 * q.t / 0.12 : Math.max(1, 1.2 - (q.t - 0.12) * 2.5), size = Math.min(40, 22 + q.n * 3);
+      ctx.save(); ctx.globalAlpha = Math.min(1, (0.8 - q.t) / 0.25); ctx.translate(q.x, q.y - 26 * Math.min(1, q.t / 0.8)); ctx.scale(k, k);
+      ctx.font = '900 ' + size + 'px ' + HG.ui.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      const s = HG.text.chain(q.n), K = HG.ui.T.color;
+      ctx.lineWidth = 7; ctx.strokeStyle = K.line; ctx.strokeText(s, 0, 0); ctx.fillStyle = q.n >= 4 ? K.glow : K.cream; ctx.fillText(s, 0, 0);
+      ctx.restore();
+    }
     // 장면 + 판 + 상단 정보 띠 (컷신에서도 이것을 그린다)
     drawWorld(ctx) {
       const sc = this.scene, B = HG.layout.board;
@@ -325,6 +339,7 @@
       this.view.drawFrame(ctx);
       this.view.draw(ctx, this.t);
       if (kick) ctx.restore();
+      if (this.chain && HG.screen === this) this.drawChain(ctx); // 컷신이 이 화면을 뒤에 그릴 때는 안 나옴
       if (sc.boardDim.a > 0) { ctx.fillStyle = 'rgba(0,0,0,' + sc.boardDim.a + ')'; ctx.fillRect(B.x - 10, B.y - 10, B.cell * B.cols + 20, B.cell * B.rows + 20); }
       if (this.tools) this.tools.drawOnBoard(ctx);
       if (off) ctx.restore();

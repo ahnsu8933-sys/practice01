@@ -352,7 +352,7 @@
   function goalBlockIcons(stageOrPlay) {
     if (stageOrPlay == null) return null;
     const play = typeof stageOrPlay === 'number'
-      ? (H.stages && H.stages[stageOrPlay] ? { st: H.stages[stageOrPlay] } : null)
+      ? (H.screen && H.screen.st && H.screen.st.id === +stageOrPlay ? { st: H.screen.st } : H.stages && H.stages[stageOrPlay] ? { st: H.stages[stageOrPlay] } : null)
       : stageOrPlay;
     if (!play || !play.st) return null;
     const lines = goalLines(play);
@@ -569,14 +569,14 @@
       current: ['current', '밀리는 줄',       'current',  '오른쪽 한 칸',    '미리 맞춰요'],
       guard:   ['guard',   '방벽',            'material', '하나에 +1',       '조준 맞으면\n−30'],
       door:    ['door',    '쾅! +15',         'any',      '하나에 −1',       '100 전에\n버텨요'],
-      roof87:  ['roof87',  '못 맞추면 −14',   'energy',   '한 번에 5개',     '+5 올라감'],
+      roof87:  ['roof87',  '못 맞추면 −{roofLoss}',   'energy',   '한 번에 5개',     '+5 올라감'],
       // 3부 5장
       typhoon: ['typhoon', '태풍의 눈',       'typhoon',  '다음에 돌아요',   '한 칸씩\n밀려요'],
       doorhold:['doorhold','바람 −10',        'material', '하나에 +1',       '0 전에\n막아요'],
     };
     if (STRIP29[picKey]) {
       const [lIcon, lCap, mIcon, mCap, rCap] = STRIP29[picKey];
-      di(c, lIcon, 46, cy, 34); cap(lCap, 46, cy + 25);
+      di(c, lIcon, 46, cy, 34); cap(formatHelpText(lCap, 87), 46, cy + 25); // {값}은 87판만 (수정 47)
       drawArrow(c, 74, 102, cy);
       if (GOAL_MIDDLE_STRIPS.has(picKey)) drawGoalIcon(c, goalIcons, mIcon, 134, cy, 32);
       else di(c, mIcon, 134, cy, 32);
@@ -876,11 +876,12 @@
   // 수정 33 (1-2): 카드 글의 {drain}, {water}, {rise}, {push}, {n} 등을 stages.js 설정에서 읽어 치환
   function formatHelpText(str, stageId) {
     if (!str || str.indexOf('{') < 0) return str;
-    const st = stageId != null && H.stages && H.stages[stageId];
+    const st = stageId != null && (H.screen && H.screen.st && H.screen.st.id === +stageId ? H.screen.st : H.stages && H.stages[stageId]); // 수정 47: 도움으로 바뀐 값도 카드에
     const S = (st && st.S) || {};
     const vals = {
       drain: S.drain,
       water: S.water,
+      roofLoss: S.roofLoss,
       wind: S.wind,
       fall: S.fall,
       current: S.current,
