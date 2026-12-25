@@ -30,6 +30,7 @@
     LIST,
     counts: () => Object.assign({}, load().n),
     take(tool) { const n = load().n; if (n[tool] <= 0) return false; n[tool]--; store(); return true; },
+    add(tool) { const r = put(tool); store(); return !r.full; }, // 오늘의 임무 보상. 가득 차 있으면 false
     giveBack(tool) { const n = load().n; n[tool] = Math.min(CFG.max, n[tool] + 1); store(); },
     // 첫 선물 (평생 한 번)
     first() { const b = load(); if (b.first) return []; b.first = true; const out = LIST.map((t) => put(t, 'first')); store(); return out; },

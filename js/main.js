@@ -423,6 +423,8 @@
     s.music = true; go(s);
   };
   HG.flow = {
+    withAssets, // 오늘의 임무가 씀
+    hasStage: (id) => hasPage(pageOfStage(id)), // 이 파일에 든 판인지 (부 한 파일). 오늘의 임무가 씀
     start() { cut('opening', new HG.directors.OpeningDirector(), () => HG.flow.stageIntro(1)); },
     // 스테이지 시작 컷신 → 플레이 (컷신은 플레이 화면을 뒤에 그린 채로 진행하고, 끝나면 그 화면으로 바로)
     stageIntro(id) {

@@ -19,7 +19,7 @@
     after: 'title_after_ending', // 185판을 모두 깨고 엔딩을 본 사람의 배경 (크기와 흔들림은 bg와 같음, 빨간 눈 없음)
     eyes: { spots: [[318, 236], [286, 252]], r: 3, glow: 6, color: '#ff5a46', every: [6, 9], blink: 0.4 },
     // 시작하기 = 주 버튼(y 508, 190×54), 스테이지 선택 = 보조 버튼(y 572, 190×50). 빛·누르기는 부품(html.js)이 함
-    buttons: { w: 190, wide: 218, up: 446, resume: 510, resumeH: 50, start: 508, startH: 54, select: 572, selectH: 50, riseY: 40, riseT: 0.4, gap: 0.1 },
+    buttons: { w: 190, wide: 218, up: 446, resume: 510, resumeH: 50, start: 508, startH: 54, select: 572, selectH: 50, half: { l: 97, r: 263, w: 150 }, riseY: 40, riseT: 0.4, gap: 0.1 },
   };
   const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -52,11 +52,18 @@
       const ui = HG.ui, TX = HG.text.title, B = T.buttons, R = this.resume;
       ui.clear();
       const L = ui.layer(5);
-      const mk = (label, y, h, kind, fn, o) => ({ b: ui.button(L, label, 180, y, fn, R ? B.wide : B.w, Object.assign({ kind, h }, o)), rise: 1 });
+      const mk = (label, y, h, kind, fn, o) => {
+        const b = ui.button(L, label, (o && o.cx) || 180, y, fn, (o && o.w) || (R ? B.wide : B.w), Object.assign({ kind, h }, o));
+        if (o && o.dot) ui.partCanvas(b, o.w - 18, -6, 16, 16, 2).paint((c) => { c.beginPath(); c.arc(8, 8, 6.5, 0, Math.PI * 2); c.fillStyle = ui.T.color.red; c.fill(); c.lineWidth = 2; c.strokeStyle = ui.T.color.cream; c.stroke(); }); // 아직 안 한 날
+        return { b, rise: 1 };
+      };
       this.btns = [
         mk(TX.start, R ? B.up : B.start, B.startH, 'primary', () => this.onStart()), // 시작하기는 늘 처음부터 (수정 46)
         ...(R ? [mk(R.at, B.resume, B.resumeH, 'secondary', () => R.go(), { font: [15, 800], aria: R.at })] : []),
-        mk(TX.select, B.select, B.selectH, 'secondary', () => this.onSelect()),
+        ...(HG.daily && HG.daily.isOpen() ? [ // 오늘의 임무: 맨 아래 줄을 둘로 나눔
+          mk(TX.select, B.select, B.selectH, 'secondary', () => this.onSelect(), { font: [15, 800], cx: B.half.l, w: B.half.w }),
+          mk(HG.text.daily.title, B.select, B.selectH, 'secondary', () => HG.daily.open(), { font: [15, 800], cx: B.half.r, w: B.half.w, dot: HG.daily.fresh() }),
+        ] : [mk(TX.select, B.select, B.selectH, 'secondary', () => this.onSelect())]),
       ];
       // 제목 판이 살짝 튕기며 내려온 뒤 띠가 펼쳐지고, 버튼이 0.1초 간격으로 아래에서 올라온다
       this.tw.to(this.plate, { y: T.plate.y }, T.plate.dropT, { ease: 'outBack' })

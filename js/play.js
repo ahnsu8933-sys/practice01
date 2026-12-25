@@ -9,12 +9,13 @@
     constructor(opt) {
       this.opt = opt;
       this.music = 'play';                 // 플레이 곡 (2026-12-05 사용자 요청)
-      this.st = HG.stages.make(opt.stageId, opt.helpLv || 0); // 실패 도움 단계를 넣은 사본 (수정 지시서 6)
+      this.st = (opt.make || HG.stages.make)(opt.stageId, opt.helpLv || 0); // opt.make = 오늘의 임무 // 실패 도움 단계를 넣은 사본 (수정 지시서 6)
       // 판 자리: 프롤로그 값(HG.layout.board0)에 모드가 정한 값을 덮어씀 (2부 좌우 배치 4×12 판). 프롤로그는 그대로
       const M0 = this.st.mode && HG.modes && HG.modes[this.st.mode];
       if (!HG.layout.board0) HG.layout.board0 = HG.layout.board;
       HG.layout.board = Object.assign({}, HG.layout.board0, M0 && M0.boardAt ? M0.boardAt(this.st) : null);
       if (M0 && M0.prepare) M0.prepare(this.st);
+      if (opt.noTools) this.st.tools = null; // 오늘의 임무: 모아 둔 도구를 쓰지 않음
       this.tw = new Tweener();            // 판 시간 (일시정지 때 멈춤)
       this.board = new HG.Board(this.st, this.tw, (n, d) => this.onBoard(n, d));
       this.view = new HG.BoardView(this.board);
@@ -68,7 +69,7 @@
       const ready = dim.a > 0 ? this.scene.tw.to(dim, { a: 0 }, 0.4) : Promise.resolve();
       // 수정 지시서 27: 새 장치 자동 카드(처음만) → 임무 카드 → 튜토리얼(처음만) → 판 처음 대화 → 시작
       ready.then(() => { // 수정 49: 도구 첫 선물 (7판부터, 평생 한 번)
-        if (this.st.id < HG.bagCfg.from) return null; // 도구 버튼이 없는 59판도 받음
+        if (this.st.id < HG.bagCfg.from || this.opt.noTools) return null; // 도구 버튼이 없는 59판도 받음
         return HG.bagUI.gift(HG.bag.first()).then(() => { if (this.tools) this.tools.sync(); });
       }).then(() => (!this.opt.retry && HG.ruleUI ? HG.ruleUI.showAuto(this.st.id) : null))
         .then(() => this.mission.card(!!this.opt.retry))
@@ -216,22 +217,22 @@
       if (HG.text.stageHelp && HG.text.stageHelp[id] && HG.ruleUI) {
         const RU = HG.text.ruleUi;
         const L = HG.ui.win(40, {
-          x: 24, y: 122, w: 312, h: 404, ribbon: HG.text.failRibbon(id), glow: 'red',
+          x: 24, y: 122, w: 312, h: 404, ribbon: this.opt.failRibbon || HG.text.failRibbon(id), glow: 'red',
           buttons: [
             { label: T.retry, fn: () => this.opt.onRetry(), kind: 'primary', y: 392, w: 264, h: 48 },
           ],
         });
         HG.ui.button(L.box, RU.btnRules, 48 + 63, 452, () => HG.ruleUI.showModal(id), 126, { kind: 'secondary', h: 44 });
-        HG.ui.button(L.box, T.list, 186 + 63, 452, () => this.opt.onList(), 126, { kind: 'secondary', h: 44 });
+        HG.ui.button(L.box, this.opt.listLabel || T.list, 186 + 63, 452, () => this.opt.onList(), 126, { kind: 'secondary', h: 44 });
         this.mission.failContent(L.box, this.helpUp, 148);
         return;
       }
       // 수정 지시서 6: 실패 아이콘 + 이유를 크게, 얼마나 가까웠는지, 한 줄 팁 (다음 판 알림 문구는 사용자 요청으로 뺌)
       const L = HG.ui.win(40, {
-        x: 40, y: 160, w: 280, h: 330, ribbon: HG.text.failRibbon(id), glow: 'red',
+        x: 40, y: 160, w: 280, h: 330, ribbon: this.opt.failRibbon || HG.text.failRibbon(id), glow: 'red',
         buttons: [
           { label: T.retry, fn: () => this.opt.onRetry(), kind: 'primary', y: 340 },
-          { label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 410 },
+          { label: this.opt.listLabel || T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 410 },
         ],
       });
       this.mission.failContent(L.box, this.helpUp, 178);
@@ -254,10 +255,10 @@
       if (hasRules) {
         buttons.push({ label: HG.text.ruleUi.btnRules, fn: () => HG.ruleUI.showModal(this.st.id), kind: 'secondary', y: 252 - 24 + dy, h: 44 });
         buttons.push({ label: T.retry, fn: () => this.opt.onRetry(), kind: 'secondary', y: 304 - 24 + dy, h: 44 });
-        buttons.push({ label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 356 - 24 + dy, h: 44 });
+        buttons.push({ label: this.opt.listLabel || T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 356 - 24 + dy, h: 44 });
       } else {
         buttons.push({ label: T.retry, fn: () => this.opt.onRetry(), kind: 'secondary', y: 262 - 24 + dy, h: 50 });
-        buttons.push({ label: T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 322 - 24 + dy, h: 50 });
+        buttons.push({ label: this.opt.listLabel || T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 322 - 24 + dy, h: 50 });
       }
       const lineY = (hasRules ? 412 : 390) - 24 + dy;
       const L = this.pauseLayer = ui.win(45, {
