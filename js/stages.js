@@ -919,12 +919,166 @@
   const at = (S, path) => { const p = path.split('.'); while (p.length > 1) S = S[p.shift()]; return [S, p[0]]; };
   for (const id in TUNE) for (const k in TUNE[id]) { const [o, f] = at(HG.stages[id].S, k); o[f] = TUNE[id][k]; }
 
+  // ---------- 수정 50: 난이도 고르게 ----------
+  // 숫자 = 새 값 (주석 = 예전 값). 목표 수를 바꿈. 잔해만 치우는 여섯 판은 이동 수, 99판은 방벽 피해.
+  const TUNE50 = {
+    8: { need: 36 }, // 42
+    9: { need: 60 }, // 45
+    10: { need: 36 }, // 42
+    11: { need: 62 }, // 45
+    12: { need: 37 }, // 42
+    13: { need: 65 }, // 45
+    14: { need: 37 }, // 42
+    15: { moves: 17 }, // 27
+    16: { moves: 18 }, // 27
+    17: { per: 10 }, // 7
+    18: { moves: 17 }, // 27
+    19: { moves: 18 }, // 27
+    20: { per: 10 }, // 7
+    21: { moves: 20 }, // 26
+    22: { per: 12 }, // 14
+    23: { moves: 20 }, // 26
+    24: { per: 12 }, // 14
+    25: { need: 32 }, // 20
+    26: { need: 20 }, // 18
+    27: { need: 83 }, // 82
+    28: { need: 37 }, // 32
+    29: { need: 80 }, // 73
+    30: { 'pair.material': 82, 'pair.medical': 70, need: 152, per: 152 }, // 70 / 60 / 130 / 130
+    31: { need: 195 }, // 190
+    32: { need: 89 }, // 83
+    34: { need: 85 }, // 77
+    36: { need: 215 }, // 204
+    37: { need: 88 }, // 84
+    38: { need: 59 }, // 46
+    40: { per: 87, need: 87 }, // 78 / 78
+    42: { need: 75 }, // 78
+    43: { need: 69 }, // 63
+    44: { need: 68 }, // 65
+    45: { need: 78 }, // 48
+    46: { need: 195 }, // 218
+    47: { need: 82 }, // 78
+    48: { need: 16 }, // 18
+    49: { need: 66 }, // 48
+    50: { need: 205 }, // 246
+    52: { need: 82 }, // 55
+    53: { need: 81 }, // 64
+    54: { need: 90 }, // 53
+    55: { need: 69 }, // 41
+    56: { need: 72 }, // 48
+    57: { need: 72 }, // 48
+    58: { need: 68 }, // 51
+    59: { 'pair.energy': 101, 'pair.parts': 83, need: 184 }, // 63 / 52 / 115
+    60: { need: 82 }, // 80
+    61: { per: 13, need: 65 }, // 14 / 70
+    62: { 'pair.material': 51, 'pair.medical': 63, need: 114, per: 38 }, // 57 / 69 / 126 / 42
+    63: { per: 55, need: 55 }, // 62 / 62
+    64: { need: 205 }, // 230
+    65: { need: 85 }, // 80
+    66: { need: 77 }, // 72
+    67: { 'pair.energy': 113, 'pair.parts': 81, need: 194 }, // 118 / 85 / 203
+    68: { need: 215 }, // 247
+    71: { need: 69 }, // 72
+    72: { need: 82 }, // 93
+    76: { need: 77 }, // 70
+    78: { need: 210 }, // 226
+    79: { per: 21, need: 84 }, // 19.5 / 78
+    80: { need: 88 }, // 86
+    82: { need: 65 }, // 40
+    83: { 'pair.material': 114, 'pair.energy': 108, need: 222 }, // 120 / 114 / 234
+    84: { need: 300 }, // 327
+    85: { per: 21, need: 84 }, // 20 / 80
+    86: { 'pair.material': 86, 'pair.parts': 60, need: 146 }, // 91 / 64 / 155
+    88: { bedGoal: 167 }, // 184
+    89: { need: 210 }, // 228
+    90: { need: 285 }, // 188
+    91: { need: 68 }, // 67
+    94: { need: 73 }, // 80
+    95: { per: 24, need: 72 }, // 23 / 69
+    96: { 'pair.energy': 73, 'pair.parts': 45, need: 118 }, // 68 / 42 / 110
+    97: { 'pair.medical': 76, 'pair.energy': 64, need: 140, per: 35 }, // 72 / 60 / 132 / 33
+    99: { wallDmg: 24 }, // 20
+    101: { 'pair.parts': 69, 'pair.material': 46, need: 115 }, // 60 / 40 / 100
+    103: { need: 255 }, // 196
+    104: { need: 73 }, // 77
+    105: { 'pair.energy': 81, 'pair.medical': 54, need: 135, per: 45 }, // 75 / 51 / 126 / 42
+    106: { 'pair.energy': 80, 'pair.material': 57, need: 137, per: 137 }, // 84 / 60 / 144 / 144
+    108: { need: 260 }, // 196
+    110: { per: 39, need: 78 }, // 40 / 80
+    111: { 'pair.material': 83, 'pair.energy': 62, need: 145 }, // 88 / 66 / 154
+    112: { need: 53 }, // 47
+    113: { 'pair.parts': 57, 'pair.energy': 47, need: 104 }, // 46 / 38 / 84
+    114: { need: 245 }, // 268
+    115: { need: 66 }, // 73
+    117: { need: 245 }, // 262
+    119: { 'pair.energy': 61, 'pair.medical': 51, need: 112 }, // 58 / 48 / 106
+    120: { 'pair.energy': 60, 'pair.parts': 49, need: 109 }, // 66 / 54 / 120
+    121: { need: 66 }, // 65
+    122: { 'pair.energy': 66, 'pair.parts': 64, need: 130 }, // 70 / 68 / 138
+    125: { need: 220 }, // 242
+    126: { need: 67 }, // 74
+    127: { 'pair.parts': 69, 'pair.medical': 69, need: 138 }, // 78 / 78 / 156
+    129: { 'pair.parts': 63, 'pair.energy': 63, need: 126 }, // 58 / 58 / 116
+    131: { 'pair.material': 56, 'pair.parts': 56, need: 112 }, // 54 / 54 / 108
+    133: { need: 61 }, // 60
+    134: { need: 63 }, // 66
+    135: { 'pair.material': 62, 'pair.parts': 62, need: 124 }, // 72 / 72 / 144
+    136: { 'matAny.material': 68, 'matAny.any': 210, need: 278 }, // 70 / 215 / 285
+    137: { need: 230 }, // 248
+    138: { need: 61 }, // 59
+    139: { 'pair.energy': 58, 'pair.medical': 58, need: 116 }, // 60 / 60 / 120
+    140: { need: 62 }, // 64
+    141: { 'pair.parts': 57, 'pair.material': 57, need: 114 }, // 60 / 60 / 120
+    142: { need: 59 }, // 60
+    143: { 'pair.medical': 58, 'pair.energy': 58, need: 116 }, // 60 / 60 / 120
+    144: { 'pair.material': 33, 'pair.parts': 49, 'pair.medical': 65, 'pair.energy': 83, need: 230 }, // 34 / 50 / 66 / 84 / 234
+    146: { need: 64 }, // 66
+    147: { 'pair.parts': 66, 'pair.material': 66, need: 132 }, // 71 / 71 / 142
+    148: { need: 235 }, // 252
+    149: { need: 58 }, // 44
+    150: { 'pair.material': 59, 'pair.parts': 59, need: 118 }, // 40 / 40 / 80
+    151: { need: 43 }, // 44
+    153: { 'matAny.material': 65, 'matAny.any': 270, need: 335 }, // 42 / 173 / 215
+    154: { 'pair.material': 39, 'pair.medical': 67, need: 106 }, // 40 / 68 / 108
+    155: { need: 225 }, // 180
+    156: { need: 57 }, // 51
+    157: { 'pair.parts': 59, 'pair.material': 59, need: 118 }, // 48 / 48 / 96
+    158: { need: 58 }, // 56
+    159: { 'pair.parts': 55, 'pair.medical': 55, need: 110 }, // 53 / 53 / 106
+    160: { 'partsAny.parts': 58, 'partsAny.any': 240, need: 298 }, // 48 / 200 / 248
+    161: { 'pair.parts': 51, 'pair.energy': 57, need: 108 }, // 55 / 62 / 117
+    162: { need: 225 }, // 205
+    163: { 'pair.medical': 54, 'pair.material': 54, need: 108 }, // 46 / 46 / 92
+    164: { need: 63 }, // 56
+    165: { need: 63 }, // 56
+    166: { 'pair.medical': 61, 'pair.energy': 61, need: 122 }, // 62 / 62 / 124
+    167: { 'medAny.medical': 58, 'medAny.any': 245, need: 303 }, // 48 / 200 / 248
+    168: { 'pair.medical': 61, 'pair.parts': 63, need: 124 }, // 64 / 66 / 130
+    169: { need: 225 }, // 205
+    170: { need: 58 }, // 48
+    171: { 'pair.energy': 61, 'pair.parts': 61, need: 122 }, // 48 / 48 / 96
+    172: { need: 68 }, // 63
+    173: { 'pair.energy': 68, 'pair.medical': 68, need: 136 }, // 74 / 74 / 148
+    174: { 'energyAny.energy': 67, 'energyAny.any': 250, need: 317 }, // 54 / 200 / 254
+    175: { 'pair.energy': 61, 'pair.material': 61, need: 122 }, // 50 / 50 / 100
+    176: { 'pair.energy': 82, 'pair.parts': 82, need: 164 }, // 84 / 84 / 168
+    177: { need: 235 }, // 205
+    178: { 'pair.energy': 60, 'pair.material': 60, need: 120 }, // 48 / 48 / 96
+    179: { 'matAny.material': 68, 'matAny.any': 285, need: 353 }, // 48 / 200 / 248
+    180: { need: 59 }, // 56
+    182: { 'energyAny.energy': 77, 'energyAny.any': 315, need: 392 }, // 74 / 300 / 374
+    184: { 'energyAny.energy': 53, 'energyAny.any': 220, need: 273 }, // 48 / 200 / 248
+    185: { need: 225 }, // 205
+  };
+  for (const id in TUNE50) for (const k in TUNE50[id]) { const [o, f] = at(HG.stages[id].S, k); o[f] = TUNE50[id][k]; }
+
+
   // 이동 수를 늘려도 쉬워지지 않는 판의 실패 도움: 실패 1·2·3번 뒤 처음 값에 더하는 수 (assist 대신 씀)
   HG.stages.helpBy = {
     77: { moves: [2, 4, 6], water: [0, 1, 1] },
     87: { moves: [2, 4, 6], roofLoss: [-2, -5, -8] },                          // 천장이 덜 내려옴
     98: { moves: [-1, -2, -3], wallDmg: [-4, -8, -12] },     // 버티는 수를 줄임 (예전: 실패할수록 더 오래 버텨야 했음)
-    99: { moves: [-2, -4, -6] },
+    99: { moves: [-2, -4, -6], wallDmg: [-2, -5, -8] },     // 수정 50: 방벽 피해도 줄임
     151: { 'leg.every': [1, 1, 2] },
     152: { 'leg.every': [1, 1, 2] },
     154: { 'leg.every': [0, 1, 1], moves: [2, 3, 5] },
