@@ -676,13 +676,14 @@
       // 1) 끌려가는 블록 연출 (0.3초 오른쪽으로 미끄러지며 사라짐)
       for (const a of this.dragOutAnims) {
         const k = clamp(a.t / a.dur);
-        const im = H.img(a.sp ? 'special_' + a.sp : 'block_' + a.color);
+        const im = H.img(a.sp === 'steam_v' ? 'special_steam_h' : a.sp ? 'special_' + a.sp : 'block_' + a.color); // 세로 증기 = 가로 그림을 세움 (수정 51)
         if (!im) continue;
         const x = px(a.c) + k * cs * 1.4;
         const y = py(a.r);
         c.save();
         c.globalAlpha = 1 - k;
-        H.drawFit(c, im, x + cs / 2, y + cs / 2, cs * 0.86, cs * 0.86);
+        c.translate(x + cs / 2, y + cs / 2); if (a.sp === 'steam_v') c.rotate(Math.PI / 2);
+        H.drawFit(c, im, 0, 0, cs * 0.86, cs * 0.86);
         c.restore();
       }
 

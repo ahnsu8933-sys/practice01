@@ -1072,6 +1072,13 @@
   };
   for (const id in TUNE50) for (const k in TUNE50[id]) { const [o, f] = at(HG.stages[id].S, k); o[f] = TUNE50[id][k]; }
 
+  // ---------- 수정 51: 이동 수 줄이기 (사용자 요청) ----------
+  // 7~185판의 이동 수를 모두 CUT개 줄임. 쉽게·어렵게 바꾸고 싶으면 CUT 하나만 고치면 됨 (0 = 수정 50과 같음)
+  // CUT_AT = 이만큼 줄이면 깰 수 없거나 거꾸로 쉬워지는 판의 따로 정한 값. 98·99판은 버티는 판이라 이동이 줄면 쉬워짐
+  const CUT = 5, CUT_AT = { 38: 2, 49: 1, 74: 3, 98: 0, 99: 0, 182: 2 };
+  HG.stages.moveCut = (id) => (id < 7 ? 0 : id in CUT_AT ? Math.min(CUT, CUT_AT[id]) : CUT);
+  for (let id = 7; id <= 185; id++) HG.stages[id].S.moves -= HG.stages.moveCut(id);
+
 
   // 이동 수를 늘려도 쉬워지지 않는 판의 실패 도움: 실패 1·2·3번 뒤 처음 값에 더하는 수 (assist 대신 씀)
   HG.stages.helpBy = {

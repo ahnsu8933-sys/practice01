@@ -222,8 +222,8 @@
     }else vehicle(c,'guide_down',x-10,y+3,82);
     if(t<1.4)return;
     const u=1-(1-clamp((t-1.4)/.75))**2;
-    vehicle(c,'plane_owl_side',lerp(-32,x-124,u),lerp(32,y-58,u),26);
-    vehicle(c,'plane_swallow_side',lerp(-106,x-124,u),lerp(74,y-29,u),24);
+    vehicle(c,'plane_owl_side',lerp(392,x-124,u),lerp(32,y-58,u),26); // 왼쪽을 보는 그림이라 오른쪽에서 들어옴 (수정 51)
+    vehicle(c,'plane_swallow_side',lerp(466,x-124,u),lerp(44,y-29,u),24);
   }
   H.NightScreen=class {
     constructor(id,done,play){

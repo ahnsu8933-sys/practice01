@@ -1049,7 +1049,7 @@
         const ft = this.fleet.t;
         const k1 = clamp(ft / 1.15), k2 = clamp((ft - 0.18) / 1.15);
         this.drawRot(c, 'plane_hawk_side', 420 - 500 * k1, 64 + 34 * k1, 44, -0.08, false, 1);
-        this.drawRot(c, 'plane_twin_flight', 435 - 500 * k2, 98 + 26 * k2, 46, -0.06, false, 1);
+        this.drawRot(c, 'plane_twin_flight', 435 - 500 * k2, 98 + 26 * k2, 46, -0.06, true, 1); // 해와 달 그림은 오른쪽을 봄 → 뒤집음 (수정 51)
         if (ft > 0.35 && ft < 0.65) {
           c.save();
           c.strokeStyle = '#9ef7ef'; c.lineWidth = 2.4;

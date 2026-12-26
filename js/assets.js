@@ -288,7 +288,7 @@
     // 3부 4장
     p3c4_ward_night: 'assets/bg/p3c4_ward_night.webp?v=485a76c1',
     p3c4_roof_dawn: 'assets/bg/p3c4_roof_dawn.webp?v=1af92a0b',
-    news_shadow_dawnstar: 'assets/bg/news_shadow_dawnstar.webp?v=e409637e',
+    news_shadow_dawnstar: 'assets/bg/news_shadow_dawnstar.webp?v=9eebd81a',
     sol34_radio_ear: 'assets/characters/sol/sol34_radio_ear.webp?v=e25279a1',
     sol34_walk_radio_1: 'assets/characters/sol/sol34_walk_radio_1.webp?v=d97cfd04',
     sol34_walk_radio_2: 'assets/characters/sol/sol34_walk_radio_2.webp?v=2d228a4c',
@@ -629,6 +629,7 @@
     ox_takeoff: 'assets/characters/dawn/ox_takeoff.webp?v=7225475d',
     plane_hawk_side: 'assets/characters/dawn/plane_hawk_side.webp?v=f0805289',
     plane_owl_side: 'assets/characters/dawn/plane_owl_side.webp?v=1ece8b19',
+    shadow_dawnstar_fly: 'assets/characters/dawn/shadow_dawnstar_fly.webp?v=9ca0050f',
     mom_nuri_hands: 'assets/characters/mother/mom_nuri_hands.webp?v=e13f9d1d',
     mom_pray: 'assets/characters/mother/mom_pray.webp?v=79b1b6c6',
     mom_run_girl: 'assets/characters/mother/mom_run_girl.webp?v=22ad4566',
@@ -1373,7 +1374,7 @@
       'blueprint_roll', 'blueprint_open', 'han_face_radio',
     ],
     part3ch4: [
-      'p3c4_ward_night', 'p3c4_roof_dawn', 'news_shadow_dawnstar',
+      'p3c4_ward_night', 'p3c4_roof_dawn', 'news_shadow_dawnstar', 'shadow_dawnstar_fly',
       'sol34_radio_ear', 'sol34_walk_radio_1', 'sol34_walk_radio_2', 'sol34_lay_cable',
       'sol34_pant', 'sol34_carry_water', 'sol34_tuck_blanket', 'sol34_sit_dawn',
       'nuri34_chart', 'nuri34_check_drip', 'nuri34_surprised', 'nuri34_sit_dawn',

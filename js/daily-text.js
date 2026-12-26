@@ -1,4 +1,4 @@
-// 오늘의 임무 글 (대사는 모두 임시 — 사용자 확인 전)
+// 오늘의 임무 글 (사용자 확정 2026-12-26)
 (function () {
   const HG = (window.HG = window.HG || {});
   HG.text.daily = {

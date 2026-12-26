@@ -167,13 +167,13 @@
         bgFit(c, 'ch3_alley', 70);
         shade(c, 0.16, '#0c1026');
         if (kind === 'alleyChase') {
-          drawShadowDawnstar(c, t, { x: mix(280, 170, k), y: 52, w: 96, noSway: true });
-          fig(c, 'plane_hawk_side', mix(170, 95, k), 96, 18);
-          fig(c, 'plane_owl_side', mix(135, 65, k), 112, 16);
+          drawShadowDawnstar(c, t, { x: mix(95, 205, k), y: 52, w: 96, noSway: true }); // 모두 오른쪽으로 (수정 51)
+          fig(c, 'plane_hawk_side', mix(20, 130, k), 96, 18, true);
+          fig(c, 'plane_owl_side', mix(-12, 98, k), 112, 16, true);
         } else {
           drawShadowDawnstar(c, t, { x: 205, y: 52, w: 96 });
-          fig(c, 'plane_hawk_side', 130, 96, 18);
-          fig(c, 'plane_owl_side', 98, 112, 16);
+          fig(c, 'plane_hawk_side', 130, 96, 18, true);
+          fig(c, 'plane_owl_side', 98, 112, 16, true);
         }
         if (kind === 'solRunOut') {
           fig(c, 'sol2_run_' + frame(t, 0.14), mix(140, 385, k), 222, 58);

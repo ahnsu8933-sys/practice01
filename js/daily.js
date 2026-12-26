@@ -275,9 +275,9 @@
   // ---------- 판 ----------
   const at = (o, path) => { const p = path.split('.'); while (p.length > 1) o = o[p.shift()]; return [o, p[0]]; };
   function makeStage(id, lv) {
-    const G = GOAL[id];
-    if (!G) return HG.stages.make(id, lv);
+    const G = GOAL[id] || {};
     const keep = HG.stages[id]; HG.stages[id] = JSON.parse(JSON.stringify(keep)); // 실패 도움까지 새 목표에 맞춰 계산되게 잠깐 바꿔 끼움
+    HG.stages[id].S.moves += HG.stages.moveCut(id); // 수정 51: 오늘의 임무는 요일마다 난이도를 따로 맞췄으므로 이동 수를 줄이지 않음
     try { for (const k in G) { const [o, f] = at(HG.stages[id].S, k); o[f] = G[k]; } return HG.stages.make(id, lv); } finally { HG.stages[id] = keep; }
   }
   class DailyPlay extends HG.PlayScreen {

@@ -4,9 +4,9 @@
   const { softCrop, bar, panel, frame, clamp, mix } = H.p3ch1Art;
   const { pick } = H.util;
 
-  // 하늘의 그림자 새벽별 (3-1, news_shadow_dawnstar [905, 105, 610, 385]에서 잘라 씀)
+  // 하늘의 그림자 새벽별 (수정 51: 배경 없이 오려 낸 그림. 자리와 크기는 예전 잘라 쓴 것과 같음)
   function drawShadowDawnstar(c, t, opts = {}) {
-    const cv = softCrop('news_shadow_dawnstar', [905, 105, 610, 385], 5);
+    const cv = H.img('shadow_dawnstar_fly');
     if (!cv) return { x: 280, y: 90 };
     const w = opts.w || 110, h = w * cv.height / cv.width;
     const sway = opts.noSway ? 0 : Math.sin(t * 1.3) * 6;
@@ -48,8 +48,8 @@
     c.beginPath(); c.moveTo(hx - 14, hy - 6); c.lineTo(hx - 62, hy + 8); c.stroke();
     c.beginPath(); c.moveTo(ox - 12, oy - 5); c.lineTo(ox - 58, oy + 10); c.stroke();
     c.restore();
-    H.scene.drawFig(c, 'plane_hawk_side', hx, hy, 18);
-    H.scene.drawFig(c, 'plane_owl_side', ox, oy, 16);
+    H.scene.drawFig(c, 'plane_hawk_side', hx, hy, 18, true); // 그림은 왼쪽을 봄 → 뒤집어 새벽별을 뒤쫓게 (수정 51)
+    H.scene.drawFig(c, 'plane_owl_side', ox, oy, 16, true);
     return { x: tail.x - 22, y: tail.y + 20 };
   }
 
@@ -767,7 +767,7 @@
       if (this.id === 119) {
         if (this.flyby119) {
           const fk = clamp(this.flyby119.t / this.flyby119.dur);
-          const sx = mix(340, -80, fk);
+          const sx = mix(-80, 340, fk); // 새벽별은 오른쪽을 봄 (수정 51)
           drawShadowDawnstar(c, this.t, { x: sx, y: 58, w: 70, noSway: true });
         }
         const sx = mix(60, 290, k);
