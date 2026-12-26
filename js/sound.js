@@ -164,6 +164,33 @@
   PLAY.ev.sort((x, y) => x.beat - y.beat);
   const SONGS = { title: TITLE, play: PLAY };
 
+  // 메인 화면: Sound로 제작한 「돌아갈 집이 있다는 것」. 파일 실행·한 파일 배포 모두 지원.
+  const FILE_SONGS = {
+    main: { gain: 2 }, play: { gain: 2 }, crisis: { gain: 2 }, village: { gain: 2 },
+  }; // master 0.5를 거쳐 원본 크기로 재생, 설정의 음악 크기도 적용
+  const fileBuffers = new Map(), fileLoading = new Map();
+  function loadFileMusic(name) {
+    if (fileBuffers.has(name)) return Promise.resolve(fileBuffers.get(name));
+    if (fileLoading.has(name)) return fileLoading.get(name);
+    const loading = Promise.resolve().then(() => {
+      const data = name === 'main' ? window.HG_MAIN_MUSIC : (window.HG_GAME_MUSIC || {})[name];
+      if (!data) throw new Error('음악 데이터가 없습니다: ' + name);
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      return ac.decodeAudioData(bytes.buffer);
+    }).then(buffer => {
+      fileLoading.delete(name);
+      fileBuffers.set(name, buffer);
+      // 모바일 메모리: 최근 두 곡만 디코딩된 상태로 보관한다.
+      while (fileBuffers.size > 2) fileBuffers.delete(fileBuffers.keys().next().value);
+      return buffer;
+    }).catch(error => {
+      fileLoading.delete(name);
+      throw error;
+    });
+    fileLoading.set(name, loading);
+    return loading;
+  }
+
   let music = null; // {name, song, gain, timer, start, idx, loop}
   let musicStartCount = 0, musicStopCount = 0; // 수정 39: 시험용 시작·멈춤 횟수
 
@@ -236,11 +263,27 @@
   }
   function musicStart(name) {
     unlock();
-    if (!ac || !vMusic || !SONGS[name]) return;
+    if (!ac || !vMusic || (!SONGS[name] && !FILE_SONGS[name])) return;
     if (music && music.name === name) return;   // 같은 곡이면 끊지 않고 이어 감
     if (music) musicStop(0.6);
-    const song = SONGS[name], gain = ac.createGain(); gain.gain.value = song.gain; gain.connect(musicBus);
+    const song = FILE_SONGS[name] || SONGS[name], gain = ac.createGain(); gain.gain.value = song.gain; gain.connect(musicBus);
     musicStartCount++;
+    if (FILE_SONGS[name]) {
+      const m = music = { name, song, gain, start: null, source: null, timer: null };
+      loadFileMusic(name).then(buffer => {
+        // 디코딩 중 화면 전환·음소거가 일어났으면 뒤늦게 음악을 켜지 않는다.
+        if (music !== m || !vMusic || musicWanted !== name) return;
+        const source = ac.createBufferSource();
+        source.buffer = buffer; source.loop = true;
+        source.connect(gain); m.source = source;
+        m.start = ac.currentTime + 0.03;
+        source.start(m.start);
+      }).catch(error => {
+        if (music === m) musicStop(0.05);
+        console.warn('음악을 불러오지 못했습니다.', error);
+      });
+      return;
+    }
     music = { name, song, gain, start: ac.currentTime + 0.1, at: ac.currentTime + 0.1, ab: 0, beat: song.beat, drums: false, idx: 0, loop: 0, timer: setInterval(tick, 25) };
     tick();
   }
@@ -253,6 +296,7 @@
     m.gain.gain.cancelScheduledValues(t);
     m.gain.gain.setValueAtTime(m.gain.gain.value, t);
     m.gain.gain.linearRampToValueAtTime(0.0001, t + Math.max(0.02, f));
+    if (m.source) m.source.stop(t + Math.max(0.02, f) + 0.05);
     setTimeout(() => { try { m.gain.disconnect(); } catch (e) { /* 무시 */ } }, (f + 0.2) * 1000);
   }
   let musicWanted = null; // 지금 화면이 원하는 곡 이름 ('title' | 'play' | null)
@@ -326,9 +370,14 @@
       get startCount() { return musicStartCount; },
       get stopCount() { return musicStopCount; },
       get wanted() { return musicWanted; },
+      // 위험이 내려가면 퍼즐의 기본 곡으로 복귀. 결과 연출의 무음은 건드리지 않는다.
+      danger(active, calm) {
+        if (!['play', 'crisis', 'village'].includes(musicWanted)) return;
+        this.want(active || calm === 'crisis' ? 'crisis' : (calm || 'play'));
+      },
       // 수정 지시서 7: 긴장 층. drums 켜기/끄기, tempo = 원래 빠르기의 배수 (1.1 = 10% 빠르게)
       tension(drums, tempo) {
-        if (!music || !ac) return;
+        if (!music || !ac || FILE_SONGS[music.name]) return;
         if (!tickBuf) tickNoise(ac.createGain(), ac.currentTime, false); // 작은북용 잡음 버퍼 미리 만들기
         music.drums = !!drums;
         const nb = music.song.beat / (tempo || 1);

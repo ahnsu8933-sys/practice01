@@ -94,7 +94,7 @@
         this.lv = lv; this.boostK = bk;
         const drums = lv >= TN.music.drumsAt || !!(boost && boost.drums);
         const tempo = Math.max(lv >= TN.music.fastAt ? TN.music.fast : 1, boost ? boost.tempo : 1);
-        HG.sfx.music.tension(drums, tempo);
+        HG.sfx.music.danger(drums || tempo > 1, p.music);
       }
       // 심장
       if (lv >= 3) {

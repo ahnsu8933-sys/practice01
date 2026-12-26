@@ -41,7 +41,7 @@
   function go(next) {
     if (screen && screen.exit) screen.exit();
     screen = HG.screen = next; HG.backdrop.cut();
-    // 음악: 'keep' → 현재 곡 유지(불러오기 등 잠깐 거쳐 가는 화면, 수정 39), true → 타이틀 곡, 'play' → 플레이 곡, 없음 → 끔
+    // 음악: 'keep' → 현재 곡 유지, 'main' → 메인 화면 음원, true → 기존 장면 곡, 'play' → 플레이 곡, 없음 → 끔
     if (next.music !== 'keep') {
       HG.sfx.music.want(next.music === true ? 'title' : (next.music || null));
     }
@@ -151,7 +151,7 @@
   function Title() {
     const id = nextStage();
     const t = new HG.TitleScreen(() => withAssets(1, () => HG.flow.start()), () => go(Hub()), id > 1 ? { id, at: HG.text.title.resumeAt(chapterName(id), id), go: () => HG.flow.stageIntro(id) } : null);
-    t.music = true;
+    t.music = 'main';
     return t;
   }
 

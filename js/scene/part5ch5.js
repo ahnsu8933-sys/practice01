@@ -66,7 +66,7 @@
     ],
   };
   H.P5Ch5Screen = class extends P5SiteScreen {
-    constructor(kind, done) { super(seq[kind](), done); this.kind = kind; this.lineOpt = { echo: '#CDA6FF' }; if (kind === 183) this.music = null; }
+    constructor(kind, done) { super(seq[kind](), done); this.kind = kind; this.lineOpt = { echo: '#CDA6FF' }; this.music = kind === 183 ? null : kind === 'before183' ? 'crisis' : 'village'; }
     sfx() { super.sfx(); const s = this.cur(); if (s && s.hush) H.sfx.hush(s.hush); }
   };
 })();
