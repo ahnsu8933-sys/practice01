@@ -9,9 +9,6 @@
     constructor(opt) {
       this.opt = opt;
       this.music = 'play';                 // 플레이 곡 (2026-12-05 사용자 요청)
-      if (opt.stageId >= 178 && opt.stageId <= 185) {
-        this.music = opt.stageId === 183 || opt.stageId === 184 ? 'crisis' : 'village';
-      }
       this.st = (opt.make || HG.stages.make)(opt.stageId, opt.helpLv || 0); // opt.make = 오늘의 임무 // 실패 도움 단계를 넣은 사본 (수정 지시서 6)
       // 판 자리: 프롤로그 값(HG.layout.board0)에 모드가 정한 값을 덮어씀 (2부 좌우 배치 4×12 판). 프롤로그는 그대로
       const M0 = this.st.mode && HG.modes && HG.modes[this.st.mode];
