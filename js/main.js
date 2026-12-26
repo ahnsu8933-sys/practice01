@@ -41,9 +41,9 @@
   function go(next) {
     if (screen && screen.exit) screen.exit();
     screen = HG.screen = next; HG.backdrop.cut();
-    // 음악: 'keep' → 현재 곡 유지, true/'home' → 메인 테마(메뉴·도입·이야기), 'play' → 퍼즐 원곡, 'village' → 마을·엔딩, 없음 → 끔
+    // 음악: 'keep' → 현재 곡 유지, true → 원래 메인 테마(메뉴·도입·이야기), 'play' → 퍼즐 원곡, 'village' → 함께 맞추는 작은 길, 없음 → 끔
     if (next.music !== 'keep') {
-      HG.sfx.music.want(next.music === true ? 'home' : (next.music || null));
+      HG.sfx.music.want(next.music === true ? 'title' : (next.music || null));
     }
     if (screen.enter) screen.enter();
   }
@@ -151,7 +151,7 @@
   function Title() {
     const id = nextStage();
     const t = new HG.TitleScreen(() => withAssets(1, () => HG.flow.start()), () => go(Hub()), id > 1 ? { id, at: HG.text.title.resumeAt(chapterName(id), id), go: () => HG.flow.stageIntro(id) } : null);
-    t.music = 'home';
+    t.music = true;
     return t;
   }
 
