@@ -164,7 +164,7 @@
   PLAY.ev.sort((x, y) => x.beat - y.beat);
   const SONGS = { title: TITLE, play: PLAY };
 
-  // 승인한 첫 화면·마을/엔딩 곡. 기존 곡 위에 덧붙이지 않고 같은 단일 재생기를 사용한다.
+  // 승인한 메인 테마·마을/엔딩 곡. 기존 곡 위에 덧붙이지 않고 같은 단일 재생기를 사용한다.
   const THEMES = { home: { gain: 2 }, village: { gain: 2 } };
   const themeBuffers = new Map(), themeLoading = new Map();
   function loadFileTheme(name) {
@@ -299,7 +299,7 @@
     if (m.source) m.source.stop(t + f + 0.05);
     setTimeout(() => disposeMusic(m), (f + 0.2) * 1000);
   }
-  let musicWanted = null; // 지금 화면이 원하는 곡 이름 ('title' | 'play' | null)
+  let musicWanted = null; // 지금 화면이 원하는 곡 이름 ('home' | 'play' | 'village' | null)
 
   // 엔딩의 오래 이어지는 낮은 웅웅 (켜고 끄기). 예전 hum은 2.6초 동안 줄어드는 소리
   let humNodes = null;
@@ -360,7 +360,8 @@
     // 음악: want(이름)는 화면이 바뀔 때, touch()는 첫 터치 때 (브라우저 규칙상 터치 전에는 소리가 안 남)
     music: {
       want(name, fade) {
-        musicWanted = name || null;
+        // 과거 장면이 title을 직접 요청해도 승인한 메인 테마로 통일한다.
+        musicWanted = name === 'title' ? 'home' : (name || null);
         if (!musicWanted) musicStop(fade == null ? 1.5 : fade);
         else if (ac && ac.state === 'running') { try { musicStart(musicWanted); } catch (e) { /* 무시 */ } }
       },

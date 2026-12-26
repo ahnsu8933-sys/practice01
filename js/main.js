@@ -41,9 +41,9 @@
   function go(next) {
     if (screen && screen.exit) screen.exit();
     screen = HG.screen = next; HG.backdrop.cut();
-    // 음악: 'keep' → 현재 곡 유지, 'home' → 첫 화면 전용 곡, true → 기존 장면 곡, 'play' → 원래 플레이 곡, 없음 → 끔
+    // 음악: 'keep' → 현재 곡 유지, true/'home' → 메인 테마(메뉴·도입·이야기), 'play' → 퍼즐 원곡, 'village' → 마을·엔딩, 없음 → 끔
     if (next.music !== 'keep') {
-      HG.sfx.music.want(next.music === true ? 'title' : (next.music || null));
+      HG.sfx.music.want(next.music === true ? 'home' : (next.music || null));
     }
     if (screen.enter) screen.enter();
   }
