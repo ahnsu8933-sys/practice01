@@ -164,6 +164,34 @@
   PLAY.ev.sort((x, y) => x.beat - y.beat);
   const SONGS = { title: TITLE, play: PLAY };
 
+  // 승인한 첫 화면·마을/엔딩 곡. 기존 곡 위에 덧붙이지 않고 같은 단일 재생기를 사용한다.
+  const THEMES = { home: { gain: 2 }, village: { gain: 2 } };
+  const themeBuffers = new Map(), themeLoading = new Map();
+  function loadFileTheme(name) {
+    if (themeBuffers.has(name)) return Promise.resolve(themeBuffers.get(name));
+    if (themeLoading.has(name)) return themeLoading.get(name);
+    const loading = Promise.resolve().then(() => {
+      const data = name === 'home' ? window.HG_HOME_THEME : window.HG_VILLAGE_THEME;
+      if (!data) throw new Error('음악 데이터가 없습니다: ' + name);
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      return ac.decodeAudioData(bytes.buffer);
+    }).then(buffer => {
+      themeLoading.delete(name);
+      // 모바일 메모리: 최근 사용한 한 곡만 캐시하고 지난 화면의 디코딩 결과는 버린다.
+      if (musicWanted === name) { themeBuffers.clear(); themeBuffers.set(name, buffer); }
+      return buffer;
+    }).catch(error => { themeLoading.delete(name); throw error; });
+    themeLoading.set(name, loading);
+    return loading;
+  }
+  const retiringMusic = new Set();
+  function disposeMusic(m) {
+    clearInterval(m.timer);
+    if (m.source) { try { m.source.stop(); } catch (e) { /* 이미 멈춤 */ } }
+    try { m.gain.gain.cancelScheduledValues(ac.currentTime); m.gain.gain.setValueAtTime(0, ac.currentTime); m.gain.disconnect(); } catch (e) { /* 이미 해제 */ }
+    retiringMusic.delete(m);
+  }
+
   let music = null; // {name, song, gain, timer, start, idx, loop}
   let musicStartCount = 0, musicStopCount = 0; // 수정 39: 시험용 시작·멈춤 횟수
 
@@ -236,11 +264,24 @@
   }
   function musicStart(name) {
     unlock();
-    if (!ac || !vMusic || !SONGS[name]) return;
+    if (!ac || !vMusic || (!SONGS[name] && !THEMES[name])) return;
     if (music && music.name === name) return;   // 같은 곡이면 끊지 않고 이어 감
-    if (music) musicStop(0.6);
-    const song = SONGS[name], gain = ac.createGain(); gain.gain.value = song.gain; gain.connect(musicBus);
+    // 다른 곡을 시작하기 전에 현재 곡과 페이드 중인 잔여 곡까지 완전히 정리한다.
+    if (music) musicStop(0);
+    for (const old of retiringMusic) disposeMusic(old);
+    const song = THEMES[name] || SONGS[name], gain = ac.createGain(); gain.gain.value = song.gain; gain.connect(musicBus);
     musicStartCount++;
+    if (THEMES[name]) {
+      const m = music = { name, song, gain, level: 1, source: null, start: null, timer: null };
+      loadFileTheme(name).then(buffer => {
+        if (music !== m || !vMusic || musicWanted !== name) return;
+        const source = ac.createBufferSource(); source.buffer = buffer; source.loop = true;
+        source.connect(gain); m.source = source; m.start = ac.currentTime + 0.02;
+        gain.gain.setValueAtTime(0, m.start); gain.gain.linearRampToValueAtTime(song.gain * m.level, m.start + 0.08);
+        source.start(m.start);
+      }).catch(error => { if (music === m) musicStop(0); console.warn('음악을 불러오지 못했습니다.', error); });
+      return;
+    }
     music = { name, song, gain, start: ac.currentTime + 0.1, at: ac.currentTime + 0.1, ab: 0, beat: song.beat, drums: false, idx: 0, loop: 0, timer: setInterval(tick, 25) };
     tick();
   }
@@ -250,10 +291,13 @@
     const m = music; music = null;
     clearInterval(m.timer);
     const t = ac.currentTime, f = fade == null ? 1.5 : fade;
+    if (f <= 0) { disposeMusic(m); return; }
+    retiringMusic.add(m);
     m.gain.gain.cancelScheduledValues(t);
     m.gain.gain.setValueAtTime(m.gain.gain.value, t);
     m.gain.gain.linearRampToValueAtTime(0.0001, t + Math.max(0.02, f));
-    setTimeout(() => { try { m.gain.disconnect(); } catch (e) { /* 무시 */ } }, (f + 0.2) * 1000);
+    if (m.source) m.source.stop(t + f + 0.05);
+    setTimeout(() => disposeMusic(m), (f + 0.2) * 1000);
   }
   let musicWanted = null; // 지금 화면이 원하는 곡 이름 ('title' | 'play' | null)
 
@@ -328,7 +372,7 @@
       get wanted() { return musicWanted; },
       // 수정 지시서 7: 긴장 층. drums 켜기/끄기, tempo = 원래 빠르기의 배수 (1.1 = 10% 빠르게)
       tension(drums, tempo) {
-        if (!music || !ac) return;
+        if (!music || !ac || THEMES[music.name]) return;
         if (!tickBuf) tickNoise(ac.createGain(), ac.currentTime, false); // 작은북용 잡음 버퍼 미리 만들기
         music.drums = !!drums;
         const nb = music.song.beat / (tempo || 1);
@@ -341,6 +385,7 @@
       // 엔딩: 곡을 끊지 않고 크기만 바꿈 (1 = 원래 크기)
       level(k, sec) {
         if (!music || !ac) return;
+        music.level = k;
         const g = music.gain.gain, t = ac.currentTime;
         g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(music.song.gain * k, t + Math.max(0.02, sec || 0));
       },

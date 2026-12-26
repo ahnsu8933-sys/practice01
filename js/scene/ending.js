@@ -232,7 +232,7 @@
   class FinalEndingScreen {
     // from: 185판 화면(그 위로 어두워짐), replay: 목록에서 다시 보기, done: 끝난 뒤
     constructor({ from = null, replay = false, done }) {
-      this.done = done; this.replay = replay; this.from = from; this.first = !H.ending.seen(); this.music = true;
+      this.done = done; this.replay = replay; this.from = from; this.first = !H.ending.seen(); this.music = 'village';
       this.seq = scenes(from); this.i = 0; this.t = 0; this.prev = null; this.fast = -1; this.over = false; this.log = [];
       this.skipT = 0; this.ask = null; this.level = 1;
     }
