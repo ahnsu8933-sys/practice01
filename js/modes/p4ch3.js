@@ -309,6 +309,7 @@
 
     drawTop(c) {
       super.drawTop(c);
+      c.save(); if (this.boardOff) c.translate(this.boardOff.x, this.boardOff.y); // 수정 52: 판이 밀려날 때 판 위 표시도 함께
       const b = H.layout.board, cs = b.cell;
       // 공장 조각 칸(wreck_tile_1~3) 직접 그림
       for (let r = 0; r < this.bd.R; r++) {
@@ -341,6 +342,7 @@
         }
         c.restore();
       }
+      c.restore();
     }
   }
 

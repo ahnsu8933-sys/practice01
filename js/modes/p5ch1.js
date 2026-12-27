@@ -668,6 +668,7 @@
 
     drawTop(c) {
       if (super.drawTop) super.drawTop(c);
+      c.save(); if (this.boardOff) c.translate(this.boardOff.x, this.boardOff.y); // 수정 52: 판이 밀려날 때 판 위 표시도 함께
       const b = H.layout.board, cs = b.cell;
       const px = (col) => b.x + col * cs;
       const py = (row) => b.y + row * cs;
@@ -793,6 +794,7 @@
           }
         }
       }
+      c.restore();
 
       // 4) 154판 50% 무전 창 (7-3)
       if (this.halfRadioIdx >= 0 && T.halfRadio154[this.halfRadioIdx]) {

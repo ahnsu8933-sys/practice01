@@ -368,6 +368,7 @@
 
     drawTop(c) {
       super.drawTop(c);
+      c.save(); if (this.boardOff) c.translate(this.boardOff.x, this.boardOff.y); // 수정 52: 판이 밀려날 때 판 위 표시도 함께
       const b = H.layout.board, cs = b.cell, bw = cs * this.bd.C, bh = cs * this.bd.R;
       const rep = this.S.replica;
 
@@ -457,6 +458,7 @@
         D.text(c, `▲ ${this.riseLeft}차례`, bx + 26, by + 8.5, [10, 900], this.riseLeft === 1 ? '#182038' : '#ffffff', 'center');
         c.restore();
       }
+      c.restore();
     }
   }
 

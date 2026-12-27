@@ -12,7 +12,7 @@
     // 수정 45 (모두 사용자 확정 2026-12-23)
     // 수정 49: 도구 창고 (사용자 확정 2026-12-24)
     bag: {
-      firstTitle: '도구를 드려요!', giftTitle: '선물을 받았어요!', howTitle: '도구 얻는 법', take: '받기', ok: '알겠어요',
+      firstTitle: '도구를 드려요!', giftTitle: '선물을 받았어요!', fullTitle: '가방이 가득 찼어요', howTitle: '도구 얻는 법', take: '받기', ok: '알겠어요', fullOk: '확인',
       firstNote: '한 판에 종류마다 한 번 쓸 수 있어요. 안 쓴 도구는 다음 판에도 그대로 있어요.',
       use: { wrench: '고른 칸 하나를 부숴요.', pump: '고른 가로 한 줄을 비워요.', shuffle: '블록 자리를 다시 섞어요.' },
       got: (name, n) => name + ' +1 (모두 ' + n + '개)',

@@ -91,9 +91,9 @@
     // 받은 선물 (없으면 바로 넘어감)
     gift(list) {
       if (!list.length) return Promise.resolve();
-      const first = list[0].why === 'first';
+      const first = list[0].why === 'first', allFull = list.every((g) => g.full); // 수정 52: 하나도 못 넣었으면 다른 제목·단추
       return show({
-        ribbon: first ? X().firstTitle : X().giftTitle, btn: X().take, glow: true, note: first ? X().firstNote : null,
+        ribbon: first ? X().firstTitle : allFull ? X().fullTitle : X().giftTitle, btn: allFull ? X().fullOk : X().take, glow: true, note: first ? X().firstNote : null,
         rows: list.map((g) => ({ tool: g.tool, who: g.who, title: first ? NAME(g.tool) + ' 1개' : g.full ? NAME(g.tool) : X().got(NAME(g.tool), g.now), text: (first ? X().use[g.tool] : X().why[g.why](g.who)) + (g.full ? ' ' + X().full(CFG.max) : '') })),
       });
     },
