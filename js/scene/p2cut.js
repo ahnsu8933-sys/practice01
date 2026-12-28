@@ -294,9 +294,9 @@
   }
 
   // ---------- 1장 끝 표시 (프롤로그 끝 「3년 후」와 같은 방식: 검은 화면 가운데 글이 0.4초 켜지고 3.2초 뒤 0.8초 사라짐) ----------
-  // 수정 지시서 12: 2부에 처음 들어갈 때 장 제목 「2부 1장 · 3년 후의 삶」에도 같은 화면을 씀 (str 주면 그 글, 없으면 1장 끝 글)
+  // 수정 지시서 12: 2부에 처음 들어갈 때 장 제목 「2부 1장 · 3년 후의 삶」에도 같은 화면을 씀 (str 주면 그 글, 수정 54: 1장 끝 글은 장 끝 창으로 바뀌어 지움)
   class ChapterEndScreen {
-    constructor(onDone, str, holdT) { this.onDone = onDone; this.str = str || null; this.holdT = holdT || HG.tuning.ending.laterHold; // holdT: 5부 2·3장 제목 카드 2초
+    constructor(onDone, str, holdT) { this.onDone = onDone; this.str = str || ''; this.holdT = holdT || HG.tuning.ending.laterHold; // holdT: 5부 2·3장 제목 카드 2초
       this.tw = new Tweener(); this.a = { v: 0 }; this.hold = 0; this.state = 'in'; }
     enter() {
       HG.ui.clear(); HG.sfx.music.want(null, 0.8);
@@ -311,7 +311,7 @@
     leave() { if (this.state === 'out') return; this.state = 'out'; this.tw.to(this.a, { v: 0 }, HG.tuning.ending.laterOut).then(() => this.onDone()); }
     draw(ctx) {
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 360, 640);
-      if (this.a.v > 0) { ctx.save(); ctx.globalAlpha = this.a.v; HG.ui.draw.text(ctx, this.str || HG.text.p2.nextChapter, 180, 320, 'title', HG.ui.T.color.cream, 'center'); ctx.restore(); }
+      if (this.a.v > 0) { ctx.save(); ctx.globalAlpha = this.a.v; HG.ui.draw.text(ctx, this.str, 180, 320, 'title', HG.ui.T.color.cream, 'center'); ctx.restore(); }
     }
     pointer(type) { if (type === 'up' && this.state === 'hold' && this.hold < this.holdT - 0.8) this.hold = 0; }
   }

@@ -7,7 +7,7 @@
     { pages: [0], h: 82 }, { pages: [1, 2, 3, 4, 5], h: 110 }, { pages: [6, 7, 8, 9, 10], h: 110 },
     { pages: [11, 12, 13], h: 110 }, { pages: [14, 15, 16, 17, 18], h: 110 },
   ];
-  // api = { range(page) → [첫 판, 끝 판], open(id), go(page), back(), next(이어서 할 판 | null), has(page) }
+  // api = { range(page) → [첫 판, 끝 판], open(id), go(page), back(), story(이야기 다시 보기), next(이어서 할 판 | null), has(page) }
   class HubScreen {
     constructor(api) { this.api = api; this.music = true; this.note = 0; }
     enter() {
@@ -16,6 +16,7 @@
       const count = ([a, b]) => { let n = 0; for (let i = a; i <= b; i++) if (cleared.has(i)) n++; return n; };
       ui.roundButton(L, 'back', 30, 30, 40, () => api.back(), { aria: A.back });
       HG.settingsUI.gear(L, 330, 30, 36, { back: () => HG.go(new HubScreen(api)) });
+      HG.story.button(L, 286, 30, () => api.story()); // 수정 55
       this.boxes = []; let y = L0.top;
       PARTS.forEach((P, i) => {
         const rs = P.pages.map(api.range), total = rs.reduce((s, r) => s + r[1] - r[0] + 1, 0), done = rs.reduce((s, r) => s + count(r), 0);
@@ -41,6 +42,7 @@
       });
     }
     exit() { HG.ui.clear(); }
+    onBack() { this.api.back(); } // 수정 53
     update(dt) { this.note = Math.max(0, this.note - dt); }
     draw(c) {
       const d = HG.ui.draw, K = HG.ui.T.color, X = HG.text.hub;

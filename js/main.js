@@ -182,6 +182,18 @@
     'part3ch1', 'part3ch2', 'part3ch3', 'part3ch4', 'part3ch5',
     'part4ch1', 'part4ch2', 'part4ch3', 'part5ch1', 'part5ch2', 'part5ch3', 'part5ch4', 'part5ch5',
   ];
+  const pageTitle = (p) => { // 장 제목 '2부 2장 · 새벽 편대 출격' (수정 54)
+    const X = HG.text; if (p < 2) return p ? X.p2.listTitle : X.p2.listTitle0;
+    return X[p < 6 ? 'ch' + p : p < 11 ? 'p3ch' + (p - 5) : p < 14 ? 'p4ch' + (p - 10) : 'p5ch' + (p - 13)].title;
+  };
+  // 장 그림을 화면 가득 (수정 54). 5부는 그림의 위쪽 장면만 (목록과 같음). 그림이 아직 없으면 어두운 바탕만
+  function drawPageBg(c, page, dim) {
+    const key = PAGE_BG[page], im = HG.has(key) ? HG.img(key) : null, d = HG.ui.draw;
+    c.fillStyle = '#0b0d1c'; c.fillRect(0, 0, W, H);
+    if (im && page >= 14) { const h = im.height * 0.56, k = Math.max(W / im.width, H / h); c.drawImage(im, 0, 0, im.width, h, (W - im.width * k) / 2, 0, im.width * k, h * k); }
+    else HG.scene.drawCoverAt(c, im, SEL2.bg.fx);
+    c.fillStyle = d.rgba(HG.ui.T.color.dim, dim); c.fillRect(0, 0, W, H);
+  }
   const PART_FIRST_PAGE = { 2: 1, 3: 6, 4: 11, 5: 14 };
   const firstOfPage = (p) => PAGE_FIRST[Math.max(0, Math.min(PAGE_FIRST.length - 1, p | 0))];
   const pageOfStage = (id) => {
@@ -217,8 +229,10 @@
   };
   const hasPage = (p) => p <= (window.HG_LAST_PAGE ?? PAGE_FIRST.length - 1) && (!window.HG_PART_BUNDLE || p >= PART_FIRST_PAGE[window.HG_PART_BUNDLE]);
   const isOpen = (id) => HG.config.unlockAll || id === 1 || HG.save.cleared().indexOf(id - 1) >= 0;
+  // 이야기 다시 보기 (수정 55): js/scene/story.js
+  const openStory = () => HG.story.open({ pageOf: pageOfStage, has: hasPage, first: firstOfPage, title: pageTitle, draw: drawPageBg, hub: () => go(Hub()) });
   function Hub() {
-    return new HG.HubScreen({ range: rangeOfPage, open: isOpen, has: hasPage, next: nextStage() || null, back: () => go(Title()), go: (p) => withAssets(firstOfPage(p), () => go(StageList(p))) });
+    return new HG.HubScreen({ range: rangeOfPage, open: isOpen, has: hasPage, next: nextStage() || null, story: openStory, back: () => go(Title()), go: (p) => withAssets(firstOfPage(p), () => go(StageList(p))) });
   }
   // 목록의 공통 버튼: 왼쪽 위 ← = 부·장 화면, 오른쪽 위 = 설정, 아래 ◀ ▶ = 앞뒤 장
   function listButtons(L, page) {
@@ -236,6 +250,7 @@
     if (page > 0) return StageList2(cleared, open, page);
     return {
       music: true,
+      onBack: () => go(Hub()), // 수정 53
       enter() {
         const ui = HG.ui, A = HG.text.aria; ui.clear();
         const L = ui.layer(5);
@@ -294,6 +309,7 @@
       : (ch5 || p3c1) ? [130,264,398,532].flatMap((y,i)=>(y===532?[232,128]:i%2?[284,180,76]:[76,180,284]).map(x=>[x,y])) : ch4 ? pts2([117,225,333,441,549]).slice(0,19) : (ch3 || p3c3) ? [[76,180],[180,180],[284,180],[284,320],[180,320],[76,320],[76,460],[180,460],[284,460]] : pts2(ch2 ? [102, 192, 282, 372, 462, 552] : SEL2.ys); // 정함: 4열 6줄
     return {
       music: true,
+      onBack: () => go(Hub()), // 수정 53
       page,
       partNotice: '',
       partNoticeT: 0,
@@ -382,8 +398,13 @@
   // ---------- 흐름 ----------
   // 타이틀 → 오프닝 → 스테이지 N 시작 컷신 → 튜토리얼(처음만) → 플레이 → 성공 컷신 → 성공 결과 창 / 실패 결과 창
   // 스테이지 3 성공 컷신 뒤에는 결과 창 없이 스테이지 4 시작 컷신으로 바로. 스테이지 6 성공 뒤에는 프롤로그 끝 장면.
-  // 실패 도움 (수정 지시서 6): 스테이지마다 실패 횟수. 깨면 0, 앱을 끄면 초기화 (저장하지 않음)
-  const fails = {};
+  // 실패 도움 (수정 지시서 6): 스테이지마다 실패 횟수. 깨면 0, 수정 53: 저장해서 껐다 켜도 이어짐 (hg_v2_fails)
+  const FAIL_KEY = 'hg_v2_fails', fails = {};
+  try {
+    const o = JSON.parse(localStorage.getItem(FAIL_KEY) || '{}');
+    for (const k in o) if (+k >= 1 && +k <= 185 && Number.isInteger(o[k]) && o[k] > 0) fails[k] = Math.min(99, o[k]);
+  } catch (e) { /* 저장이 막힌 곳·깨진 값: 처음부터 */ }
+  const setFails = (id, n) => { if (n) fails[id] = Math.min(99, n); else delete fails[id]; try { localStorage.setItem(FAIL_KEY, JSON.stringify(fails)); } catch (e) { /* 이번 실행 동안만 */ } };
   const tutorialShown = {}; // 그 스테이지를 아직 못 깼으면 앱을 열 때마다 한 번 (다시 하기에서는 안 나옴)
   const TUTORIAL = { 1: true, 3: true, 4: true };
   const cut = (name, director, then) => { const s = new HG.CutsceneScreen(HG.cutscenes[name], director, then); s.music = true; go(s); };
@@ -424,6 +445,7 @@
   };
   HG.flow = {
     withAssets, // 오늘의 임무가 씀
+    withEnding, // 이야기 다시 보기가 씀 (수정 55)
     hasStage: (id) => hasPage(pageOfStage(id)), // 이 파일에 든 판인지 (부 한 파일). 오늘의 임무가 씀
     start() { cut('opening', new HG.directors.OpeningDirector(), () => HG.flow.stageIntro(1)); },
     // 스테이지 시작 컷신 → 플레이 (컷신은 플레이 화면을 뒤에 그린 채로 진행하고, 끝나면 그 화면으로 바로)
@@ -582,7 +604,7 @@
     // 다시 하기: 컷신·튜토리얼 없이 바로 플레이
     playStage(id) { withAssets(id, () => go(HG.flow.makePlay(id, false, true))); },
     // 실패하면 횟수 +1. 반환: 다음 판이 더 쉬워지면 true (최대 3번까지)
-    failed(id) { const before = fails[id] || 0; fails[id] = before + 1; return before < HG.stages.failHelp.max; },
+    failed(id) { const before = fails[id] || 0; setFails(id, before + 1); return before < HG.stages.failHelp.max; },
     makePlay(id, tutorial, retry) {
       const play = new HG.PlayScreen({
         stageId: id, tutorial, retry: !!retry, helpLv: Math.min(HG.stages.failHelp.max, fails[id] || 0),
@@ -595,32 +617,32 @@
     },
     // 성공 컷신 → 다음
     cleared(id, play) {
-      fails[id] = 0; // 깨면 도움은 처음으로
+      setFails(id, 0); // 깨면 도움은 처음으로
       if (id >= 7) { // 2부·3부·4부·5부: 뒤 컷신(있으면) → 결과 창.
-        // 5부 2~5장 끝 장면: 162 → 3장(163판 앞), 169 → 4장(170판 앞), 177 → 5장(178판 앞), 185 → 엔딩 → 타이틀, 나머지 → 결과 창
+        // 수정 54: 장의 마지막 판은 뒤 컷신 → 장 끝 창. 185 → 엔딩 → 타이틀, 나머지 → 성공 창
         if (id === 185) return withEnding((waited) => go(new HG.FinalEndingScreen({ from: waited ? null : play, done: () => go(Title()) })));
         if ([181, 182, 183, 184].includes(id)) return go(new HG.P5Ch5Screen(id, () => HG.flow.result(id, play)));
-        if (id === 177) return go(new HG.P5Ch4Screen(177, () => HG.flow.stageIntro(178)));
+        if (id === 177) return go(new HG.P5Ch4Screen(177, () => HG.flow.chapterEnd(177)));
         if ([174, 176].includes(id)) return go(new HG.P5Ch4Screen(id, () => HG.flow.result(id, play)));
-        if (id === 169) return go(new HG.P5Ch3Screen(169, () => HG.flow.stageIntro(170)));
+        if (id === 169) return go(new HG.P5Ch3Screen(169, () => HG.flow.chapterEnd(169)));
         if ([167, 168].includes(id)) return go(new HG.P5Ch3Screen(id, () => HG.flow.result(id, play)));
-        if (id === 162) return go(new HG.P5Ch2Screen(162, () => HG.flow.stageIntro(163)));
+        if (id === 162) return go(new HG.P5Ch2Screen(162, () => HG.flow.chapterEnd(162)));
         if ([160, 161].includes(id)) return go(new HG.P5Ch2Screen(id, () => HG.flow.result(id, play)));
-        if (id === 155) return go(new HG.P5Ch1Screen(155, () => go(StageList(14))));
+        if (id === 155) return go(new HG.P5Ch1Screen(155, () => HG.flow.chapterEnd(155)));
         if (id === 153) return go(new HG.P5Ch1Screen(153, () => HG.flow.result(153, play)));
-        if (id === 148) return go(new HG.P4Ch3Screen(148, () => go(StageList(13))));
-        if ([139, 141, 143, 145].includes(id)) return go(new HG.P4Ch2Screen(id, () => id === 145 ? HG.flow.stageIntro(146) : HG.flow.result(id, play)));
-        if (id === 137) return go(new HG.P4Ch1Screen(137, () => go(StageList(11))));
-        if ([128,130,132].includes(id)) return go(new HG.P3Ch5Screen(id,()=>id===132?go(StageList(10)):HG.flow.result(id,play)));
-        if ([119,122,125].includes(id)) return go(new HG.P3Ch4Screen(id,()=>id===125?go(StageList(9)):HG.flow.result(id,play)));
-        if ([111,114,117].includes(id)) return go(new HG.P3Ch3Screen(id,()=>id===117?go(StageList(8)):HG.flow.result(id,play)));
-        if ([103,106,108].includes(id)) return go(new HG.P3Ch2Screen(id,()=>id===108?go(StageList(7)):HG.flow.result(id,play)));
-        if ([91,94,96,97,99,100].includes(id)) return go(new HG.P3Ch1Screen(id,()=>id===100?go(StageList(6)):HG.flow.result(id,play)));
-        if ([79,81,82,84,85,87,89].includes(id)) return go(new HG.ShelterScreen(id,()=>id===89?go(StageList(5)):HG.flow.result(id,play)));
-        if ([64,68,73,78].includes(id)) return go(new HG.StormScreen(id,()=>id===78?go(StageList(4)):HG.flow.result(id,play)));
-        if (id===54 || id===59) return go(new HG.NightScreen(id,()=>id===59?go(StageList(3)):HG.flow.result(id,play),play));
-        if (id === 50) return go(new HG.WhaleScreen(() => go(StageList(2))));
-        if (id === 26) return go(new HG.NewsScreen(() => go(new HG.ChapterEndScreen(() => go(StageList(1))))));
+        if (id === 148) return go(new HG.P4Ch3Screen(148, () => HG.flow.chapterEnd(148)));
+        if ([139, 141, 143, 145].includes(id)) return go(new HG.P4Ch2Screen(id, () => id === 145 ? HG.flow.chapterEnd(145) : HG.flow.result(id, play)));
+        if (id === 137) return go(new HG.P4Ch1Screen(137, () => HG.flow.chapterEnd(137)));
+        if ([128,130,132].includes(id)) return go(new HG.P3Ch5Screen(id,()=>id===132?HG.flow.chapterEnd(132):HG.flow.result(id,play)));
+        if ([119,122,125].includes(id)) return go(new HG.P3Ch4Screen(id,()=>id===125?HG.flow.chapterEnd(125):HG.flow.result(id,play)));
+        if ([111,114,117].includes(id)) return go(new HG.P3Ch3Screen(id,()=>id===117?HG.flow.chapterEnd(117):HG.flow.result(id,play)));
+        if ([103,106,108].includes(id)) return go(new HG.P3Ch2Screen(id,()=>id===108?HG.flow.chapterEnd(108):HG.flow.result(id,play)));
+        if ([91,94,96,97,99,100].includes(id)) return go(new HG.P3Ch1Screen(id,()=>id===100?HG.flow.chapterEnd(100):HG.flow.result(id,play)));
+        if ([79,81,82,84,85,87,89].includes(id)) return go(new HG.ShelterScreen(id,()=>id===89?HG.flow.chapterEnd(89):HG.flow.result(id,play)));
+        if ([64,68,73,78].includes(id)) return go(new HG.StormScreen(id,()=>id===78?HG.flow.chapterEnd(78):HG.flow.result(id,play)));
+        if (id===54 || id===59) return go(new HG.NightScreen(id,()=>id===59?HG.flow.chapterEnd(59):HG.flow.result(id,play),play));
+        if (id === 50) return go(new HG.WhaleScreen(() => HG.flow.chapterEnd(50)));
+        if (id === 26) return go(new HG.NewsScreen(() => HG.flow.chapterEnd(26)));
         if (P2_AFTER[id]) return cut2(P2_AFTER[id], () => HG.flow.result(id, play));
         return HG.flow.result(id, play);
       }
@@ -630,25 +652,37 @@
       if (id === 6) return cut('s6Clear', dir, () => go(new HG.EndingScreen(() => HG.flow.stageIntro(7)))); // 프롤로그 끝 → 「3년 후」 → 2부 1장 7판 앞 컷신 (작업 지시서2. 예전: 스테이지 목록)
       cut('s' + id + 'Clear', dir, () => HG.flow.result(id, play));
     },
-    // 성공 결과 창 (지시서 5 결과 창 + 리본 '스테이지 N 성공', 램프가 모두 초록). 주 = 다음 스테이지, 보조 = 스테이지 목록
+    // 성공 창 (수정 54: 주인공 얼굴 + 남은 이동·가장 긴 연속). 모양은 js/clear.js
     result(id, play) {
+      const list = () => withAssets(id, () => go(StageList(pageOfStage(id))));
+      const next = () => {
+        const run = () => HG.flow.stageIntro(id + 1), place = HG.text.ch2.places[id + 1];
+        if (place) go(new HG.PlaceScreen(place, play, run)); else run();
+      };
+      let win = null;
+      go({
+        music: true,
+        enter() { HG.ui.clear(); win = HG.clearUI.result({ id, play, next, list }); },
+        update(dt) { play.idle(dt); win.step(dt); },
+        draw(c) { play.drawWorld(c); },
+      });
+    },
+    // 장 끝 창 (수정 54): 장의 마지막 판을 깬 뒤. 다음 장으로 / 스테이지 목록
+    chapterEnd(id) {
+      const page = pageOfStage(id), key = PAGE_BG[page], X = HG.text.clearWin, more = hasPage(page + 1);
+      const list = () => withAssets(id, () => go(StageList(page))), part = Object.keys(PART_FIRST_PAGE).find((k) => PART_FIRST_PAGE[k] === page + 1);
+      const image = () => (HG.has(key) ? HG.img(key) : null);
+      if (!image()) HG.assets.preload(PAGE_GROUP[page] || 'list');
+      let win = null;
       go({
         music: true,
         enter() {
           HG.ui.clear();
-          HG.ui.win(40, {
-            x: 40, y: 190, w: 280, h: 230, ribbon: HG.text.clearRibbon(id), lamps: 8, lampsY: 222,
-            buttons: [
-              { label: HG.text.nextStage, fn: () => {
-                const next = () => HG.flow.stageIntro(id + 1), place = HG.text.ch2.places[id + 1];
-                if (place) go(new HG.PlaceScreen(place, play, next)); else next();
-              }, kind: 'primary', y: 262 },
-              { label: HG.text.pause.list, fn: () => withAssets(id, () => go(StageList(pageOfStage(id)))), kind: 'secondary', y: 334 },
-            ],
-          });
+          win = HG.clearUI.chapterEnd({ name: chapterName(id), title: pageTitle(page).split(' · ').pop(), image, focus: page === 1 ? 0.08 : 0.35, list,
+            next: more ? () => HG.flow.stageIntro(id + 1) : null, nextLabel: part ? X.toPart(part) : X.toChapter });
         },
-        update(dt) { if (play) play.idle(dt); },
-        draw(c) { if (play) play.drawWorld(c); else HG.scene.drawCover(c, HG.img('bg_s1_side_3')); },
+        update(dt) { win.step(dt); },
+        draw(c) { drawPageBg(c, page, 0.5); },
       });
     },
   };

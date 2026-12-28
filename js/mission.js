@@ -128,7 +128,7 @@
           for (; S >= 13; S--) { probe.innerHTML = ''; need = draw(probe, 0, S); if (need <= 440) break; }
           S = Math.max(13, S); probe.remove();
           const h = Math.max(320, need + 72), y = Math.round(320 - h / 2);
-          const L = ui.win(42, { x, y, w, h, ribbon: '스테이지 ' + this.id, buttons: [] });
+          const L = ui.win(42, { x, y, w, h, ribbon: '스테이지 ' + this.id, back: () => { closed = true; this.p.opt.onList(); }, buttons: [] }); // 수정 53: 뒤로 가기 = 목록
           draw(L.box, y, S); this.cardSize = S; this.cardH = h;
           // 버튼 2개: 규칙 보기(왼쪽, 남색) · 시작!(오른쪽, 금색)
           const btnY = y + h - 64, btnW = 142, btnH = 46;
@@ -140,7 +140,7 @@
       return new Promise((done) => {
         let closed = false;
         const close = () => { if (closed) return; closed = true; L.close(); HG.sfx.play('button'); done(); };
-        const L = ui.win(42, { x: C.x, y: C.y, w: C.w, h: C.h, ribbon: this.T.ribbon, buttons: [{ label: this.T.start, fn: close, kind: 'primary', y: C.btnY, h: C.btnH, w: 200 }] });
+        const L = ui.win(42, { x: C.x, y: C.y, w: C.w, h: C.h, ribbon: this.T.ribbon, back: () => { closed = true; this.p.opt.onList(); }, buttons: [{ label: this.T.start, fn: close, kind: 'primary', y: C.btnY, h: C.btnH, w: 200 }] });
         this.rows(L.box, C.x + 22, C.y + 34, C.w - 44, c, 1);
         if (retry) setTimeout(close, C.retryShow * 1000);
       });

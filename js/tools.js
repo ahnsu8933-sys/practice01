@@ -111,6 +111,7 @@
         }
         return;
       }
+      if (name === 'match' && !this.using) this.chainBest = Math.max(this.chainBest, d.combo); // 수정 54: 프롤로그 성공 창의 「가장 긴 연속」
       if (name === 'merge') { this.mergeMove = this.bd.moveNo; this.earn('wrench'); }
       if (name === 'moveDone' && d.combo >= T.wrenchCombo && this.mergeMove !== this.bd.moveNo) this.earn('wrench');
       if (name === 'unlock') {

@@ -77,7 +77,7 @@
   }
   function askWipe() {
     const t = T();
-    const L = HG.ui.win(S.z + 1, { x: 40, y: 190, w: 280, h: 250, ribbon: t.wipe, msg: t.wipeAsk, msgY: 222, buttons: [
+    const L = HG.ui.win(S.z + 1, { x: 40, y: 190, w: 280, h: 250, ribbon: t.wipe, msg: t.wipeAsk, msgY: 222, back: () => L.close(), buttons: [
       { label: t.wipeNo, y: 316, h: 48, w: 220, kind: 'primary', icon: false, fn: () => L.close() },
       { label: t.wipeYes, y: 376, h: 44, w: 220, kind: 'secondary', fn: () => HG.settings.wipe() },
     ] });

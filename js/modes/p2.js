@@ -178,7 +178,7 @@
   function faceName(key, n) { return key + (key === 'yeseo' || key === 'bawi' || key === 'chief' ? '_face_' : '2_face_') + n; }
   function drawFace(ctx, key, n, cx, cy, d, blink) {
     const r = d / 2, K = HG.ui.T.color;
-    const name = faceName(key, blink && key !== 'bomi' && key !== 'chief' ? 6 : n), im = HG.img(name);
+    const name = !key ? n : faceName(key, blink && key !== 'bomi' && key !== 'chief' ? 6 : n), im = HG.img(name);
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#463c50'; ctx.fill();
     if (im) {

@@ -217,7 +217,7 @@
       if (HG.text.stageHelp && HG.text.stageHelp[id] && HG.ruleUI) {
         const RU = HG.text.ruleUi;
         const L = HG.ui.win(40, {
-          x: 24, y: 122, w: 312, h: 404, ribbon: this.opt.failRibbon || HG.text.failRibbon(id), glow: 'red',
+          x: 24, y: 122, w: 312, h: 404, ribbon: this.opt.failRibbon || HG.text.failRibbon(id), glow: 'red', back: () => this.opt.onList(),
           buttons: [
             { label: T.retry, fn: () => this.opt.onRetry(), kind: 'primary', y: 392, w: 264, h: 48 },
           ],
@@ -229,7 +229,7 @@
       }
       // 수정 지시서 6: 실패 아이콘 + 이유를 크게, 얼마나 가까웠는지, 한 줄 팁 (다음 판 알림 문구는 사용자 요청으로 뺌)
       const L = HG.ui.win(40, {
-        x: 40, y: 160, w: 280, h: 330, ribbon: this.opt.failRibbon || HG.text.failRibbon(id), glow: 'red',
+        x: 40, y: 160, w: 280, h: 330, ribbon: this.opt.failRibbon || HG.text.failRibbon(id), glow: 'red', back: () => this.opt.onList(),
         buttons: [
           { label: T.retry, fn: () => this.opt.onRetry(), kind: 'primary', y: 340 },
           { label: this.opt.listLabel || T.list, fn: () => this.opt.onList(), kind: 'secondary', y: 410 },
@@ -242,6 +242,7 @@
     // 뒤 화면을 검은 남색 60%로 덮고, panel x 40–320, y 150–500 + 리본 「잠시 멈춤」.
     // 버튼: ▶ 계속하기(주, y 196) → 다시 하기(보조, y 262) → 스테이지 목록(보조, y 322).
     // 가는 줄(y 390) 아래 소리·진동 동그라미 지름 48, 중심 (140, 436) / (220, 436), 오른쪽 아래 켜짐/꺼짐 불.
+    onBack() { this.pause(); } // 수정 53: 뒤로 가기
     pause() {
       if (this.paused || this.rules.ending) return;
       this.paused = true;
@@ -262,7 +263,7 @@
       }
       const lineY = (hasRules ? 412 : 390) - 24 + dy;
       const L = this.pauseLayer = ui.win(45, {
-        x: 40, y: 150 - 30, w: 280, h: lineY + 80 - 120, ribbon: T.ribbon,
+        x: 40, y: 150 - 30, w: 280, h: lineY + 80 - 120, ribbon: T.ribbon, back: buttons[0].fn,
         buttons,
       });
       if (this.mission.hasCard()) this.mission.rows(L.box, 62, 142, 236, this.mission.cardText(), 0.75);
@@ -354,10 +355,11 @@
       if (sc.boardDim.a > 0) { ctx.fillStyle = 'rgba(0,0,0,' + sc.boardDim.a + ')'; ctx.fillRect(B.x - 10, B.y - 10, B.cell * B.cols + 20, B.cell * B.rows + 20); }
       if (this.tools) this.tools.drawOnBoard(ctx);
       if (off) ctx.restore();
-      const tools = this.tools ? (c) => { if (off) { c.save(); c.translate(off.x, off.y); } this.tools.draw(c); if (off) c.restore(); } : null;
+      const tools = this.tools && !this.story ? (c) => { if (off) { c.save(); c.translate(off.x, off.y); } this.tools.draw(c); if (off) c.restore(); } : null;
       sc.drawFront(ctx, tools); // 도구 버튼은 팔·인물·경보빛 위
       // 위쪽 정보 띠는 경보빛 위 (지시서 5: 띠는 불투명한 계기판)
-      if (this.mode) { D().hudBase(ctx); this.mode.drawHud(ctx, this.t); }
+      if (this.story) D().hudBase(ctx); // 이야기 다시 보기의 배경: 숫자와 도구 없이 띠만 (수정 55)
+      else if (this.mode) { D().hudBase(ctx); this.mode.drawHud(ctx, this.t); }
       else D().hudBand(ctx, this.rules.time, this.totalTime, this.lampN, Math.max(0, this.lampN - this.board.locksLeft()), this.lampFlash, this.t);
       if (this.mode && this.mode.drawTop) this.mode.drawTop(ctx); // 띠 위 (무기 바뀜·용품 받기·방송 창)
     }

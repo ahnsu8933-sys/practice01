@@ -397,7 +397,7 @@
     const ui = HG.ui, probe = ui.el('div', 'abs', { left: 0, top: 0, width: '360px', visibility: 'hidden' }, document.getElementById('ui'));
     const S0 = stack(probe, 0); fill(S0); const need = S0.y; probe.remove();
     const h = Math.min(620, 30 + need + 74), y = Math.round(322 - h / 2);
-    const L = ui.win(42, { x: 12, y, w: 336, h, ribbon, buttons: [] });
+    const L = ui.win(42, { x: 12, y, w: 336, h, ribbon, back: () => HG.go(HG.screens.Title()), buttons: [] });
     fill(stack(L.box, y + 30)); btns(L, y + h - 62); return L;
   }
   const chText = ([k, n]) => HG.text.daily.ch[k](n);

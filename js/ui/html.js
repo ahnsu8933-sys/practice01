@@ -178,6 +178,9 @@
   // ---------- 창 (panel + ribbon + 문구 + 버튼) ----------
   // spec: { x, y, w, h, ribbon, msg, msgY, buttons: [{ label, fn, kind, y, w, h }], glow: 'red', lamps: n, lampsY }
   // 반환한 층의 close()로 위로 올라가며 사라짐
+  // 수정 53: 뒤로 가기는 맨 위 창의 L.back()을 부름. spec.back이 없으면 단추가 하나일 때 그 단추
+  const wins = [];
+  const topWin = () => { while (wins.length && !wins[wins.length - 1].isConnected) wins.pop(); return wins[wins.length - 1] || null; };
   function win(z, spec) {
     const A = T().anim, c = T().color;
     const L = layer(z || 40);
@@ -223,7 +226,10 @@
       },
     });
     requestAnimationFrame(() => requestAnimationFrame(() => { dim.style.opacity = 1; box.style.opacity = 1; box.style.transform = 'translateY(0)'; }));
+    const only = (spec.buttons || []).length === 1 ? spec.buttons[0].fn : null;
+    L.back = spec.back || only; wins.push(L);
     L.close = () => {
+      const i = wins.indexOf(L); if (i >= 0) wins.splice(i, 1);
       box.style.transition = 'transform ' + A.panelOut + 's ease-out, opacity ' + A.panelOut + 's ease-out';
       box.style.transform = 'translateY(' + -A.panelRise + 'px)'; box.style.opacity = 0; dim.style.opacity = 0;
       setTimeout(() => L.remove(), A.panelOut * 1000);
@@ -247,7 +253,7 @@
     s.setProperty('--glassA', D().rgba(c.glass, T().glassA));
   }
 
-  Object.assign(HG.ui, { el, layer, button, roundButton, win, partCanvas, textCanvas, ariaButton, tick, applyTokens });
+  Object.assign(HG.ui, { el, layer, button, roundButton, win, topWin, partCanvas, textCanvas, ariaButton, tick, applyTokens });
   HG.ui.clear = () => { root().innerHTML = ''; };
   void ease;
 })();
