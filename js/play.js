@@ -69,13 +69,14 @@
       const ready = dim.a > 0 ? this.scene.tw.to(dim, { a: 0 }, 0.4) : Promise.resolve();
       // 수정 지시서 27: 새 장치 자동 카드(처음만) → 임무 카드 → 튜토리얼(처음만) → 판 처음 대화 → 시작
       ready.then(() => { // 수정 49: 도구 첫 선물 (7판부터, 평생 한 번)
-        if (this.st.id < HG.bagCfg.from || this.opt.noTools) return null; // 도구 버튼이 없는 59판도 받음
+        if (this.leftScreen || this.st.id < HG.bagCfg.from || this.opt.noTools) return null; // 도구 버튼이 없는 59판도 받음
         return HG.bagUI.gift(HG.bag.first()).then(() => { if (this.tools) this.tools.sync(); });
-      }).then(() => (!this.opt.retry && HG.ruleUI ? HG.ruleUI.showAuto(this.st.id) : null))
-        .then(() => this.mission.card(!!this.opt.retry))
-        .then(() => (this.opt.tutorial ? this.runTutorial() : null))
-        .then(() => (this.mode && this.mode.preStart ? this.mode.preStart() : null)) // 2부: 판 처음 상반신 대화 (수정 지시서 11). 프롤로그 모드에는 없음
+      }).then(() => (!this.leftScreen && !this.opt.retry && HG.ruleUI ? HG.ruleUI.showAuto(this.st.id) : null))
+        .then(() => (!this.leftScreen ? this.mission.card(!!this.opt.retry) : null))
+        .then(() => (!this.leftScreen && this.opt.tutorial ? this.runTutorial() : null))
+        .then(() => (!this.leftScreen && this.mode && this.mode.preStart ? this.mode.preStart() : null)) // 2부: 판 처음 상반신 대화 (수정 지시서 11). 프롤로그 모드에는 없음
         .then(() => {
+          if (this.leftScreen) return;
           if (this.helpBtn) this.helpBtn.style.display = '';
           this.start();
           this.mission.begin();
@@ -162,7 +163,7 @@
         d.finger(ctx, p.x + (q.x - p.x) * k, p.y + (q.y - p.y) * k + 6);
       }
     }
-    exit() { HG.ui.clear(); }
+    exit() { this.leftScreen = true; if (!this.clearHandedOff) HG.sfx.music.cancelSuccess(this); HG.ui.clear(); }
 
     // ---------- 판·규칙 신호 → 장면 (보여 주기만 — 남은 시간과 팔 위치는 바꾸지 않는다) ----------
     onBoard(name, d) {
@@ -184,22 +185,35 @@
       const sc = this.scene;
       if (name === 'debrisWarn' && sc.onDebrisWarn) sc.onDebrisWarn(d);
       if (name === 'debrisIn' && sc.onDebrisIn) sc.onDebrisIn(d);
-      if (name === 'win' || name === 'fail') HG.sfx.music.want(null, 0.8); // 판이 끝나면 플레이 곡을 줄임
+      if (name === 'fail') HG.sfx.music.want(null, 0.8);
       if (name === 'win') this.win();
       if (name === 'fail') this.fail();
     }
+    // 성공 판정 순간에 연주한다. 판 끝 대화가 끝날 때 다시 재생하지 않는다.
+    beginClearMusic() {
+      if (this.leftScreen || this.winStarted) return false;
+      this.winStarted = true;
+      HG.sfx.music.want('title');
+      HG.sfx.play('win', { owner: this });
+      return true;
+    }
+    clearStillActive() { return !this.leftScreen && HG.screen === this; }
     // 퍼즐을 다 풀면 시간과 팔이 그 자리에서 멈추고 성공 장면으로
     async win() {
+      if (!this.beginClearMusic()) return;
       const S = this.st.S, left = this.mode && this.mode.movesLeft && S && S.moves ? this.mode.movesLeft() / S.moves : 0; // 수정 49: 남긴 이동 비율
       this.scene.freeze();
       HG.haptic.play('win');
       await this.scene.tw.wait(0.5);
+      if (!this.clearStillActive()) return;
       if (this.mode && this.mode.winTalk) await this.mode.winTalk(); // 2부: 판 끝 대사 (+ 징조)
+      if (!this.clearStillActive()) return;
       const fresh = HG.save.cleared().indexOf(this.st.id) < 0;
       HG.save.markCleared(this.st.id);
-      HG.sfx.play('win');
       const got = HG.bag.win(this.st.id, fresh, left, this.tools ? this.tools.chainBest : this.chainBest || 0); // 저장부터 하고 창을 보여 줌
       if (this.st.id !== 185) await HG.bagUI.gift(got); // 185판은 엔딩을 끊지 않게 조용히
+      if (!this.clearStillActive()) return;
+      this.clearHandedOff = true; // 정상적인 결과·후속 컷신에서는 성공 연주를 마저 들려준다.
       this.opt.onWin && this.opt.onWin();
     }
     async fail() {

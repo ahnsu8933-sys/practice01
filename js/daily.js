@@ -320,8 +320,13 @@
       });
     }
     async win() {
+      if (!this.beginClearMusic()) return;
       this.check(true); this.scene.freeze(); HG.haptic.play('win');
-      await this.scene.tw.wait(0.5); await this.mode.winTalk(); HG.sfx.play('win');
+      await this.scene.tw.wait(0.5);
+      if (!this.clearStillActive()) return;
+      await this.mode.winTalk();
+      if (!this.clearStillActive()) return;
+      this.clearHandedOff = true;
       summary(finish(this), this);
     }
     async fail() {
