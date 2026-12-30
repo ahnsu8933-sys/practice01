@@ -211,7 +211,7 @@
           this.gauge=40; this.used=Math.min(this.S.moves,this.used+2); this.stir=1.5; this.movePop=1;
           H.sfx.play('alarm');
         }
-        if(this.movesLeft()<=5)H.sfx.play('heart');
+        if(this.movesLeft()<=5)H.Tension.heart();
       }else{
         const cap=this.hz.aim&&!this.hz.aim.done?99:100;
         this.gauge=Math.max(0,Math.min(cap,this.gauge+(u.lit?8*u.lit:-2)));

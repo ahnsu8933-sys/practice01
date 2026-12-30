@@ -163,7 +163,7 @@
         d.finger(ctx, p.x + (q.x - p.x) * k, p.y + (q.y - p.y) * k + 6);
       }
     }
-    exit() { this.leftScreen = true; if (!this.clearHandedOff) HG.sfx.music.cancelSuccess(this); HG.ui.clear(); }
+    exit() { this.leftScreen = true; if (this.tension) this.tension.stop(); if (!this.clearHandedOff) HG.sfx.music.cancelSuccess(this); HG.ui.clear(); }
 
     // ---------- 판·규칙 신호 → 장면 (보여 주기만 — 남은 시간과 팔 위치는 바꾸지 않는다) ----------
     onBoard(name, d) {
@@ -318,7 +318,7 @@
         this.tension.update(dt);
         this.scene.setTime(this.rules.time);
         this.scene.update(dt, this.rules.running && !this.holdTime);
-      }
+      } else this.tension.rest(); // 수정 57: 멈춤 창에서는 북도 멈춤
       this.updateHud();
       this.mission.update(dt);
       for (let i = 0; i < this.lampFlash.length; i++) if (this.lampFlash[i] > 0) this.lampFlash[i] = Math.max(0, this.lampFlash[i] - dt / HG.ui.T.lamp.flashT);

@@ -284,7 +284,7 @@
       if(this.carry.length&&(this.carry[0].t+=dt)>=this.carry[0].dur)this.carry.shift();
       if(this.notices.length&&!this.talkNow&&(this.notices[0].dur-=dt)<=0)this.notices.shift();
       if(active&&this.S.wind&&this.distance<15&&!this.lost){
-        if(!(this.beat>0)){H.sfx.play('heart');this.beat=.85}
+        if(!(this.beat>0)){H.Tension.heart();this.beat=.85}
         this.beat-=dt;
       }else this.beat=0;
       if(this.S.wind)this.travel+=dt*(this.distance<30?1.8:1);

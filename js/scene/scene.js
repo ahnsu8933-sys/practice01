@@ -6,11 +6,11 @@
   // ---------- 줄여 둔 그림 (수정 지시서 6 성능) ----------
   // 큰 원본 그림(배경·인물·블록)을 매 프레임 크게 줄여 그리면 느리다. 화면에 그려질 크기로 한 번 줄여 둔 사본을 쓴다.
   // 크기는 24점 단위로 묶고, 그림 하나에 사본은 최대 3개. 화면 밀도가 바뀌면 다시 만든다.
-  const SMALL = { map: new Map(), pr: 0, step: 24, per: 3 };
+  const SMALL = { map: new WeakMap(), pr: 0, step: 24, per: 3 };
   function small(im, w) {
     if (!im || !im.width || !(w > 0)) return im;
     const pr = HG.ui.pxRatio || 1;
-    if (SMALL.pr !== pr) { SMALL.map.clear(); SMALL.pr = pr; }
+    if (SMALL.pr !== pr) { SMALL.map = new WeakMap(); SMALL.pr = pr; }
     const tw = Math.ceil(w * pr / SMALL.step) * SMALL.step;
     if (im.width <= tw * 1.25) return im; // 원본이 충분히 작으면 그대로
     let m = SMALL.map.get(im); if (!m) SMALL.map.set(im, (m = new Map()));
@@ -94,7 +94,7 @@
   // 수정 42. 컷신에서 위로 올려 그린 배경(lift)의 아래 빈칸에 맨 아래 땅을 뒤집어 이어 그림 (3부 3장 ~ 5부 1장의 bgFit)
   // 수정 43. 맨 아래에 물길과 쇠창살이 있는 배경은 뒤집지 않고, 흙 가운데(y 400~440)부터 올리지 않은 원래 자리 그림으로 바꿔 이음
   const WATER = /^(p4c3_yard_|p5c1_hill_|ch3_alley$)/;
-  const waterCv = new Map(); // 그림마다 한 번만 만들어 둠
+  const waterCv = new WeakMap(); // 그림마다 한 번만 만들어 둠. WeakMap: 비운 그림을 붙잡지 않음 (수정 56)
   function waterGround(im, h) {
     let cv = waterCv.get(im); if (cv) return cv;
     cv = document.createElement('canvas'); cv.width = 720; cv.height = 480;

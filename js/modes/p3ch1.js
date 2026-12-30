@@ -458,7 +458,7 @@
         }
         if (this.movesLeft() - 1 <= 5) {
           this.heartT = 1;
-          H.sfx.play('heart');
+          H.Tension.heart();
         }
       }
       if (name === 'clear') {

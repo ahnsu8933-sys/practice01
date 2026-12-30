@@ -706,7 +706,7 @@
     ctx.restore();
   }
 
-  HG.ui.draw = {
+  HG.ui.draw = { forget: () => SPR.map.clear(),
     sprite, onGame,
     rr, rgba, brassFrame, hourglass, outlinedText, text, measure, debrisWarn, finger, loadingBar,
     rivet, brassBorder, panel, button, icon, offSlash, badge, roundButton, nameTag, ribbon, gauge, lamps,

@@ -611,7 +611,7 @@
         a.n--; a.pop = 1; HG.sfx.play('beep');
         if (a.n <= 0) a.fire = true;
       }
-      if (this.movesLeft() <= this.P.raid.warn) { H.heart = 1; HG.sfx.play('heart'); }
+      if (this.movesLeft() <= this.P.raid.warn) { H.heart = 1; HG.Tension.heart(); }
     }
     // 판이 쉬는 때에: 폭격 · 공습(큰/작은) · 불 번지기
     // 수정 지시서 14: 조준·불·잔해는 공습으로만 생김 (예전 13: 3번째 이동 뒤 저절로 조준, 2번째 이동 뒤 저절로 불)

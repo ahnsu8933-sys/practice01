@@ -378,11 +378,11 @@
         const RU = HG.text.ruleUi;
         const mode = this.p.mode;
         const crit = !!(mode && (mode.critical || mode.lost || (mode.movesLeft && mode.movesLeft() > 0)));
-        const title = crit ? help.fail : (help.fail === '시간이 모자랐어요' ? help.fail : '시간이 모자랐어요');
+        const title = crit ? help.fail : (help.fail === '이동이 모자랐어요' ? help.fail : '이동이 모자랐어요');
         const rawReason = crit ? help.reason : RU.moveReason;
         let reason = rawReason.replace(/\{limit\}/g, String((mode && mode.limit) || 5));
         if (HG.ruleUI.formatHelpText) reason = HG.ruleUI.formatHelpText(reason, this.id);
-        const tips = crit ? help.tips : (help.fail === '시간이 모자랐어요' ? help.tips : RU.moveTips);
+        const tips = crit ? help.tips : (help.fail === '이동이 모자랐어요' ? help.tips : RU.moveTips);
         ui.partCanvas(box, 180 - 20, y0, 40, 40, 6).paint((ctx) => drawBang(ctx, 20, 20, 36));
         ui.el('div', 'txt abs', {
           left: '40px', width: '280px', top: (y0 + 46) + 'px', textAlign: 'center',

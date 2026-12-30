@@ -254,7 +254,7 @@
     onBoard(name, d) {
       if (this.frozen) return;
       if (name === 'swapOk') {
-        if (this.movesLeft() - 1 <= 5) { this.heartT = 1; H.sfx.play('heart'); }
+        if (this.movesLeft() - 1 <= 5) { this.heartT = 1; H.Tension.heart(); }
         // 107판: 빗물 칸 나이 증가 (4차례 두면 깊은 빗물 칸으로) & 새는 곳 카운트다운
         if (this.S.rain) {
           for (const row of this.bd.grid) {

@@ -1,7 +1,7 @@
 // 5부 2장 · 집을 짓는 실 (스테이지 156~162) 텍스트. [리마스터초안]은 사용자 승인 전, 나머지는 모두 임시.
 (function () {
   const T = (window.HG.text = window.HG.text || {});
-  const FAIL = '시간이 모자랐어요'; // 임시
+  const FAIL = '이동이 모자랐어요';
   const SUB = '목표를 다 채우기 전에 이동이 끝났어요.'; // 임시
   T.p5ch2 = {
     title: '5부 2장 · 집을 짓는 실', // 임시

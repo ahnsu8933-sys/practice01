@@ -308,7 +308,7 @@
         if (e._ft >= e.frameT) { e._ft = 0; e._fi = 1 - (e._fi || 0); e.img = e.frames[e._fi]; }
       }
       this.updateCrowd(false);
-      if (active && !this.frozen && this.left <= 10) { this.heartClock -= dt; if (this.heartClock <= 0) { this.heartClock = 1; HG.sfx.play('heart'); } }
+      if (active && !this.frozen && this.left <= 10) { this.heartClock -= dt; if (this.heartClock <= 0) { this.heartClock = 1; HG.Tension.heart(); } } // 수정 57: 위험 연출(tension.js)이 북에 맞춰 내고 있으면 겹치지 않게
     }
 
     // ---------- 그리기 ----------

@@ -171,7 +171,7 @@
         if (name === 'fireOut') { this.got++; this.checkStage(); }
       }
       super.onBoard(name,d);
-      if (name === 'swapOk' && !this.hz && this.movesLeft() <= 5) HG.sfx.play('heart');
+      if (name === 'swapOk' && !this.hz && this.movesLeft() <= 5) HG.Tension.heart();
       if (name === 'moved' && !this.goalDone() && this.movesLeft()) {
         if (this.S.slide) this.slideTurn();
         if (this.S.debris) this.refillDebris();
@@ -370,7 +370,7 @@
         this.shake(2,0.25); this.crack=2;
       }
       if (active && this.beds.some(v=>v<30) && this.t>=(this.pulse||0)) {
-        HG.sfx.play('heart'); this.pulse=this.t+0.46;
+        HG.Tension.heart(); this.pulse=this.t+0.46;
       }
       // 신호 공개·비행 처리 중 다음 입력이 끼어들지 않도록 한다.
       if (active) this.bd.enabled = !this.reveal && !this.jobs.length && !this.pend && !this.judge();

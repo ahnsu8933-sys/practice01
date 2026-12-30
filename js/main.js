@@ -340,7 +340,7 @@
         const im = hasReal ? HG.img(bgKey) : (HG.has('bg_title') ? HG.img('bg_title') : null);
         if (!hasReal && !this._bgLoading) {
           this._bgLoading = true;
-          HG.assets.preload(PAGE_GROUP[page] || 'list');
+          HG.assets.preload(HG.assets.LIST[PAGE_BG[page]] && !window.HG_EMBED ? PAGE_BG[page] : PAGE_GROUP[page] || 'list');
         }
         c.fillStyle = '#0b0d1c'; c.fillRect(0, 0, W, H);
         if (p5 && hasReal && im) {
@@ -414,9 +414,22 @@
     [90, 'part3ch1'], [101, 'part3ch2'], [109, 'part3ch3'], [118, 'part3ch4'], [126, 'part3ch5'], [133, 'part4ch1'], [138, 'part4ch2'], [146, 'part4ch3'],
     [149, 'part5ch1'], [156, 'part5ch2'], [163, 'part5ch3'], [170, 'part5ch4'], [178, 'part5ch5']];
   const packed = new Set(); // 다 받은 묶음
+  // 수정 56: 웹에서는 그 판의 묶음(과 빌려 쓰는 그림, js/needs.js)만 받고, 최근에 쓴 묶음 몇 개만 남김. 한 파일은 예전처럼 모두
+  const WEB = !window.HG_EMBED, KEEP = 2, recent = [];
+  const packOf = (id) => PACKS.filter(([from, g]) => from <= id && g !== 'list').pop()[1];
+  const packsFor = (id) => (WEB ? [packOf(id)] : PACKS.filter(([from]) => from <= id).map((x) => x[1]));
+  function used(g) { // g를 방금 씀 → 오래된 묶음은 비움
+    if (!WEB) return;
+    const i = recent.indexOf(g); if (i >= 0) recent.splice(i, 1); recent.unshift(g);
+    while (recent.length > KEEP) { const old = recent.pop(); packed.delete(old); if (old === 'ending') { endingAssets = undefined; endingReady = false; } }
+    const ahead = nextPack(g); for (const x of [...packed]) if (!recent.includes(x) && x !== ahead) packed.delete(x);
+    HG.assets.keep(['boot', 'daily', ...recent, ...[ahead, fetching].filter(Boolean)]);
+  }
+  const nextPack = (g) => { const L = PACKS.map((x) => x[1]).filter((x) => x !== 'list'); return L[L.indexOf(g) + 1 || L.length]; }; // 바로 다음 장
+  let fetching = null; // 뒤에서 미리 받는 묶음
   // 엔딩 그림: 185판을 시작할 때 뒤에서 미리 받음. 덜 받았으면 짧은 불러오기 화면 (오래 걸리면 받은 만큼만으로 시작)
   let endingAssets, endingReady=false;
-  const needEnding = () => (endingAssets ??= HG.assets.preload('ending', (p, n, all) => { if (screen === Loading) Loading.set(p, n, all); }).then(() => { endingReady = true; }));
+  const needEnding = () => (endingAssets ??= HG.assets.preload('ending', (p, n, all) => { if (screen === Loading) Loading.set(p, n, all); }).then(() => { endingReady = true; used('ending'); }));
   function withEnding(fn) { // fn(기다렸는지)
     if (endingReady) return fn(false);
     Loading.start(); go(Loading);
@@ -424,8 +437,8 @@
   }
   const p3PreCutSeen = {}; // 판 앞 컷신은 처음 한 번만
   function withAssets(id, fn) {
-    const need = PACKS.filter(([from, g]) => from <= id && !packed.has(g)).map((x) => x[1]);
-    const then = () => { if (id === 185) needEnding(); prefetch(id); return fn(); };
+    const need = packsFor(id).filter((g) => !packed.has(g));
+    const then = () => { used(packOf(id)); if (id === 185) needEnding(); prefetch(id); return fn(); };
     if (!need.length) return then();
     Loading.start(); go(Loading);
     return HG.assets.preload(need, Loading.set).then(() => { need.forEach((g) => packed.add(g)); return then(); });
@@ -433,7 +446,10 @@
   // 놀이를 하는 동안 다음 장 그림을 뒤에서 미리 받음 (한 묶음만)
   function prefetch(id) {
     const next = PACKS.find(([from, g]) => from > id && !packed.has(g));
-    if (next) HG.assets.preload(next[1], null, true).then(() => packed.add(next[1]));
+    if (!next) return;
+    if (!WEB) return HG.assets.preload(next[1], null, true).then(() => packed.add(next[1]));
+    const g = nextPack(packOf(id)); if (!g || packed.has(g) || fetching === g) return;
+    fetching = g; HG.assets.preload(g, null, true).then(() => { if (fetching === g) { packed.add(g); fetching = null; } });
   }
   // 2부 판 앞뒤 컷신 (작업 지시서2): 7~10판 앞, 11·17·20·24판 뒤. 26판 뒤는 뉴스
   const P2_BEFORE = { 7: 'p2_7', 8: 'p2_8', 9: 'p2_9', 10: 'p2_10' };
@@ -672,7 +688,7 @@
       const page = pageOfStage(id), key = PAGE_BG[page], X = HG.text.clearWin, more = hasPage(page + 1);
       const list = () => withAssets(id, () => go(StageList(page))), part = Object.keys(PART_FIRST_PAGE).find((k) => PART_FIRST_PAGE[k] === page + 1);
       const image = () => (HG.has(key) ? HG.img(key) : null);
-      if (!image()) HG.assets.preload(PAGE_GROUP[page] || 'list');
+      if (!image()) HG.assets.preload(HG.assets.LIST[PAGE_BG[page]] && !window.HG_EMBED ? PAGE_BG[page] : PAGE_GROUP[page] || 'list');
       let win = null;
       go({
         music: true,
@@ -698,7 +714,9 @@
   // 첫 화면은 그 그림 하나만 받으면 바로 뜨고, 나머지는 뒤에서 받음 (수정 48). 이어서 할 판의 그림까지
   HG.assets.preload('boot', Loading.set).then(() => {
     go(Title());
-    const id = Math.max(1, nextStage()), all = PACKS.filter(([from]) => from <= id).map((x) => x[1]);
-    all.reduce((p, g) => p.then(() => HG.assets.preload(g, null, true)).then(() => packed.add(g)), Promise.resolve());
+    const id = Math.max(1, nextStage()), all = packsFor(id);
+    const music = HG.sfx.music.warm(['title']); // 첫 화면 음악부터 (수정 56)
+    all.reduce((p, g) => p.then(() => HG.assets.preload(g, null, true)).then(() => { packed.add(g); if (WEB && !recent.includes(g)) recent.push(g); }), Promise.resolve())
+      .then(() => music).then(() => HG.sfx.music.warm(['success', HG.sfx.music.forStage(id), HG.sfx.music.forStage(id + 1), ...(id > 169 ? ['village'] : [])]));
   });
 })();

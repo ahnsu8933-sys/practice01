@@ -99,10 +99,12 @@
       const met = HG.p2intro && HG.p2intro.seen.get(); // 인물 소개는 이야기에서 한 번 본 뒤에만 (미리 알게 되지 않게)
       if (met) ui.button(B, t.people, 112, b, () => { L.close(); HG.flow.peopleIntro(o.back); }, 128, { kind: 'secondary', h: 42, font: [14, 800] });
       ui.button(B, t.info, met ? 248 : 180, b, info, 128, { kind: 'secondary', h: 42, font: [14, 800] });
-      const w = ui.el('button', 'pbtn abs', { left: '100px', top: b + 44 + 'px', width: '160px', height: '40px' }, B);
-      w.setAttribute('aria-label', t.wipe);
-      ui.partCanvas(w, 0, 0, 160, 40, 0).paint((c) => ui.draw.text(c, t.wipe, 80, 20, [13, 700], '#ff9a8c', 'center'));
-      w.addEventListener('click', (e) => { e.stopPropagation(); HG.sfx.play('tap'); askWipe(); });
+      for (const [x, name, color, fn] of [[48, t.move.title, ui.T.color.brassLight, () => HG.move.open()], [180, t.wipe, '#ff9a8c', askWipe]]) { // 글자 단추 둘 (수정 57: 기록 옮기기)
+        const w = ui.el('button', 'pbtn abs', { left: x + 'px', top: b + 44 + 'px', width: '132px', height: '40px' }, B);
+        w.setAttribute('aria-label', name);
+        ui.partCanvas(w, 0, 0, 132, 40, 0).paint((c) => ui.draw.text(c, name, 66, 20, [13, 700], color, 'center'));
+        w.addEventListener('click', (e) => { e.stopPropagation(); HG.sfx.play('tap'); fn(); });
+      }
     }
     return L;
   }

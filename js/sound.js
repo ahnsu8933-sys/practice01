@@ -223,6 +223,42 @@
 
 
 
+  // ---------- 위험할 때 북소리 (수정 57) ----------
+  // 퍼즐곡의 박자 자리(1/100초, 처음 값과 사이 간격). tools/find-beats.py가 mp3에서 찾음. 곡을 바꾸면 다시 만듦
+  const BEATS={playA:'5,47,46,48,46,48,46,48,46,47,47,47,46,48,46,47,47,47,46,47,47,47,47,47,46,48,47,47,46,48,46,47,47,47,47,47,46,47,47,47,47,47,47,47,46,47,47,48,46,47,47,47,46,47,48,46,47,47,47,47,46,48,46,47,47,47,47,47,46,48,46,47,47,47,46,47,47,48,46,47,47,47,47,46,47,48,46,47,47,47,46,48,46,47,47,47,47,47,46,48,46,47,47,48,46,47,47,47,46,48,46,48,46,47,47,47,47,46,47,47,47,47,47,47,47,47,46,47,47,47,46,48,58,58,48,46,47,48,46,47,47,47,46,47,47,47,47,46,48,46,47,47,48,47,47,46,48,46,46,47,47,48,46,48,47,46,46,47,47,48,46,47,48,46,47,46,47,48,47,46,46,48,46,47,47,48,46,48,46,48,45,48,48,46,47,47,47,47,46,46,48,47,47,46,48,47,46,46,48,47,47,47,47,47,46,46,48,47,47,47,47,46,47,46,48,47,45,48,47,48,46,46,48,47,47,46,48,47,45,47,48,47,47,46,48,46,47,46,48,47,47,46,48,47,46,47',playB:'3,50,50,50,50,50,50,49,50,50,51,50,50,50,51,49,50,51,50,49,50,50,51,49,50,49,52,48,50,50,51,50,50,51,50,49,49,52,49,50,50,49,52,48,51,52,49,48,51,51,50,49,50,50,50,50,50,49,52,49,50,50,50,50,50,51,50,49,50,50,50,50,50,49,52,49,50,49,51,49,51,51,50,49,50,50,50,50,49,50,52,49,50,50,50,50,49,52,50,49,50,50,50,50,49,50,52,49,50,50,51,48,51,51,51,48,50,50,50,49,50,50,51,50,50,50,51,49,50,50,51,49,51,50,50,48,50,51,50,49,51,49,50,50,51,51,50,49,50,50,51,48,50,51,50,49,50,50,51,49,51,50,51,49,49,51,50,49,50,51,50,49,50,50,51,49,51,51,50,48,51,51,49,49,50,52,50,48,50,50,50,49,51,52,50,49,50,50,50,48,51,50,51,49,50,50,51,50,50,51,50,49,49,52,49,48,51,52,50,48,50,51,50,49,50,52,50,49,50,50,50,49,50,50,52,49,50,50,50,49'};
+  for(const k in BEATS){let t=0;BEATS[k]=BEATS[k].split(',').map(x=>(t+=+x)/100)}
+  const DRUM={kick:.13,snare:.05,ahead:.3}; // 크기, 미리 걸어 두는 시간(초)
+  let drumLv=0,drumTimer=null,drumTo=0,snareBuf=null,laid=[]; // 0 없음, 1 두 박에 한 번 둥, 2 둥-탁. laid = 미리 걸어 둔 북
+  const dropDrums=()=>{for(const h of laid)if(h.t>ac.currentTime)h.g.disconnect();laid=[];drumTo=0}; // 아직 안 울린 북을 거둠 (멈춘 뒤에 한두 번 더 울리거나 돌아왔을 때 겹치지 않게)
+  function hit(t,snare){
+    const g=ac.createGain();g.connect(musicBus);laid=laid.filter(h=>h.t>ac.currentTime);laid.push({t,g});
+    if(snare){
+      if(!snareBuf){snareBuf=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate);const d=snareBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}
+      const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=snareBuf;f.type='bandpass';f.frequency.value=1500;f.Q.value=.7;g.gain.value=DRUM.snare;s.connect(f);f.connect(g);s.start(t);
+    }else{
+      const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(DRUM.kick,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g);o.start(t);o.stop(t+.26);
+    }
+  }
+  const drumOn=()=>drumLv>0&&ac&&ac.state==='running'&&active&&!active.fading&&BEATS[active.name];
+  // t 뒤의 첫 박자 (곡이 되풀이되는 것까지). step 2 = 센 박만
+  function beatAfter(t,step){
+    const B=BEATS[active.name],D=active.source.buffer.duration,p=Math.max(0,t-active.start);let r=Math.floor(p/D);const at=p-r*D;
+    let i=B.findIndex(b=>b>at+.001);if(i<0||B[i]>D+B[0]-.35){r++;i=0} // 되풀이되는 이음새에 너무 붙은 마지막 박은 뺌
+    while(i%step){i++;if(i>=B.length){r++;i=0}}
+    return{t:active.start+r*D+B[i],strong:i%2===0};
+  }
+  function drumTick(){
+    if(!drumOn()){if(drumTo)dropDrums();return}
+    const end=ac.currentTime+DRUM.ahead;drumTo=Math.max(drumTo,ac.currentTime+.02);
+    for(let n=0;n<8;n++){const b=beatAfter(drumTo,drumLv>1?1:2);if(b.t>end)break;hit(b.t,!b.strong);drumTo=b.t+.01}
+  }
+  function setDrum(lv){
+    if(lv===drumLv)return;drumLv=lv;
+    if(lv&&!drumTimer)drumTimer=setInterval(drumTick,100);
+    if(!lv&&drumTimer){clearInterval(drumTimer);drumTimer=null;if(ac)dropDrums()}
+  }
+
   // 승인한 음악만 재생하는 단일 음악 경로. 성공 음악도 이 경로를 독점한다.
   const THEMES={title:{gain:.9},playA:{gain:.65},playB:{gain:.65},village:{gain:2},success:{gain:.65,cue:true}};
   const buffers=new Map(),loading=new Map(),failed=new Set();
@@ -230,18 +266,36 @@
   let musicStartCount=0,musicStopCount=0,successStartCount=0;
   const normalize=name=>name==='home'?'title':name==='play'?'playA':THEMES[name]&&!THEMES[name].cue?name:null;
   function target(){return successJob&&vSfx?'success':vMusic?musicWanted:null}
+  // 수정 56: 음악은 첫 화면이 뜬 뒤 mp3로 따로 받는다. 한 파일은 안에 든 자료, 내 컴퓨터에서 연 것(file:)은 자료 파일을 그때 읽는다.
+  const FILES={title:'assets/audio/main_lights_b.mp3?v=7d4dd651',playA:'assets/audio/puzzle_steps.mp3?v=ee050330',playB:'assets/audio/puzzle_choices.mp3?v=c62da537',success:'assets/audio/success_light_b.mp3?v=7583218d',village:'assets/audio/village_together.mp3?v=20322501'};
+  const got=new Map(),scripts={};
+  const inner=name=>name==='village'?window.HG_VILLAGE_THEME:window.HG_MUSIC_DATA?.[name];
+  function fromInner(name){
+    const raw=atob(inner(name)),b=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);
+    return b.buffer;
+  }
+  const script=url=>scripts[url]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=()=>{delete scripts[url];no(Error('음악 자료 없음: '+url))};document.head.append(s)});
+  function download(name,left){
+    const stop=new AbortController();let tm=setTimeout(()=>stop.abort(),60000);
+    return fetch(FILES[name],{signal:stop.signal}).then(r=>{if(!r.ok)throw Error('음악 '+r.status+': '+name);return r.arrayBuffer()})
+      .catch(e=>{if(!left)throw e;return new Promise(r=>setTimeout(r,1500)).then(()=>download(name,left-1))}).finally(()=>clearTimeout(tm));
+  }
+  function bytesOf(name){
+    if(inner(name))return Promise.resolve(fromInner(name));
+    if(got.has(name))return got.get(name);
+    const p=location.protocol==='file:'?script(name==='village'?'js/village-theme.js':'js/music-data.js').then(()=>fromInner(name)):download(name,2);
+    got.set(name,p);p.catch(()=>got.delete(name));return p;
+  }
+  // 소리를 틀기 전에 파일만 차례로 받아 둠 (첫 터치 전에도 됨)
+  const warm=names=>names.reduce((p,n)=>p.then(()=>inner(n)||location.protocol==='file:'?null:bytesOf(n)).catch(()=>{}),Promise.resolve());
+
   function decode(name){
     if(buffers.has(name)){
       const b=buffers.get(name);buffers.delete(name);buffers.set(name,b);return Promise.resolve(b);
     }
     if(loading.has(name))return loading.get(name);
-    const p=Promise.resolve().then(()=>{
-      const data=name==='village'?window.HG_VILLAGE_THEME:window.HG_MUSIC_DATA?.[name];
-      if(!data)throw Error('음악 데이터가 없습니다: '+name);
-      const raw=atob(data),bytes=new Uint8Array(raw.length);
-      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-      return ac.decodeAudioData(bytes.buffer);
-    }).then(buffer=>{
+    const p=Promise.resolve().then(()=>bytesOf(name)).then(bytes=>ac.decodeAudioData(bytes.slice(0))).then(buffer=>{
       buffers.set(name,buffer);
       // 짧은 성공음은 보관하고, 긴 배경음악은 최근 두 곡만 캐시한다.
       while([...buffers.keys()].filter(k=>k!=='success').length>2){
@@ -275,7 +329,7 @@
     decode(name).then(()=>{
       if(job.revision===revision&&target()===name)drain();
     }).catch(error=>{
-      failed.add(name);console.warn('음악을 불러오지 못했습니다.',name,error.message);
+      failed.add(name);setTimeout(()=>{failed.delete(name);if(target()===name)drain()},20000);console.warn('음악을 불러오지 못했습니다.',name,error.message);
       if(name==='success')successJob=null;
       drain();
     }).finally(()=>{if(pending===job)pending=null});
@@ -330,7 +384,7 @@
   }
   function warmSuccess(){
     if(ac&&vSfx&&!failed.has('success'))decode('success').catch(error=>{
-      failed.add('success');console.warn('성공 음악을 준비하지 못했습니다.',error.message);
+      failed.add('success');setTimeout(()=>failed.delete('success'),20000);console.warn('성공 음악을 준비하지 못했습니다.',error.message);
     });
   }
 
@@ -416,14 +470,16 @@
     },
     sleep(v){if(!ac)return;if(v)ac.suspend();else ac.resume().then(drain).catch(()=>{})},
     music:{
-      want:wantMusic,cancelSuccess,touch(){drain();warmSuccess()},
+      want:wantMusic,warm,cancelSuccess,touch(){drain();warmSuccess()},
       forStage(id){return Math.abs(Math.trunc(Number(id)||1))%2?'playA':'playB'},
       get name(){return active&&!active.cfg.cue?active.name:null},
       get start(){return active&&!active.cfg.cue?active.start:null},
       get startCount(){return musicStartCount},get stopCount(){return musicStopCount},
       get wanted(){return musicWanted},get playing(){return !!active&&!active.cfg.cue},
-      // 완성된 파일 곡은 승인된 속도·악기 구성을 유지한다. 화면의 긴장 연출은 그대로 동작한다.
-      tension(){},
+      // 곡의 빠르기와 악기는 그대로 두고, 위험할 때 박자에 맞춰 북만 얹는다 (수정 57)
+      tension(drums,tempo){setDrum(!drums?0:tempo>1?2:1)},
+      // 심장 소리를 북에 맞추려고 씀: 다음 박까지 남은 초와 센 박인지, left() = 그때그때 남은 초. 북이 안 나오면 null
+      nextBeat(step){if(!drumOn())return null;const b=beatAfter(ac.currentTime+.12,step);return{in:b.t-ac.currentTime,strong:b.strong,left:()=>ac.state==='running'?b.t-ac.currentTime:null}},
       level(k,sec){
         musicLevel=k;if(!active||active.cfg.cue||active.name!==musicWanted)return;
         const g=active.gain.gain,t=ac.currentTime;

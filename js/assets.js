@@ -1510,7 +1510,7 @@
   };
   /*EMBED-END*/
 
-  const cache = {};
+  const cache = {}, gone = new Set(); // gone = 세 번 받아도 안 온 그림
 
   function src(name) {
     const emb = window.HG_EMBED && window.HG_EMBED[name];
@@ -1519,8 +1519,26 @@
     return LIST[name];
   }
 
+  const BLANK = document.createElement('canvas'); BLANK.width = BLANK.height = 2;
+  const late = []; // 미리 받지 못해 늦게 받은 그림 (검사 도구가 봄)
+  function getLate(name) {
+    if (flying[name] || late.includes(name) && cache[name]) return;
+    if (!late.includes(name)) { late.push(name); console.warn('늦게 받는 그림: ' + name); }
+    preload(name).then(() => HG.ui.draw.forget()); // 빈 그림으로 만들어 둔 부품이 있으면 다시 그림
+  }
+  // 수정 56: 이 묶음들과 이름의 그림만 남기고 비움 (브라우저가 메모리를 돌려받게). 다시 쓰면 다시 받음 (대개 브라우저가 갖고 있음)
+  function keep(groups) {
+    const stay = new Set(namesOf(groups)); for (const n of [...stay]) if (ALT[n]) stay.add(ALT[n]);
+    for (const n of Object.keys(cache)) if (!stay.has(n)) delete cache[n];
+  }
+  // 묶음 이름 또는 그림 이름 → 그림 이름들. 묶음은 빌려 쓰는 그림까지
+  const namesOf = (groups) => [].concat(groups).flatMap((g) => {
+    const own = GROUPS[g] || GROUPS_P3[g]; return own ? own.concat((HG.assets.BORROW || {})[g] || []) : LIST[g] ? [g] : [];
+  });
+
   function img(name) {
     const im = cache[name] || (ALT[name] && cache[ALT[name]]); // 새 그림이 없으면 대신 쓰는 그림
+    if (!im && LIST[name] && !window.HG_EMBED) { getLate(name); return BLANK; } // 수정 56: 빠진 그림은 그때 받고, 올 때까지 빈 그림
     if (!im) console.error('미리 불러오지 않은 그림: ' + name);
     return im;
   }
@@ -1550,7 +1568,7 @@
         im.src = url + (k > 1 && !/^data:/.test(url) ? (url.includes('?') ? '&' : '?') + 'r=' + k : '');
       };
       load(src(n), 1, end, () => {
-        console.warn('그림 파일이 없어 건너뜀: ' + n);
+        console.warn('그림 파일이 없어 건너뜀: ' + n); gone.add(n);
         const alt = ALT[n]; // 새 그림이 없으면 대신 쓸 그림을 불러 둔다
         if (alt && !cache[alt] && (LIST[alt] || (window.HG_EMBED && window.HG_EMBED[alt]))) load(src(alt), 1, (im) => { cache[alt] = im; end(null); }, () => end(null));
         else end(null);
@@ -1559,7 +1577,7 @@
   }
   // groups = 묶음 이름 하나 또는 여럿. onProgress(0~1, 받은 장수, 모두). back = 뒤에서 미리 받기
   function preload(groups, onProgress, back) {
-    const emb = window.HG_EMBED, raw = [].concat(groups).flatMap((g) => GROUPS[g] || GROUPS_P3[g] || []);
+    const emb = window.HG_EMBED, raw = namesOf(groups);
     const names = [...new Set(raw)].filter((n) => !cache[n] && (!emb || emb[n]));
     const total = names.length; let done = 0;
     const say = () => onProgress && onProgress(total ? done / total : 1, done, total);
@@ -1578,10 +1596,14 @@
   }
 
   // 그림이 있는지 (없어도 오류 없이 넘어가야 하는 새 그림용)
-  const has = (name) => !!(cache[name] || (ALT[name] && cache[ALT[name]]));
+  const has = (name) => {
+    if (cache[name] || (ALT[name] && cache[ALT[name]])) return true;
+    if (LIST[name] && !window.HG_EMBED && !gone.has(name)) getLate(name); // 수정 56
+    return false;
+  };
 
   const real = (name) => !!cache[name]; // 대신 쓰는 그림이 아닌 진짜 그림이 있는지
-  HG.assets = { LIST, GROUPS, GROUPS_P3, ALT, preload, src, has, real };
+  HG.assets = { LIST, GROUPS, GROUPS_P3, ALT, preload, src, has, real, keep, late };
   HG.has = has;
   HG.img = img;
   // 잘라 볼 곳 [x, y, w, h]는 원본 그림 픽셀로 적혀 있다. 한 파일로 묶을 때 큰 그림은 줄어들므로(tools/bundle.py SHRINK)
