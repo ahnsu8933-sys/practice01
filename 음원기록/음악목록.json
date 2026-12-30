@@ -1,0 +1,62 @@
+[
+  {
+    "key": "title",
+    "title": "너에게 돌아가는 길",
+    "use": "메인·메뉴·일반 도입·성공 결과 화면",
+    "wav": "너에게_돌아가는_길.wav",
+    "mp3": "너에게_돌아가는_길.mp3",
+    "game_file": "assets/audio/main_road_back.mp3",
+    "seconds": 120,
+    "generated_date": "2026-12-30",
+    "preview_gain_db": -3.28,
+    "sha256": {
+      "wav": "9441b89fa9b8f4213712fe1ac9573bbb7f62df10aa76d26a7665f11281a50bcd",
+      "mp3": "1e341ea8efbe6f215125b60aea1d535c04d6d7f52eeb2eb1beeb94905ae0b25d"
+    }
+  },
+  {
+    "key": "playA",
+    "title": "멈추지 않는 발걸음",
+    "use": "홀수 스테이지 퍼즐 플레이",
+    "wav": "멈추지_않는_발걸음.wav",
+    "mp3": "멈추지_않는_발걸음.mp3",
+    "game_file": "assets/audio/puzzle_steps.mp3",
+    "seconds": 120,
+    "generated_date": "2026-12-30",
+    "preview_gain_db": 15.19,
+    "sha256": {
+      "wav": "1f0e01dc9666c77bbec1f1ba3da0464cb03e1b83d108b25f9e5d9579373c3491",
+      "mp3": "4f05acc99f81271699e7e7f9478a4fb54a560f8c4873a159bae8e7e6c10b333d"
+    }
+  },
+  {
+    "key": "playB",
+    "title": "길을 여는 작은 선택",
+    "use": "짝수 스테이지 퍼즐 플레이",
+    "wav": "길을_여는_작은_선택.wav",
+    "mp3": "길을_여는_작은_선택.mp3",
+    "game_file": "assets/audio/puzzle_choices.mp3",
+    "seconds": 120,
+    "generated_date": "2026-12-30",
+    "preview_gain_db": 15.49,
+    "sha256": {
+      "wav": "fd958581bf02de045573b56e1c213225f3126e2c9e5330bf5b592cd9681e5ffc",
+      "mp3": "1113b53e63bcf4232d6c54734bbd0257deb5c7f3604e95665bb413abb81d32f1"
+    }
+  },
+  {
+    "key": "success",
+    "title": "또 하나의 길",
+    "use": "스테이지 성공 음악(효과음 설정 적용)",
+    "wav": "또_하나의_길.wav",
+    "mp3": "또_하나의_길.mp3",
+    "game_file": "assets/audio/success_another_path.mp3",
+    "seconds": 4,
+    "generated_date": "2026-12-30",
+    "preview_gain_db": -1.25,
+    "sha256": {
+      "wav": "df7000e48fc8671805f923d255637c4bb3a3510c6a763d3b8277cf1245655529",
+      "mp3": "66d8052e8394337b01f1a0fc26cc5177215bc133979bdca2fc51cf0c22c24bf3"
+    }
+  }
+]
