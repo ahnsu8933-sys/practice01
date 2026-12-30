@@ -1,17 +1,22 @@
 [
   {
     "key": "title",
-    "title": "너에게 돌아가는 길",
+    "title": "하나씩 켜지는 불빛 B",
     "use": "메인·메뉴·일반 도입·성공 결과 화면",
-    "wav": "너에게_돌아가는_길.wav",
-    "mp3": "너에게_돌아가는_길.mp3",
-    "game_file": "assets/audio/main_road_back.mp3",
-    "seconds": 120,
+    "wav": "하나씩_켜지는_불빛_B.wav",
+    "mp3": "하나씩_켜지는_불빛_B.mp3",
+    "game_file": "assets/audio/main_lights_b.mp3",
+    "seconds": 96,
     "generated_date": "2026-12-30",
-    "preview_gain_db": -3.28,
+    "selected_date": "2026-12-30",
+    "generator": "Sound",
+    "preview_gain_db": -9.14,
+    "integrated_lufs": -27.99,
+    "normalization": "constant linear gain only; no compressor or limiter",
+    "source_records": "음원/원본/title_lights_b/",
     "sha256": {
-      "wav": "9441b89fa9b8f4213712fe1ac9573bbb7f62df10aa76d26a7665f11281a50bcd",
-      "mp3": "1e341ea8efbe6f215125b60aea1d535c04d6d7f52eeb2eb1beeb94905ae0b25d"
+      "wav": "6dbd621896eb0d072454618d0f83c18e68c9073e5c8754932a45a90a7879f789",
+      "mp3": "85ae5bc2aa44c9bb28191709fb15f14f4ab2d9430574231af6d8a8457042240d"
     }
   },
   {
@@ -46,17 +51,22 @@
   },
   {
     "key": "success",
-    "title": "또 하나의 길",
+    "title": "불빛 하나 B",
     "use": "스테이지 성공 음악(효과음 설정 적용)",
-    "wav": "또_하나의_길.wav",
-    "mp3": "또_하나의_길.mp3",
-    "game_file": "assets/audio/success_another_path.mp3",
+    "wav": "불빛_하나_B.wav",
+    "mp3": "불빛_하나_B.mp3",
+    "game_file": "assets/audio/success_light_b.mp3",
     "seconds": 4,
     "generated_date": "2026-12-30",
-    "preview_gain_db": -1.25,
+    "selected_date": "2026-12-30",
+    "generator": "Sound",
+    "preview_gain_db": 2.289999999999999,
+    "integrated_lufs": -21.99,
+    "peak_dbtp": -7.38,
+    "source_records": "음원/원본/success_light_b/",
     "sha256": {
-      "wav": "df7000e48fc8671805f923d255637c4bb3a3510c6a763d3b8277cf1245655529",
-      "mp3": "66d8052e8394337b01f1a0fc26cc5177215bc133979bdca2fc51cf0c22c24bf3"
+      "wav": "c516ab65ea850fedf140203a43545c31d8b74185a86d7f6d0d6dbb4cd39d3f35",
+      "mp3": "81837851773ae55976f3406aacf5b442f666d253f6b70d4003bf66bb94c57e14"
     }
   }
 ]

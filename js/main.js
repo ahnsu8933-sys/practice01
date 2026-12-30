@@ -41,7 +41,7 @@
   function go(next) {
     if (screen && screen.exit) screen.exit();
     screen = HG.screen = next; HG.backdrop.cut();
-    // 음악: 'keep' → 현재 곡 유지, true → 너에게 돌아가는 길(메뉴·도입·이야기), 'playA'/'playB' → 판 번호별 퍼즐곡, 'village' → 함께 맞추는 작은 길, 없음 → 끔
+    // 음악: 'keep' → 현재 곡 유지, true → 하나씩 켜지는 불빛 B(메뉴·도입·이야기), 'playA'/'playB' → 판 번호별 퍼즐곡, 'village' → 함께 맞추는 작은 길, 없음 → 끔
     if (next.music !== 'keep') {
       HG.sfx.music.want(next.music === true ? 'title' : (next.music || null));
     }
