@@ -689,7 +689,8 @@
     seqEnd() {
       const H = this.hz, bd = this.bd;
       H.seq = null;
-      if (!H.aim && H.aimAt === Infinity) H.aimAt = H.moveNo + this.P.raid.aim.gap; // ④ 없이 끝난 첫 공습: 그 뒤부터 작은 공습을 셈 (정함)
+      if (!H.aim && (H.aimAt === Infinity || H.moveNo >= H.aimAt)) H.aimAt = H.moveNo + this.P.raid.aim.gap; // 수정 60: 떨어질 2×2 자리가 없어 그냥 끝난 작은 공습은 바로 다시 시작하지 않고 몇 수 뒤로 (끝없이 되풀이되어 판이 멈추던 것)
+      // ④ 없이 끝난 첫 공습: 그 뒤부터 작은 공습을 셈 (정함)
       bd.afterMove().then(() => { bd.busy = false; }); // 맞출 수가 없으면 섞기
     }
     // ③ 폭탄 목표 칸: 판 아래 8줄 안, 조준 칸·잔해·불·잠금·특수 블록은 피함. 칸끼리 붙지 않게 (정함)

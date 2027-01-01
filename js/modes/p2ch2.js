@@ -225,10 +225,15 @@
       if (this.id === 47) this.ignite(); // 작은 공습에서 날아온 불씨
     }
     bombHit() {
-      if (this.shutter) this.shutter = Math.max(0,this.shutter-3);
       if (this.fireCells().length >= (this.S.fireMax || 6))
         this.hz.seq.targets = this.hz.seq.targets.filter(t => t.type !== 'fire');
       super.bombHit();
+    }
+    // 수정 59: 못 피한 조준이 터질 때만 셔터가 더 줄어듦 (큰 공습은 피할 수 없으므로 깎지 않음)
+    bomb() {
+      const n = this.S.shutterHit || 0;
+      if (n && this.shutter) { this.shutter = Math.max(0, this.shutter - n); this.lunge = 1; HG.sfx.play('clank'); }
+      return super.bomb();
     }
     hzMove() {
       super.hzMove();
@@ -551,7 +556,7 @@
         const [x,y] = this.id===40?[253,91]:this.id===49?[18,111]:[18,413];
         bar(x,y,82,this.roof/100,this.id===49?'지붕 ▼':'천장 ▼',red);
       }
-      if (this.S.shutter) bar(254,101,88,this.shutter/this.S.shutter,'셔터','#ff7948');
+      if (this.S.shutter) bar(254,101,88,this.shutter/this.S.shutter,'셔터 '+this.shutter,this.shutter<=5&&Math.sin(this.t*9)>0?'#ff3b30':'#ff7948'); // 수정 59: 숫자 = 앞으로 버티는 차례
       if (this.id===33) this.beds.forEach((v,i)=>{
         ctx.save(); if (v<30) ctx.globalAlpha=0.65+0.35*Math.sin(this.t*14);
         bar(i?252:26,108,80,v/this.bedGoal,i?'오른쪽':'왼쪽',i?'#71e39e':'#ff7264'); ctx.restore(); // 임시

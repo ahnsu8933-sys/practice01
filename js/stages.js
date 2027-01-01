@@ -1080,6 +1080,10 @@
   for (let id = 7; id <= 185; id++) HG.stages[id].S.moves -= HG.stages.moveCut(id);
 
 
+  // ---------- 수정 59: 셔터 막대 (43~45판). 셔터가 이동 수보다 짧지 않게, 못 피한 조준 하나에 shutterHit만큼 줄어듦 ----------
+  const SHUTTER59 = { 44: { shutter: 31, shutterHit: 3 }, 45: { shutter: 30, shutterHit: 3 } };
+  for (const id in SHUTTER59) Object.assign(HG.stages[id].S, SHUTTER59[id]);
+
   // 이동 수를 늘려도 쉬워지지 않는 판의 실패 도움: 실패 1·2·3번 뒤 처음 값에 더하는 수 (assist 대신 씀)
   HG.stages.helpBy = {
     77: { moves: [2, 4, 6], water: [0, 1, 1] },
@@ -1130,7 +1134,7 @@
       case 'drain': S.drain *= 1 - k; S.drainMax *= 1 - k; break;
       case 'goals': S.goals.forEach((g) => { g.need = Math.ceil(g.need * (1 - k)); }); break;
       case 'attackEvery': S.attackEvery *= 1 + k; break;
-      case 'moves': S.moves = Math.round(S.moves * (1 + k)); break; // 2부: 이동 수 +
+      case 'moves': { const m0 = S.moves; S.moves = Math.round(S.moves * (1 + k)); if (S.shutter) S.shutter += S.moves - m0; break; } // 2부: 이동 수 +. 수정 59: 셔터도 늘어난 이동만큼 함께
     }
     const tl = F.tools[lv];
     if (tl && st.tools && st.mode !== 'p2ch2' && st.mode !== 'p2ch3' && st.mode !== 'p2ch4' && !st.mode?.startsWith('p2ch5')) for (const t in tl) st.tools.start[t] = Math.max(st.tools.start[t] || 0, tl[t]);
